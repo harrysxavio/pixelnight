@@ -78,7 +78,7 @@ function update(s) {
   }
   el('compass').style.setProperty('--where', `${s.x}%`);
   el('compass').hidden = battle;
-  const team = battle ? `<div class="enemy ${s.warning?'danger':''}">Lobo de Musgo · ${s.enemy}/6 ${s.warning?'¡Ataca!':''}</div>` :
+  const team = battle ? `<div class="enemy ${s.warning?'danger':''}">Lobo de sombra · ${s.enemy}/6 ${s.warning?'¡Ataca!':''}</div>` :
     s.party.map(id => `<span class="tag">${sprite(id)}${friends[id][0]}</span>`).join('');
   if (team !== lastTeam) { el('team').innerHTML = lastTeam = team; }
   const name = screen || (['choice','complete'].includes(s.phase) ? s.phase : '');
