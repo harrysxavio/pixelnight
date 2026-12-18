@@ -1,29 +1,34 @@
 # Game-development skills decision
 
-## Current decision
-- **Use the local specialist profile now:** `agents/guardianes-game-director.md`. Gentle Shell can be explicitly asked to read this file, so the project is not blocked by uncertain automatic skill discovery.
+## Current decisions
+- **Project specialist profile active:** `agents/guardianes-game-director.md`. Gentle Shell can be explicitly asked to read it; the project does not depend on external skill discovery.
+- **SpriteCook production workflow adopted as a review gate:** follow `docs/ART_PIPELINE_SPRITECOOK.md` for identity lock, small pilot, frame cleanup, asset export, manifest, and visual approval.
+- **SpriteCook tools not yet connected:** public documentation describes its MCP server and agent skills, but this project has not verified the user's account, connected MCP tools, account credits, or Gentle Shell/Pi compatibility. Verify in the running workspace before generating assets.
+- **SpriteCook skill repo:** https://github.com/SpriteCook/skills. It is MIT-licensed and provides `spritecook-workflow-essentials`, `spritecook-generate-sprites`, `spritecook-polish-sprites`, `spritecook-animate-assets`, UI-kit guidance, and a Godot-specific export skill. Evaluate a narrow subset only; do not install all skills by default. The Godot export skill is conditional on selecting Godot.
+- **Game-development skill catalog candidate:** https://github.com/gamedev-skills/awesome-gamedev-agent-skills. It advertises Apache-2.0 licensing, a skill router and skills across engines, including playable game loop, asset creation, web playtesting, and effects. It is a discovery source, not an instruction to install the entire catalog. Exact revision and relevant skills still require review.
 - **Hardware reference adopted:** official Waveshare examples at https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06 for board-specific display, touch, IMU, storage and firmware facts. These examples do not replace a game runtime or art workflow.
-- **Third-party skill pack: evaluate before narrow adoption.** Candidate: https://github.com/gamedev-skills/awesome-gamedev-agent-skills. Its public README lists an Apache-2.0 license, a routing skill and 82 skills across game engines, including Game Loop, pixel-art asset creation, web-game playtest and visual-effect guidance. It reports compatibility with Codex and several other coding agents; Gentle Shell/Pi compatibility must be tested rather than assumed.
 
-## Why we are not installing the whole catalog
-The final browser simulator and later firmware do not yet share a selected engine. The catalog contains engine-specific instructions; blindly importing all skills could add conflicting workflows and unnecessary tools. First choose and pin the simulator stack, then inspect only the exact skill files that match it.
+## Why no broad install
+The final browser simulator and later firmware do not yet share a selected engine. The skill catalogs contain engine-specific instructions; blindly importing all skills could add conflicting workflows and unnecessary tools. SpriteCook MCP/Pi compatibility also needs an actual check. Keep the local director profile as the reliable fallback.
 
-## Required audit before importing any third-party skill
-The implementing agent must inspect the exact repository revision and exact candidate `SKILL.md` files, then record in this document:
-- reviewed commit hash and skill paths;
-- license and attribution requirements;
-- compatibility with Gentle Shell/Pi and the selected stack;
-- local commands, dependencies, network access and permission needs;
-- adopt/adapt/reject decision for each skill;
-- verification that the chosen skill loads and influences a small bounded task.
+## Required audit before importing/connecting
+The implementing agent must inspect exact repository revisions and skill files, then record:
+- reviewed commit hash, exact skill paths, author/maintainer, and license;
+- compatibility with the chosen engine, Gentle Shell/Pi, and server;
+- what each skill adds beyond the project profile and briefs;
+- install/configuration commands, dependencies, permissions, account authentication, network access, and credit requirements;
+- adopt/adapt/reject decision;
+- evidence the selected skill loads and performs one bounded task;
+- for SpriteCook, a quoted credit estimate before a multi-asset run and a reviewed avatar/Rúmbar pilot before continuing.
 
-Potential candidates to evaluate, if present and compatible, are:
-- a game-loop/vertical-slice skill;
-- a pixel-art asset or spritesheet skill;
-- a web-game visual-playtest skill;
-- a visual-effects/animation skill for the chosen engine.
+Do not run a setup installer until its commands and files are reviewed. Never put account tokens or credentials in GitHub or chat. If authentication is needed, use SpriteCook's supported sign-in flow in the intended client and let the user complete it.
 
-Use no more than the necessary subset. Do not run an opaque installer or a catalog-wide installation without a separate written justification.
+## Narrow candidate set
+After confirming stack and access, evaluate only what the first scene needs:
+- game-loop/vertical-slice skill;
+- pixel-art asset/spritesheet generation and animation;
+- sprite cleanup/frame alignment;
+- web visual playtest;
+- SpriteCook MCP workflow/generation/animation/polish skills if the MCP connection works.
 
-## Project profile
-The local game-director profile remains active regardless of external skill adoption. It owns scope, art consistency, integration and evidence. Bounded helpers may implement assets or gameplay in disjoint files; an independent verifier should review the running simulator read-only.
+Use no more than the necessary subset. Keep `docs/ART_PIPELINE_SPRITECOOK.md` as the local quality contract even if external skills are adopted.
