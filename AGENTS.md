@@ -1,0 +1,30 @@
+# Project instructions — Guardianes del Umbral
+
+## Product direction
+- Build an original, playable night exploration and creature-rescue game for the Waveshare ESP32-S3-Touch-AMOLED-2.06 (410 × 502 display).
+- The browser simulator must behave like a game: continuous scene, responsive input, animation, discovery, choices, and saved progress. Do not deliver a slide deck, static mockup, or menu-only prototype.
+- Preserve the approved art direction in `docs/PROJECT_BRIEF.md`: intimate nocturnal mystery, warm humor, original creatures, pixel-art characters, layered 2.5D scenery, indigo/teal shadows, and restrained amber light.
+- Do not copy Pokémon characters, names, sprites, sounds, or other protected franchise assets.
+
+## Visual and animation requirements
+- Keep the viewport proportion at 410 × 502. Scale cleanly for desktop and mobile without changing the in-game composition.
+- Use intentionally authored pixel art or pixel-art sprites, with nearest-neighbor scaling where appropriate. Avoid blur, inconsistent outlines, mixed pixel sizes, and text too small for the watch.
+- Keep avatar, companion, scenery, effects, and interface as separate layers/assets. Never use a single flattened generated illustration as the playable scene.
+- Characters and creatures must move through actual animation frames. At minimum the first playable slice needs avatar idle/walk/examine/react and Rúmbar idle/walk/listen/pulse/celebrate.
+- Include readable environment motion (for example fireflies, mist, foliage, water, or light), and skill effects with anticipation, activation, propagation, and resolution. Effects must communicate cause and result, not obscure the characters.
+- Store sprite sheets with a manifest describing frame size, frame order, animation name, frame rate, and loop behavior. Keep source assets so later revisions do not require repainting from flattened screenshots.
+- Use the attached concept images as visual references when available. Treat them as direction, not production sprites. If the images are not available to the coding workspace, report that clearly and request/import them; do not claim a visual match without comparing.
+
+## Scope and interaction
+- First playable slice: one compact night location, moving avatar with chosen companion, one automatically triggered companion ability that reveals a secret, one creature rescue, and a meaningful choice.
+- The player must be able to try the whole slice without network access. Server sync is optional and must not block play.
+- Provide touch controls and a browser test path (mouse/keyboard or simulated touch). Motion-sensor actions must have an on-screen alternative.
+- Favor short, understandable interactions and visible quick wins. Optional ability-gated discoveries may reward revisiting; do not create unrecoverable main-story dead ends.
+
+## Engineering and delivery
+- Keep the simulator, firmware target, and hosting/deployment concerns clearly documented. A browser simulator is not proof that firmware runs on the physical watch.
+- Prefer the smallest suitable stack already installed. Add dependencies, global tools, or services only when needed and explain why in the change summary.
+- Keep this project isolated from Don Server Studio and its routes/data. Inspect hosting configuration before proposing or applying a route.
+- Use Git branches and small reviewable changes. Never overwrite unrelated files, credentials, or server configuration.
+- Document decisions and acceptance evidence in the repository. Report exact run instructions, tested devices/viewports, known limitations, and screenshots.
+- Never claim a feature, test, performance target, or deployment works unless it was actually run and observed.
