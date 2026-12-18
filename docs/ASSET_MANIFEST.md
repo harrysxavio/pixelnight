@@ -1,0 +1,38 @@
+# Guardianes del Umbral — manifiesto de arte Waveshare
+
+**Fuente y derechos:** paquete de referencias v1.2 [entregado para el proyecto](https://drive.google.com/file/d/1L798TiHhqwu9ydrYlmahvvnJR4p6x1by/view), SHA-256 de la copia procesada `54c67640d59213c4e12596ef2ca9fc57cfcea65ca0e474a5966fe9ea74aae604`. La biblia visual identifica las imágenes como arte conceptual original generado para Guardianes del Umbral. No consta una licencia pública adicional: estos derivados se tratan como arte del proyecto, no como material de libre redistribución independiente. No se usaron franquicias externas, MCP ni créditos de generación. Se adoptó el flujo local del perfil `agents/guardianes-game-director.md` y de `docs/ART_PIPELINE_SPRITECOOK.md` (fijar la identidad, revisar poses, limpiar alfa, alinear y verificar exportaciones); no se importaron habilidades externas en este corte.
+
+Los 12 PNG de producción están en `web/assets/`. Las claves numéricas remiten a los PNG originales del paquete; `tools/prepare_art.py` contiene sus nombres exactos y los recortes editables. Los estados siguientes describen el arte exportado, no una aprobación en firmware ni una prueba de juego completa.
+
+| Archivo | Tamaño PNG | Fuente / tratamiento | Uso y estado |
+| --- | --- | --- | --- |
+| `trail.png` | 410×502 RGB | 04, placa conceptual reencuadrada | Fondo del Sendero de las Raíces; suelo anclado a `y=355`, puerta cerrada pintada en la placa. Exportado y revisado en composición. |
+| `ruins.png` | 410×502 RGB | 05, placa conceptual reencuadrada | Fondo de las Ruinas de la Cascada; suelo anclado a `y=355`. Exportado y revisado en composición. |
+| `hero.png` | 640×80 RGBA | 01 (identidad 00); poses recortadas, 76 px de alto | Avatar con capa terracota y farol; reposo, paso, inspección agachada y reacción. Revisado por cuadro. |
+| `rumbar.png` | 640×80 RGBA | 02 (identidad 00); poses reordenadas y recortadas, 48 px | Compañero pétreo; reposo, paso, escucha baja y pulso/festejo. Revisado por cuadro. |
+| `tizara.png` | 640×80 RGBA | 00, figura maestra; 61 px, poses derivadas localmente | Compañera de astas y cola de brasa. No se recibió una hoja utilizable: el ciclo cambia el apoyo alternando patas y desplaza el peso, sin sustituir la identidad por otra imagen. Revisado por cuadro. |
+| `velaria.png` | 640×80 RGBA | 03 (identidad 00); poses recortadas y reordenadas, 42 px | Compañera flotante; aleteo, repliegue y revelación luminosa. Revisado por cuadro. |
+| `wolf.png` | 640×80 RGBA | 08, tercera criatura reflejada hacia la izquierda; 76 px, poses derivadas localmente | Amenaza de las ruinas; la pose base sostiene el ciclo local, la guardia y el ataque. Revisado por cuadro. |
+| `friend.png` | 640×80 RGBA | 08, primera criatura; 50 px, poses derivadas localmente | Habitante del rescate; pose base y variantes de reacción separadas. Revisado por cuadro. |
+| `flower.png` | 80×80 RGBA | 11, flor dorada aislada mediante máscara trazada; 40 px | Hito inspeccionable. No contiene texto, interfaz ni el reloj del mockup. Revisado en composición. |
+| `fire.png` | 80×80 RGBA | 06, llama superior derecha recortada; 70 px | Brasero y habilidad de Tizara. Alfa limpio, un cuadro. |
+| `shield.png` | 80×80 RGBA | 06, escudo de la segunda fila recortado y limpiado del halo verde del atlas; 70 px | Protección de Velaria/guardia. Alfa limpio, un cuadro. |
+| `pulse.png` | 80×80 RGBA | 06, segundo anillo de la segunda fila; 70 px | Latido de Rúmbar, separado de personaje y terreno. Alfa limpio, un cuadro. |
+
+## Celdas y reproducción
+
+- Celdas **80×80** de izquierda a derecha, una fila sin huecos. Ancla lógica `(40, 80)` en coordenadas de borde de celda; la última fila visible es `y=79`. Velaria usa la misma ancla de dibujo pero flota sobre el suelo en el motor. Todas las figuras miran a la derecha salvo `wolf`, que mira a la izquierda.
+- Diccionario de cuadros: **0–1** = reposo, 2 FPS en bucle; **2–5** = paso, 9 FPS en bucle; **6** = inspección/escucha/guardia; **7** = reacción/apoyo. Los cuadros 6 y 7 no se repiten como animación: cada estado los sostiene durante su intervalo. El vuelo de Velaria usa el mismo contrato de cuadros que el paso. `flower`, `fire`, `shield` y `pulse` usan solo el cuadro 0; el desplazamiento del efecto y las partículas se resuelven aparte.
+- Orden de recorte conceptual (índices de origen 0–7 por filas): avatar `0,1,2,3,4,5,6,7`; Rúmbar `0,2,4,1,5,3,6,7`; Velaria `0,1,2,0,3,1,4,5`. Se elimina ruido de alfa y se aíslan las siluetas antes de redimensionar; no se usa interpolación suave.
+- 07, 09 y 10 son solo guías visuales de composición, menús y secuencia de estados; no se exportan como pantallas. 11 también se usa como guía de composición, además del recorte puntual de la flor. 04 y 05 son fondos ambientales sin personajes ni HUD; actores, efectos y HUD no forman parte de estas placas.
+
+## Regeneración y verificación
+
+Con Python 3 y Pillow disponibles (verificado con Pillow 13.0.0), usar los originales extraídos del paquete, no las miniaturas. Desde la raíz del repositorio:
+
+```sh
+python3 tools/prepare_art.py /ruta/a/los/PNG/originales
+python3 tools/prepare_art.py /ruta/a/los/PNG/originales --check
+```
+
+La segunda orden no escribe: reconstruye las imágenes en memoria, comprueba formato, dimensiones, alto, ancla y la presencia de cuadros de reposo y paso distintos, y compara los píxeles resultantes con los PNG del repositorio. Los originales se conservan en el paquete de referencia, no duplicados en `web/assets/`. Se revisaron la hoja de contacto con todas las poses y una composición a 410×502 por nivel para comprobar siluetas, encuadre y apoyo. La integración en movimiento, la visibilidad del HUD y el ritmo final pertenecen a las pruebas del juego.
