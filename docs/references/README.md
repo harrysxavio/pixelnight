@@ -1,10 +1,10 @@
-# Referencias visuales
+# Visual references
 
-Abrí ambos enlaces en Chromium durante esta sesión. Las páginas respondieron HTTP 200, pero muestran «Loading image…» y las etiquetas `img` tienen URL vacía y dimensiones naturales 0 × 0. Pude confirmar los títulos y el texto alternativo de la página, **no inspeccionar las ilustraciones**. No descargué ni copié imágenes. No se debe afirmar que los sprites de producción coinciden con estas referencias hasta poder ver los originales.
+I reopened both user-shared URLs with read-only HTTP requests on 2026-12-18. Both returned HTTP 200, but the returned page title was `Mira esta imagen` and the response contained zero `<img>` tags, so it did not provide image bytes to inspect. The earlier Chromium inspection recorded in this workspace showed `Loading image…`, empty image `src` attributes, and natural dimensions 0 × 0. The artwork itself remains inaccessible to this session; descriptions below are the user's descriptions, not visual observations. No image was downloaded or copied. Do not claim generated assets match these references until the originals are actually visible.
 
-| Referencia | Enlace compartido | Descripción comunicada por el usuario | Evidencia de la página (no es inspección visual) | Copia local |
+| Reference | User-shared link | User-provided description | Current evidence | Local copy |
 | --- | --- | --- | --- | --- |
-| 1 | <https://chatgpt.com/s/m_6b24d789f5c88191b9c0add8d81533ce> | Caminata del avatar acompañado por Rúmbar. | Título: «ChatGPT - Velaria entre luz y espinas». También aparece el alt «Aventura nocturna con Rúmbar», pero la página contiene varias imágenes y sus `src` estaban vacíos. No permite confirmar cómo se ve la caminata. | No disponible: la página compartida no expuso bytes de imagen. |
-| 2 | <https://chatgpt.com/s/m_6b24d7e0126c8191b09f73281775bfb8> | Rúmbar activa la habilidad y revela la puerta. | Título: «ChatGPT - Rúmbar revela la puerta oculta» y alt «Rúmbar revela la puerta secreta». `src` vacío en todos los elementos de imagen. No permite confirmar el aspecto de la ilustración. | No disponible: la página compartida no expuso bytes de imagen. |
+| 1 | <https://chatgpt.com/s/m_6b24d789f5c88191b9c0add8d81533ce> | Walk of the avatar accompanied by Rúmbar. | HTTP 200; title `Mira esta imagen`; zero `<img>` tags in the response. Earlier Chromium result: empty `src`, natural width/height 0 × 0. | Unavailable: the page did not expose image bytes. |
+| 2 | <https://chatgpt.com/s/m_6b24d7e0126c8191b09f73281775bfb8> | Rúmbar activates the ability and reveals the door. | HTTP 200; title `Mira esta imagen`; zero `<img>` tags in the response. Earlier Chromium result: empty `src`, natural width/height 0 × 0. | Unavailable: the page did not expose image bytes. |
 
-**Siguiente paso:** subir los dos archivos originales o compartir URL directas y accesibles a las imágenes. Después se podrán evaluar y comparar la paleta, las proporciones, la iluminación y los contornos.
+**Next step:** provide the two original files as workspace attachments or direct, accessible image URLs. Once available, inspect the palette, proportions, lighting, and outlines before any claim of visual matching or approval.

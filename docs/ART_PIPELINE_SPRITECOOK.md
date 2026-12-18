@@ -14,8 +14,8 @@ These are production workflow requirements, not an instruction to spend credits 
 
 ## Art production steps
 ### 1. Lock character identity and framing
-- Use the approved ChatGPT concept art as direction for the palette, proportions, mood, and character relationship.
-- Decide and record one camera/perspective for the playable scene before creating production animation sets. The first walk-cycle reference is side-view; confirm that this remains the desired playable view before generating the full set.
+- Use the approved ChatGPT concept art as direction for the palette, proportions, mood, and character relationship only after its original image is accessible. See `docs/references/README.md`; the shared pages currently expose no artwork to inspect.
+- **Camera decision for the playable pilot (2026-12-18): use a lateral side view on a ground plane, with 2.5D depth supplied by separate foreground/background scenery layers and restrained parallax.** Horizontal travel makes the avatar/Rúmbar pair, a door ahead, and the ground-traveling Latido pulse readable within the portrait 410 × 502 frame; near/far roots, ruins, plants, and mist provide the brief's depth without changing the readable character plane. This follows the user's description/recommendation of the walk reference; it is not a visual match decision because that image is still inaccessible. Revisit palette, proportions, framing, and pixel scale after the original images are available, before locking production art.
 - Create one base avatar and one base Rúmbar with transparent backgrounds, a consistent pixel grid, stable outlines, recognizable silhouettes, and a compact palette.
 - Save approved bases as reusable SpriteCook assets and record their `asset_id` values. Use these assets as references for subsequent animations and matching creatures.
 - Review a true-size preview in the 410 × 502 game composition before approving the style.
