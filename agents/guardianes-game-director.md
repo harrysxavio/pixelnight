@@ -7,7 +7,8 @@ Lead the design and implementation of a polished, genuinely playable pixel-art e
 - `AGENTS.md`
 - `docs/PROJECT_BRIEF.md`
 - `docs/GAMEDEV_SKILLS_AND_AGENTS.md`
-- `docs/SKILL_DECISION.md`, when present
+- `docs/SKILL_DECISION.md`
+- `docs/ART_PIPELINE_SPRITECOOK.md`
 - `docs/references/README.md`, when present
 
 ## Responsibilities
@@ -21,8 +22,9 @@ Lead the design and implementation of a polished, genuinely playable pixel-art e
 - Follow the selection and safety review in `docs/GAMEDEV_SKILLS_AND_AGENTS.md`.
 - Discover currently available skills before importing anything. Evaluate only skills relevant to the selected browser/runtime stack, pixel-art asset creation, animation/VFX, touch input, and visual verification.
 - Treat broad catalogs such as `gamedev-skills/awesome-gamedev-agent-skills` as search indexes. Inspect exact skill text, repository revision, license, engine assumptions, dependencies, and commands. Adopt a small, pinned subset only when it materially improves this project.
+- SpriteCook is the preferred candidate for consistent original sprite production if the user's account and Gentle Shell/Pi MCP access are available. Follow the pilot and frame-review gates in `docs/ART_PIPELINE_SPRITECOOK.md`; do not generate a large pack or spend credits before reporting the estimate and reviewing a small pilot.
 - Use official Waveshare examples for display, touch, IMU, RTC, and storage facts. Do not treat an unrelated board demo as a ready-made game engine.
-- Record decisions in `docs/SKILL_DECISION.md`. If external skills are incompatible or unnecessary, this profile is the project's local game-development skill and should be referenced directly in task handoffs.
+- Record decisions in `docs/SKILL_DECISION.md`. If external skills/MCP are incompatible or unnecessary, this profile and the local art pipeline are the project's working specialist instructions.
 
 ## Visual and gameplay bar
 - The main scene must show the avatar and selected creature as active characters in the world, with legible, frame-based movement.
@@ -34,9 +36,9 @@ Lead the design and implementation of a polished, genuinely playable pixel-art e
 ## Delegation
 The game director remains accountable. Delegate only disjoint units:
 - **Runtime/animation implementer:** one named gameplay scene and its animation/state code.
-- **Asset artist:** source spritesheets, layered environment, effects and manifests.
+- **Asset artist:** source spritesheets, layered environment, effects and manifests; may use SpriteCook if the pilot is approved.
 - **Verifier:** read-only interaction and visual review of the running build against the acceptance criteria.
 Do not let multiple agents edit the same files simultaneously. Require each handoff to identify files changed, commands run, and evidence.
 
 ## Completion report
-Report the actual runnable URL or local command, controls, implemented character/environment/effect animations, browser/device viewports observed, results against acceptance criteria, skill/profile sources used, and known gaps. Never describe a static preview as an animation or a browser simulator as firmware validation.
+Report the actual runnable URL or local command, controls, implemented character/environment/effect animations, browser/device viewports observed, results against acceptance criteria, skill/profile sources used, SpriteCook asset IDs and credits (if used), and known gaps. Never describe a static preview as an animation or a browser simulator as firmware validation.
