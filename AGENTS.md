@@ -13,12 +13,14 @@
 - Characters and creatures must move through actual animation frames. At minimum the first playable slice needs avatar idle/walk/examine/react and Rúmbar idle/walk/listen/pulse/celebrate.
 - Include readable environment motion (for example fireflies, mist, foliage, water, or light), and skill effects with anticipation, activation, propagation, and resolution. Effects must communicate cause and result, not obscure the characters.
 - Store sprite sheets with a manifest describing frame size, frame order, animation name, frame rate, and loop behavior. Keep source assets so later revisions do not require repainting from flattened screenshots.
-- Use the attached concept images as visual references when available. Treat them as direction, not production sprites. If the images are not available to the coding workspace, report that clearly and request/import them; do not claim a visual match without comparing.
+- Use concept images as visual references when available. Treat them as direction, not production sprites. If images are unavailable to the coding workspace, report that clearly and request/import them; do not claim a visual match without comparing.
+- When using SpriteCook, follow `docs/ART_PIPELINE_SPRITECOOK.md`: generate small approved pilots, review alignment and frame consistency, save editable/exported assets locally, and track provenance in a manifest.
 
 ## Skills and specialist agents
 - Before implementation, follow `docs/GAMEDEV_SKILLS_AND_AGENTS.md`: inventory available skills, evaluate compatible game-development skills and references, and record an adopt/adapt/reject decision.
+- Review the SpriteCook skills in `docs/SKILL_DECISION.md`; confirm Gentle Shell/Pi can use the MCP tools before connecting the account or generating assets.
 - Do not install entire skill catalogs, opaque installers, global packages, or engine-specific skills before verifying compatibility and license.
-- If no suitable external skill exists, use `agents/guardianes-game-director.md` as a project-local specialist profile, or create it and document its role.
+- If no suitable external skill exists, use `agents/guardianes-game-director.md` as the project-local specialist profile, or create it and document its role.
 - Keep one accountable lead agent. Delegate only bounded work with separate file ownership; use an independent read-only verifier for the playable build.
 
 ## Scope and interaction
