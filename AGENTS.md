@@ -14,7 +14,9 @@
 - Include readable environment motion (for example fireflies, mist, foliage, water, or light), and skill effects with anticipation, activation, propagation, and resolution. Effects must communicate cause and result, not obscure the characters.
 - Store sprite sheets with a manifest describing frame size, frame order, animation name, frame rate, and loop behavior. Keep source assets so later revisions do not require repainting from flattened screenshots.
 - Use concept images as visual references when available. Treat them as direction, not production sprites. If images are unavailable to the coding workspace, report that clearly and request/import them; do not claim a visual match without comparing.
-- When using SpriteCook, follow `docs/ART_PIPELINE_SPRITECOOK.md`: generate small approved pilots, review alignment and frame consistency, save editable/exported assets locally, and track provenance in a manifest.
+- Use `docs/SPRITECOOK_REFERENCE_PLAYBOOK.md` and `docs/ART_PIPELINE_SPRITECOOK.md` as the reference-first art workflow. Public documentation and tutorials are usable without MCP access.
+- Treat SpriteCook MCP as optional. Do not make authorization, login, or MCP connectivity a prerequisite for research, implementation, or simulator progress. If an authorization prompt appears or one connection attempt fails, stop retrying and continue with public references, local assets/tools, and the offline simulator; record the blocker once.
+- Only generate assets through SpriteCook when its service is available and the user has chosen that path. Save exported assets locally and track provenance in a manifest.
 
 ## Skills and specialist agents
 - Before implementation, follow `docs/GAMEDEV_SKILLS_AND_AGENTS.md`: inventory available skills, evaluate compatible game-development skills and references, and record an adopt/adapt/reject decision.

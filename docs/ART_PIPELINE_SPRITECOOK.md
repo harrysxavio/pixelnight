@@ -3,14 +3,16 @@
 ## Purpose and boundary
 SpriteCook may be used as a production tool for original pixel-art assets, character animation, environment motion, and consistent visual packs. The game runtime, interaction, logic, hit/trigger behavior, and performance remain implemented and reviewed in this repository. Generated art is not automatically approved just because it looks attractive.
 
-These are production workflow requirements, not an instruction to spend credits or connect an account without checking access, compatibility, and the proposed cost.
+The production principles in this document apply whether art is authored locally or generated with SpriteCook. For the public reference workflow, use `docs/SPRITECOOK_REFERENCE_PLAYBOOK.md`; no account, MCP, credits, or authorization are needed.
+
+SpriteCook MCP is optional. Do not request or retry authorization as a prerequisite to building or testing the game. If an authorization prompt appears or one connection attempt fails, stop and continue using public documentation, existing project art, and local tools. Record the blocker once. Only use the service for actual generation when access is available and the user chooses that route.
 
 ## Before first use
-1. Confirm that SpriteCook access is available from the user's account or from the Gentle Shell session. This repository does not contain SpriteCook credentials.
-2. Check current account credits and the cost estimate shown for the requested generation. Start with one small pilot for the avatar and Rúmbar. Do not launch a batch for the whole cast or environment before reviewing the pilot and reporting the estimated cost.
-3. Test whether Gentle Shell/Pi can load the SpriteCook MCP tools. SpriteCook documents an MCP server and Agent Skills; Codex is listed as supported, but Gentle Shell/Pi compatibility must be tested directly.
-4. If direct MCP integration is not available, use SpriteCook's web editor manually or adopt the local workflow in `docs/GAMEDEV_SKILLS_AND_AGENTS.md`. Do not run an installer or copy account credentials without a clear, reviewed setup path.
-5. Make the concept references accessible as actual images or SpriteCook library assets. Chat share URLs may not be direct image files; confirm that the agent can view the artwork before claiming a match.
+1. For research and implementation, read `docs/SPRITECOOK_REFERENCE_PLAYBOOK.md` first. This requires no account access.
+2. Before actual SpriteCook generation, confirm the user selected that path, verify the account/session access and shown credit estimate, and begin with one small pilot. Do not launch a multi-asset batch without reviewing the pilot.
+3. Do not probe or repeatedly retry Gentle Shell/Pi MCP authorization. If SpriteCook tools are not already available, keep going with public references and local tools; the simulator must remain offline-capable.
+4. If the web editor is used manually, export genuine image/sprite-sheet files into the repository. Do not make the game depend on transient URLs or account access.
+5. Make project concept references accessible as actual images before claiming a visual match. Chat share URLs may not be direct image files.
 
 ## Art production steps
 ### 1. Lock character identity and framing
