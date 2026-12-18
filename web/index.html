@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16191e">
+  <title>Guardianes del Umbral — Sendero de las Raíces</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <main class="game" id="game" aria-labelledby="title">
+    <header class="heading">
+      <h1 id="title">Guardianes del Umbral</h1>
+      <p class="provisional">ESQUEMA PROVISIONAL · ARTE Y REFERENCIAS PENDIENTES</p>
+    </header>
+
+    <section class="scene" aria-labelledby="room-name">
+      <div class="scene-heading">
+        <h2 id="room-name">Sendero de las Raíces</h2>
+        <span id="scene-state">Puerta oculta</span>
+      </div>
+      <svg viewBox="75 48 260 174" role="img" aria-labelledby="map-title map-description">
+        <title id="map-title">Diagrama de la zona jugable</title>
+        <desc id="map-description">El norte está arriba. El avatar y Rúmbar recorren el sendero hacia la puerta.</desc>
+        <g aria-hidden="true">
+          <path class="edge" d="M170 205V87H240V205 M170 205H240"/>
+          <path class="guide" d="M205 201V91"/>
+          <text x="86" y="66" class="north">↑ Norte</text>
+          <g id="trail-markers">
+            <rect class="marker" id="door-closed" x="187" y="60" width="36" height="17" rx="2"/>
+            <path class="edge" id="door-open" d="M187 77V60H195 M215 60H223V77"/>
+            <text x="230" y="73">Puerta</text>
+            <circle class="guide" cx="205" cy="117" r="10"/>
+            <path class="guide" d="M215 117H250"/>
+            <text x="254" y="121">Vibración</text>
+          </g>
+          <g id="glade-markers" class="map-hidden">
+            <path class="guide" d="M181 103h48"/>
+            <g id="velaria">
+              <circle class="marker" r="7"/>
+              <text x="13" y="4">Velaria</text>
+            </g>
+          </g>
+          <circle class="wave map-hidden" id="wave" cx="0" cy="0" r="9"/>
+          <g id="rumbar" transform="translate(180 193)">
+            <rect class="marker" x="-6" y="-6" width="12" height="12" rx="2"/>
+            <text x="-12" y="4" text-anchor="end">Rúmbar</text>
+          </g>
+          <g id="avatar" transform="translate(205 180)">
+            <circle class="marker" r="7"/>
+            <text x="13" y="4">Avatar</text>
+          </g>
+        </g>
+      </svg>
+    </section>
+
+    <section class="feedback" aria-label="Estado de la partida">
+      <p id="message" role="status">Seguí el sendero. Inspeccioná lo que brilla.</p>
+      <p id="save" role="status">Sin resultado local todavía.</p>
+    </section>
+
+    <div class="movement" role="group" aria-label="Mover e inspeccionar">
+      <button type="button" class="direction" data-move="left" aria-label="Izquierda" aria-keyshortcuts="ArrowLeft A">←</button>
+      <button type="button" class="direction" data-move="up" aria-label="Arriba" aria-keyshortcuts="ArrowUp W">↑</button>
+      <button type="button" class="direction" data-move="down" aria-label="Abajo" aria-keyshortcuts="ArrowDown S">↓</button>
+      <button type="button" class="direction" data-move="right" aria-label="Derecha" aria-keyshortcuts="ArrowRight D">→</button>
+      <button type="button" id="inspect" aria-keyshortcuts="E">Inspeccionar</button>
+    </div>
+
+    <div class="decision">
+      <p id="help">Mantené una flecha para moverte. Teclado: flechas o WASD, E para inspeccionar.</p>
+      <div class="choices" id="choices" role="group" aria-label="Cómo acercarse a Velaria" hidden></div>
+    </div>
+
+    <div class="session" role="group" aria-label="Partida">
+      <button type="button" id="pause" aria-keyshortcuts="P">Pausar</button>
+      <button type="button" id="restart">Reiniciar</button>
+    </div>
+    <noscript>Activá JavaScript para jugar.</noscript>
+  </main>
+</body>
+</html>
