@@ -15,6 +15,12 @@
 - Store sprite sheets with a manifest describing frame size, frame order, animation name, frame rate, and loop behavior. Keep source assets so later revisions do not require repainting from flattened screenshots.
 - Use the attached concept images as visual references when available. Treat them as direction, not production sprites. If the images are not available to the coding workspace, report that clearly and request/import them; do not claim a visual match without comparing.
 
+## Skills and specialist agents
+- Before implementation, follow `docs/GAMEDEV_SKILLS_AND_AGENTS.md`: inventory available skills, evaluate compatible game-development skills and references, and record an adopt/adapt/reject decision.
+- Do not install entire skill catalogs, opaque installers, global packages, or engine-specific skills before verifying compatibility and license.
+- If no suitable external skill exists, use `agents/guardianes-game-director.md` as a project-local specialist profile, or create it and document its role.
+- Keep one accountable lead agent. Delegate only bounded work with separate file ownership; use an independent read-only verifier for the playable build.
+
 ## Scope and interaction
 - First playable slice: one compact night location, moving avatar with chosen companion, one automatically triggered companion ability that reveals a secret, one creature rescue, and a meaningful choice.
 - The player must be able to try the whole slice without network access. Server sync is optional and must not block play.
