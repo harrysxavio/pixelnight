@@ -2,103 +2,27 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#16191e">
-  <title>Guardianes del Umbral — Sendero de las Raíces</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./main.mjs"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b19">
+  <link rel="preload" as="image" href="./ui/lens.png">
+  <link rel="preload" as="image" href="./ui/book.png">
+  <link rel="preload" as="image" href="./ui/paw.png">
+  <link rel="preload" as="image" href="./ui/map.png">
+  <title>Guardianes del Umbral · El eco del Umbral</title>
+  <link rel="stylesheet" href="./watch.css">
+  <script type="module" src="./watch.mjs"></script>
 </head>
 <body>
-  <main class="game" id="game" aria-labelledby="title">
-    <header class="heading">
-      <h1 id="title">Guardianes del Umbral</h1>
-      <p class="provisional">ESQUEMA PROVISIONAL · ARTE Y REFERENCIAS PENDIENTES</p>
-    </header>
-
-    <section class="scene" aria-labelledby="room-name">
-      <div class="scene-heading">
-        <h2 id="room-name">Sendero de las Raíces</h2>
-        <span id="scene-state">Puerta oculta</span>
-      </div>
-      <svg viewBox="0 0 400 180" role="img" aria-labelledby="map-title map-description">
-        <title id="map-title">Escena lateral esquemática del Sendero de las Raíces</title>
-        <desc id="map-description">Marcadores esquemáticos provisionales. Avanzá hacia la derecha para llegar a la puerta; no se han integrado sprites ni imágenes de referencia.</desc>
-        <g id="background-layer" aria-hidden="true">
-          <rect class="night-sky" width="400" height="180"/>
-          <circle class="moon" cx="340" cy="35" r="12"/>
-          <path class="distant-canopy" d="M0 104 28 83 47 98 69 70 94 100 121 78 145 104 176 72 199 99 224 76 250 101 278 69 301 96 328 73 354 100 377 77 400 96V154H0Z"/>
-          <path class="middle-ridge" d="M0 124 24 111 43 119 71 93 94 119 121 101 147 126 177 96 201 123 229 103 251 124 281 94 304 123 333 101 355 125 382 105 400 114V158H0Z"/>
-          <path class="back-roots" d="M5 127Q26 114 35 134T65 135M232 124Q256 112 266 133T297 136M311 119Q330 107 340 129T367 134"/>
-          <g id="fireflies" class="ambient-layer">
-            <circle class="firefly firefly-a animated" cx="79" cy="94" r="1.8"/>
-            <circle class="firefly firefly-b animated" cx="169" cy="82" r="1.5"/>
-            <circle class="firefly firefly-c animated" cx="288" cy="92" r="1.7"/>
-          </g>
-          <path class="ground" d="M0 151H400V180H0Z"/>
-          <path class="ground-edge" d="M0 151H400"/>
-          <path class="ground-speckle" d="M19 160h14m34 8h9m55-10h12m31 9h8m44-8h12m31 10h10m39-11h13m23 8h8"/>
-        </g>
-        <g id="trail-markers" aria-hidden="true">
-          <g id="root-response">
-            <path class="root root-left animated" d="M299 151q-7-10 0-18t-2-15m7 33q7-8 2-15t4-12"/>
-            <path class="root root-right animated" d="M354 151q8-9 2-17t5-14m-1 31q-6-8 1-15t-2-12"/>
-          </g>
-          <g id="door">
-            <path class="door-frame" d="M316 151V111Q316 99 328 99H343Q355 99 355 111V151"/>
-            <rect class="door-closed marker" id="door-closed" x="329" y="113" width="18" height="38"/>
-            <path class="door-open animated" id="door-open" d="M329 151V113L346 119V151"/>
-            <text x="357" y="141">Puerta</text>
-          </g>
-          <text class="provisional-label" x="12" y="174">MARCADORES ESQUEMÁTICOS · VISTA LATERAL</text>
-        </g>
-        <g id="glade-markers" class="map-hidden" aria-hidden="true">
-          <path class="glade-vines" d="M205 151q15-16 27 0t25 0m6 0q15-17 27 0t25 0"/>
-          <g id="velaria">
-            <path class="velaria-wing" d="M-4 0Q-15-11-19-2Q-15 6-4 2M4 0Q14-13 19-4Q15 7 4 2"/>
-            <circle class="marker" r="6"/>
-            <text x="13" y="4">Velaria</text>
-          </g>
-        </g>
-        <path class="pulse-track map-hidden" id="pulse-track" d="M0 154H328"/>
-        <circle class="charge-ring map-hidden animated" id="charge-ring" cx="0" cy="0" r="12"/>
-        <circle class="wave-echo map-hidden" id="wave-echo" cx="0" cy="0" r="5"/>
-        <circle class="wave map-hidden" id="wave" cx="0" cy="0" r="7"/>
-        <g id="rumbar" class="actor-marker" transform="translate(78 129)" aria-hidden="true">
-          <rect class="marker animated" x="-6" y="-7" width="12" height="13" rx="2"/>
-          <path class="rumbar-cracks animated" d="m-3-4 2 3m2-3-1 3m-2 1 2 3"/>
-          <text x="-12" y="4" text-anchor="end">Rúmbar</text>
-        </g>
-        <g id="avatar" class="actor-marker" transform="translate(105 136)" aria-hidden="true">
-          <circle class="marker animated" r="7"/>
-          <path class="avatar-scarf" d="M-4 3q5 1 8-2"/>
-          <text x="13" y="4">Avatar</text>
-        </g>
-      </svg>
-    </section>
-
-    <section class="feedback" aria-label="Estado de la partida">
-      <p id="message" role="status">Seguí el sendero. Inspeccioná lo que brilla.</p>
-      <p id="save" role="status">Sin resultado local todavía.</p>
-    </section>
-
-    <div class="movement" role="group" aria-label="Mover e inspeccionar">
-      <button type="button" class="direction" data-move="left" aria-label="Izquierda" aria-keyshortcuts="ArrowLeft A">←</button>
-      <button type="button" class="direction" data-move="up" aria-label="Arriba" aria-keyshortcuts="ArrowUp W">↑</button>
-      <button type="button" class="direction" data-move="down" aria-label="Abajo" aria-keyshortcuts="ArrowDown S">↓</button>
-      <button type="button" class="direction" data-move="right" aria-label="Derecha" aria-keyshortcuts="ArrowRight D">→</button>
-      <button type="button" id="inspect" aria-keyshortcuts="E">Inspeccionar</button>
-    </div>
-
-    <div class="decision">
-      <p id="help">Mantené una flecha para moverte. Teclado: flechas o WASD, E para inspeccionar.</p>
-      <div class="choices" id="choices" role="group" aria-label="Cómo acercarse a Velaria" hidden></div>
-    </div>
-
-    <div class="session" role="group" aria-label="Partida">
-      <button type="button" id="pause" aria-keyshortcuts="P">Pausar</button>
-      <button type="button" id="restart">Reiniciar</button>
-    </div>
-    <noscript>Activá JavaScript para jugar.</noscript>
-  </main>
+<main id="game" aria-label="Guardianes del Umbral">
+  <canvas width="410" height="502" aria-label="Aventura en el Sendero de las Raíces"></canvas>
+  <div id="hud">
+    <div id="health"></div><div id="team"></div>
+    <button data-id="journal" id="compass" aria-label="Diario de misiones"><span>N</span><i></i></button>
+    <button data-id="pause" aria-label="Pausa" id="pause">Ⅱ</button>
+  </div>
+  <output id="notice">Encendiendo el farol…</output>
+  <nav id="actions" aria-label="Acciones"></nav>
+  <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="heading"></section>
+</main>
 </body>
 </html>

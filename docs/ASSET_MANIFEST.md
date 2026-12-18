@@ -36,3 +36,7 @@ python3 tools/prepare_art.py /ruta/a/los/PNG/originales --check
 ```
 
 La segunda orden no escribe: reconstruye las imágenes en memoria, comprueba formato, dimensiones, alto, ancla y la presencia de cuadros de reposo y paso distintos, y compara los píxeles resultantes con los PNG del repositorio. Los originales se conservan en el paquete de referencia, no duplicados en `web/assets/`. Se revisaron la hoja de contacto con todas las poses y una composición a 410×502 por nivel para comprobar siluetas, encuadre y apoyo. La integración en movimiento, la visibilidad del HUD y el ritmo final pertenecen a las pruebas del juego.
+
+## Interfaz original
+
+`tools/watch_icons.py` genera los PNG propios del proyecto en `web/ui/` con Pillow. `lens.png`, `book.png` y `paw.png` son iconos RGBA de 16×16 para la acción contextual, el diario y la colección. `map.png` es un mapa RGB de 64×96, con indicador de progreso independiente en CSS. No contienen recortes del reloj ni texto incrustado; son recursos estáticos de la interfaz, sin animación ni asset_id externo.
