@@ -6,7 +6,7 @@ The first playable scene is a dependency-free web simulator in `web/`; productio
 
 ## Pi skill loading
 
-Pi's installed documentation recognizes project-local Agent Skills at `.agents/skills/<skill-name>/SKILL.md`; the working tree contains the four reviewed files and their hashes were rechecked. This verifies format/path compatibility, not live discovery in a running agent; the current session read the exact source but did not hot-reload. Commit `7ff5366` did not contain `.agents`, so S10 remains open until the four skills, helper, and license are committed. Pi gates these skills and `.pi/mcp.json` behind project trust. The user authorized trust for this repository, and the official `ProjectTrustStore` API saved its canonical path in the active Gentle Shell trust store while preserving existing entries. Pi trust is not a sandbox. No whole-repository installer was run.
+Pi's installed documentation recognizes project-local Agent Skills at `.agents/skills/<skill-name>/SKILL.md`. All four selected SKILL.md files, the reviewed helper, and MIT license are now tracked under `.agents`; their hashes match the reviewed upstream revision. This verifies format/path compatibility, not live discovery in a running agent; the current session read the exact source but did not hot-reload. Pi gates these skills and `.pi/mcp.json` behind project trust. The user authorized trust for this repository, and the official `ProjectTrustStore` API saved its canonical path in the active Gentle Shell trust store while preserving existing entries. Pi trust is not a sandbox. No whole-repository installer was run.
 
 ## Reviewed source and license
 
