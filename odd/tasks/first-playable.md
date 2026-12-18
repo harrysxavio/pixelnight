@@ -26,7 +26,7 @@ Source of acceptance: `AGENTS.md`, `docs/PROJECT_BRIEF.md`, and the request belo
 - T3 · S5/S6/S16 · inline: private hosting proof, playtest screenshots and run instructions · commit `25181e1`
 - T4 · S2/S7/S12–S15 · blocked: production sprites/animation pilot pending image access and cost/account gate · no commit
 - T5 · S8/S9/S16 · inline: preserve implementation and selectively adopt current upstream project instructions without pulling upstream code deletions · commit `cfe028f`
-- T6 · S9/S10/S11 · parent: inspect official setup, vendor only the four named skills, configure the project-scoped OAuth endpoint with paid tools hidden, and test Pi’s native connection/auth flow · commit pending
+- T6 · S9/S10/S11 · parent: inspect official setup, vendor only the four named skills, configure the project-scoped OAuth endpoint with paid tools hidden, and test Pi’s native connection/auth flow · Risk: item 5 (external MCP/OAuth integration; tools remain hidden and no generation is authorized) · commit pending
 - T7 · S12/S13/S16 · parent: reopen the two references, record image availability, and document the lateral camera decision · commit `534365f`
 - T8 · S13–S15 · blocked until account/auth and budget are verified/approved: generate and approve the two-character pilot, export and integrate it in-game · no commit
 - T9 · S13 · blocked on T6 OAuth: check the connected account balance and model cost estimate; do not run paid generation until the user approves the shown cost · no commit
@@ -167,3 +167,8 @@ La copia estaba en `feature/first-playable`, con commits locales T1/T2 y trabajo
 Reabrí ambas URL de referencia con solicitudes HTTP de solo lectura el 2026-12-18. Las dos respondieron 200 y titulaban `Mira esta imagen`, pero el HTML recibido tenía cero etiquetas `<img>`; la inspección Chromium anterior también registró `Loading image…`, `src` vacío y dimensiones naturales 0 × 0. No vi ni descargué las ilustraciones. `docs/references/README.md` conserva las descripciones como aportadas por el usuario, no como observaciones visuales.
 
 Anoté para el piloto una cámara lateral sobre plano de suelo, con profundidad 2.5D mediante capas separadas de fondo/primer plano y parallax moderado. La vista hace legible al dúo y la propagación del pulso en el marco 410 × 502; sigue la recomendación textual del usuario, no una comparación visual. La decisión está en `docs/ART_PIPELINE_SPRITECOOK.md`. El saldo/costo no se verificó y pasa a T9, bloqueado por OAuth incompleto; no hubo generación ni cargo.
+
+### L8
+Pi reconoció el endpoint `https://mcp.spritecook.ai/mcp/oauth` como Streamable HTTP `needs-auth`; `.pi/mcp.json` mantiene `exposure: hidden`. El login oficial inicial agotó 300 segundos. Después de mostrar que el siguiente consentimiento solicita `generate` junto a `read_assets` y `read_credits` y otros scopes, el usuario autorizó un nuevo intento oficial; `job-8` sigue pendiente. Ningún tool de SpriteCook se ha invocado. No se consultó el auth store privado ni se guardaron credenciales en el repositorio.
+
+Risk: item 5 — se configura un servidor MCP OAuth externo para preflight de cuenta; la exposición de tools permanece oculta, sin llamada de cuenta ni generación. Requiere verificación independiente y revisión nativa antes de cerrar T6.

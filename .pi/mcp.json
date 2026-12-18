@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "spritecook": {
+      "url": "https://mcp.spritecook.ai/mcp/oauth",
+      "exposure": "hidden",
+      "description": "SpriteCook credit and model-price preflight; paid and write tools remain hidden"
+    }
+  }
+}
