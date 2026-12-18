@@ -23,7 +23,7 @@ Source of acceptance: `AGENTS.md`, `docs/PROJECT_BRIEF.md`, and the request belo
 ## Tasks
 - T1 · S1/S3/S4 · inline: game rules and public state checks · commit `2a7a0e4`
 - T2 · S1–S4/S7 · inline: playable interface and non-illustrative scene shell; reference access documented · commit `11923c1`
-- T3 · S5/S6/S16 · inline: private hosting proof, playtest screenshots and run instructions · commit pending
+- T3 · S5/S6/S16 · inline: private hosting proof, playtest screenshots and run instructions · commit `25181e1`
 - T4 · S2/S7/S12–S15 · blocked: production sprites/animation pilot pending image access and cost/account gate · no commit
 - T5 · S8/S9/S16 · inline: preserve implementation and selectively adopt current upstream project instructions without pulling upstream code deletions · commit pending
 - T6 · S9/S10/S11 · parent read-only research: inspect SpriteCook skill files/MCP setup, test compatibility claims and record the skill decision · commit pending
@@ -95,6 +95,7 @@ Si no puedes abrirlas o ver las imágenes, dímelo claramente y continúa solo c
 
 ### L3
 La lógica del juego se verificó con 7 pruebas, 7 pasaron. En Chromium se completó el recorrido 410×502 (teclado, pausa, liberación de movimiento, Latido automático, puerta, decisión, guardado y recarga); la interfaz táctil tuvo una comprobación de puntería sin red a 390×844. También se comprobó ausencia de overflow a anchos 320, 360, 390 y 410 CSS px y controles principales de al menos 44 px. Son emulaciones Chromium, no pruebas en un teléfono físico. El HTML y la hoja visual siguen rotulados como esquema provisional y usan contornos neutrales, no arte final.
+Risk: none — los módulos de juego solo los consume esta escena solicitada; no se alteraron parsers, opciones, helpers ni contratos compartidos ajenos a ella. L1–L3.
 
 ### L4
 INTEGRACIÓN DE SPRITECOOK, SKILLS Y CALIDAD DE ARTE
@@ -157,3 +158,6 @@ Integra ambas instrucciones. Primero revisa y conserva cualquier cambio local, a
 Después implementa el ciclo jugable completo: explorar el Sendero de las Raíces, mover al avatar junto a Rúmbar, mostrar su ayuda automática y animada para abrir la puerta, cruzarla, encontrar a Velaria, elegir cómo ayudarla y guardar el resultado. El simulador debe abrirse en el navegador con composición 410 × 502 y tener movimiento y efectos visibles, no ser una presentación de pantallas.
 
 Evalúa SpriteCook y las skills como parte del flujo de arte, pero no dejes el proyecto solo en una auditoría: entrega la escena jugable y reporta qué assets y animaciones quedaron realmente implementados, cómo se inicia y qué pudiste verificar.
+
+### L6
+La copia estaba en `feature/first-playable`, con commits locales T1/T2 y trabajo untracked de documentación/evidencia. `origin/main` avanzó a `79b97a8` y diverge del branch: el cambio remoto incluye instrucciones nuevas y elimina `web/` y `test/`, que contienen la escena local. No hice `pull`, `reset` ni checkout de código; actualicé de forma selectiva solamente `AGENTS.md`, los cuatro documentos SpriteCook/GameDev y `agents/guardianes-game-director.md`, cuya ausencia y estado sin cambios se verificaron antes de agregarlos. Los archivos del juego y las capturas permanecen intactos.
