@@ -172,3 +172,8 @@ Anoté para el piloto una cámara lateral sobre plano de suelo, con profundidad 
 Pi reconoció el endpoint `https://mcp.spritecook.ai/mcp/oauth` como Streamable HTTP `needs-auth`; `.pi/mcp.json` mantiene `exposure: hidden`. El login oficial inicial agotó 300 segundos. Después de mostrar que el siguiente consentimiento solicita `generate` junto a `read_assets` y `read_credits` y otros scopes, el usuario autorizó un nuevo intento oficial; `job-8` sigue pendiente. Ningún tool de SpriteCook se ha invocado. No se consultó el auth store privado ni se guardaron credenciales en el repositorio.
 
 Risk: item 5 — se configura un servidor MCP OAuth externo para preflight de cuenta; la exposición de tools permanece oculta, sin llamada de cuenta ni generación. Requiere verificación independiente y revisión nativa antes de cerrar T6.
+
+### L9
+La verificación independiente del commit `7ff5366` reportó S9 y S11 cumplidos estáticamente, OAuth sin verificar y S10 incumplido en el commit porque `.agents/` aún no estaba trackeado, aunque sí existía en el árbol de trabajo. La corrección es incorporar los cuatro SKILL.md, el helper y la licencia en dos slices revisables y pedir una re-verificación limitada a S10. `git diff --check` y el parseo/validación de `.pi/mcp.json` pasaron; no se ejecutó prueba de proyecto ni llamada de red.
+
+El segundo OAuth autorizado (`job-8`) también agotó 300 segundos sin completarse. No hay sesión, saldo ni cotización confirmados; no se consultó el auth store. No se intentará otro login sin nueva decisión del usuario.
