@@ -19,6 +19,11 @@ Source of acceptance: `AGENTS.md`, `docs/PROJECT_BRIEF.md`, and the request belo
 - S14: “Quiero movimiento visible y coherente en todo el juego: avatar, Rúmbar, Velaria, plantas, luces, bruma, partículas y habilidades. No basta con desplazar una imagen completa ni con animar solo el botón o el HUD. Para Latido subterráneo muestra una acción completa: Rúmbar se prepara y escucha, sus grietas se iluminan, las ondas recorren el suelo, las raíces responden y la puerta se abre. Mantén el efecto separado del personaje para poder ajustar ritmo, tamaño, color y posición sin rehacer el sprite. Usa SpriteCook para personajes, sprites, cuadros de animación y assets ambientales cuando sea útil. Implementa en el runtime los tiempos, partículas, parallax, reacciones y transiciones que deban responder al juego. No dependas de enlaces temporales de SpriteCook durante la partida: exporta los archivos y guárdalos en el repositorio.”
 - S15: “Registra los asset_id de SpriteCook, archivos exportados, dimensiones, cuadros, FPS, orden, bucle, ancla, referencia de estilo, costo y estado de aprobación en assets/manifest.json o un formato documentado equivalente. Nunca guardes credenciales. No declares aprobado el estilo solo porque el generador produjo una imagen. La prueba de aprobación es ver el sprite animado y funcionando en la escena del simulador, con el mismo estilo entre personajes, ambiente y efectos.”
 - S16: “Aclaración: el mensaje anterior era un complemento sobre SpriteCook, skills y calidad artística. El objetivo principal sigue siendo construir el simulador jugable de la primera escena de Guardianes del Umbral, según docs/PROJECT_BRIEF.md.” “Después implementa el ciclo jugable completo: explorar el Sendero de las Raíces, mover al avatar junto a Rúmbar, mostrar su ayuda automática y animada para abrir la puerta, cruzarla, encontrar a Velaria, elegir cómo ayudarla y guardar el resultado.”
+- S17: “Lee la versión actual de main en harrysxavio/pixelnight, especialmente AGENTS.md, docs/SPRITECOOK_REFERENCE_PLAYBOOK.md y docs/ART_PIPELINE_SPRITECOOK.md.
+
+Continúa el trabajo del simulador aplicando esas referencias públicas de SpriteCook. No inicies ni reintentes autorización MCP para investigar, implementar o probar el juego. Si aparece una solicitud de autorización, detén ese intento, registra el bloqueo una sola vez y sigue con las guías, el arte local disponible y el simulador offline.
+
+Usa referencias visuales aprobadas del proyecto y demuestra las animaciones y efectos dentro de la escena jugable. No presentes enlaces o imágenes de referencia como recursos ya integrados al juego.”
 
 ## Tasks
 - T1 · S1/S3/S4 · inline: game rules and public state checks · commit `2a7a0e4`
@@ -30,6 +35,8 @@ Source of acceptance: `AGENTS.md`, `docs/PROJECT_BRIEF.md`, and the request belo
 - T7 · S12/S13/S16 · parent: reopen the two references, record image availability, and document the lateral camera decision · commit `534365f`
 - T8 · S13–S15 · blocked until account/auth and budget are verified/approved: generate and approve the two-character pilot, export and integrate it in-game · no commit
 - T9 · S13 · blocked on T6 OAuth: check the connected account balance and model cost estimate; do not run paid generation until the user approves the shown cost · no commit
+- T10 · S17 · explorer: read current public `main` instructions and map project-approved local art/assets; read-only and no MCP authorization · no commit
+- T11 · S14/S17 · parent after T10: reproject the existing game coordinates into a lateral scene; animate only clearly labeled schematic markers and separate pause-aware Latido/ambient effect layers. Preserve game rules and the provisional-art notice; do not invent or claim production character sprites without approved frames. Verify the offline playthrough in-browser; no MCP authorization or paid generation · commit pending
 
 ## Log
 
@@ -177,3 +184,30 @@ Risk: item 5 — se configura un servidor MCP OAuth externo para preflight de cu
 La verificación independiente del commit `7ff5366` reportó S9 y S11 cumplidos estáticamente, OAuth sin verificar y S10 incumplido en el commit porque `.agents/` aún no estaba trackeado, aunque sí existía en el árbol de trabajo. La corrección es incorporar los cuatro SKILL.md, el helper y la licencia en dos slices revisables y pedir una re-verificación limitada a S10. `git diff --check` y el parseo/validación de `.pi/mcp.json` pasaron; no se ejecutó prueba de proyecto ni llamada de red.
 
 El segundo OAuth autorizado (`job-8`) también agotó 300 segundos sin completarse. No hay sesión, saldo ni cotización confirmados; no se consultó el auth store. No se intentará otro login sin nueva decisión del usuario.
+
+### L10
+Lee la versión actual de main en harrysxavio/pixelnight, especialmente AGENTS.md, docs/SPRITECOOK_REFERENCE_PLAYBOOK.md y docs/ART_PIPELINE_SPRITECOOK.md.
+
+Continúa el trabajo del simulador aplicando esas referencias públicas de SpriteCook. No inicies ni reintentes autorización MCP para investigar, implementar o probar el juego. Si aparece una solicitud de autorización, detén ese intento, registra el bloqueo una sola vez y sigue con las guías, el arte local disponible y el simulador offline.
+
+Usa referencias visuales aprobadas del proyecto y demuestra las animaciones y efectos dentro de la escena jugable. No presentes enlaces o imágenes de referencia como recursos ya integrados al juego.
+
+### L11
+Consulta anónima de GitHub API/raw identificó la versión pública `main` de `harrysxavio/pixelnight` como `7cb5743c23c243667c2bd47d3ca3f1322d21e8f1`; el explorer leyó los tres archivos solicitados completos. `AGENTS.md:4–19,28–32` exige ciclo 410 × 502 offline, controles y arte/efectos separados; `docs/SPRITECOOK_REFERENCE_PLAYBOOK.md:16–25,29–43,65–67` y `docs/ART_PIPELINE_SPRITECOOK.md:18–39,41–66` instruyen piloto pequeño, vista lateral, anclas estables, revisión en juego y no usar galerías/tutoriales como assets. No se inició MCP ni apareció prompt de autorización.
+
+El inventario local no tiene cuadros aprobados: las seis imágenes de `docs/evidence/` son capturas del esquema (`docs/PLAYTEST.md:27–38,51–55`), y las referencias compartidas no proporcionan bytes (`docs/references/README.md:3–10`). La escena actual usa marcadores SVG (`web/index.html:18–55`) y ya tiene reloj/beat de juego (`web/main.mjs:202–218`, `web/game.mjs:46–69`). Para esta tarea voy a mantener los marcadores claramente provisionales, pasar la proyección visual a lateral y mostrar movimiento/efectos separados y pausables dentro del juego; no voy a inventar ni afirmar sprites aprobados. La animación real de personajes con cuadros sigue bloqueada hasta recibir archivos aprobados.
+
+### L12
+Implementé la proyección lateral sólo en el renderer, el mapeo de flechas correspondiente, movimiento CSS por acción para marcadores provisionales, luciérnagas pausables, el anillo de carga, la onda sobre el suelo y la respuesta de raíces/puerta. La lógica de juego, colisiones, triggers, guardado y opciones no se modificaron. Prueba focal: `node --test test/scene-rendering.test.mjs` 3/3; suite: `node --test test/*.test.mjs` 10/10; `node --check` de ambos módulos; SVG XML válido, 28 IDs únicos y 20 referencias DOM resueltas; CSS balanceado; cuatro rutas actualizadas responden HTTP 200; `git diff --check` pasó. Un borde del eco fue reproducido en RED (aparecía antes del inicio de onda) y corregido antes de volver a correr la suite.
+
+`Risk: none` — cambios en la capa visual y controles de esta misma escena solicitada; sin datos, APIs públicas, red nueva, credenciales ni cambios de lógica de juego. El control lateral lo requiere la cámara lateral; los tests cubren el mapeo y el renderizador.
+
+El pase visual/E2E en navegador sigue pendiente: no hay ejecutable, proceso ni puerto de depuración de navegador en esta sesión. No instalaré uno ni declararé la escena visualmente verificada. Las capturas anteriores no muestran esta versión; la aprobación de sprites también sigue bloqueada por falta de archivos aprobados.
+
+### L13
+El commit autorizado como slice ODD (`feat: add provisional lateral scene motion`) no se pudo crear: `git commit` terminó con código 128 porque este checkout no tiene `user.name`/`user.email`. No voy a inventarlos ni configurar identidad global/local sin autorización. Restauré el índice únicamente para los siete paths de este slice; los cambios de trabajo siguen intactos y sin staged files.
+
+El ASSESS de Gentle AI no pudo valorar el árbol de trabajo porque contenía dos archivos nuevos no declarados. El intento de pasar esos paths directamente a ASSESS fue rechazado; el inspect posterior seleccionó exactamente `test/scene-rendering.test.mjs` y `web/scene-rendering.mjs`, y ofreció una ruta de inicio, pero no inicié una review porque ASSESS nunca devolvió `reviewDue`. Hace falta un work-unit commit antes de reintentar ASSESS del rango comprometido. No se pidió ni inició autorización MCP.
+
+### L14
+Revisé el preview privado actual: HTTPS devolvió HTTP 200 en `/`, `/main.mjs` y `/scene-rendering.mjs`; la página contiene `viewBox="0 0 400 180"` y el módulo cargado contiene el helper lateral. Esto confirma que el servidor entrega los archivos actualizados, no que un navegador haya mostrado/animado la escena.

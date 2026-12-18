@@ -1,4 +1,5 @@
 import { CHOICES, createGame } from './game.mjs';
+import { mapScreenDirections, projectActor, pulsePosition, SCENE } from './scene-rendering.mjs';
 
 const byId = id => document.getElementById(id);
 const view = byId('game');
@@ -10,6 +11,9 @@ const save = byId('save');
 const trail = byId('trail-markers');
 const glade = byId('glade-markers');
 const wave = byId('wave');
+const waveEcho = byId('wave-echo');
+const chargeRing = byId('charge-ring');
+const pulseTrack = byId('pulse-track');
 const avatar = byId('avatar');
 const rumbar = byId('rumbar');
 const velaria = byId('velaria');
@@ -56,10 +60,7 @@ function directionNames() {
 }
 
 function movement(active) {
-  return {
-    x: Number(active.has('right')) - Number(active.has('left')),
-    y: Number(active.has('down')) - Number(active.has('up')),
-  };
+  return mapScreenDirections(active);
 }
 
 function canExplore({ paused, beat, choosing, choice }) {
@@ -76,7 +77,8 @@ function setAttribute(element, name, value) {
 }
 
 function position(marker, actor) {
-  setAttribute(marker, 'transform', `translate(${actor.x} ${actor.y})`);
+  const point = projectActor(actor);
+  setAttribute(marker, 'transform', `translate(${point.x} ${point.y})`);
   setAttribute(marker, 'data-action', actor.action);
   setAttribute(marker, 'data-x', actor.x);
   setAttribute(marker, 'data-y', actor.y);
@@ -103,19 +105,44 @@ function render(active = directionNames()) {
     ? (state.beat ? beatLabels[state.beat] : state.doorOpen ? 'Puerta abierta' : 'Puerta oculta')
     : (state.rescued ? 'Velaria a salvo' : state.choice ? CHOICES[state.choice].bond : 'Velaria atrapada'));
   updateText(mapDescription, onTrail
-    ? 'El norte está arriba. El avatar y Rúmbar recorren el sendero hacia la puerta.'
-    : 'El norte está arriba. Velaria está al norte del avatar y Rúmbar.');
+    ? 'Vista lateral esquemática. Avanzá hacia la derecha para llegar a la puerta; las flechas verticales ajustan la profundidad.'
+    : 'Vista lateral esquemática. Velaria espera más adelante, a la derecha del avatar y Rúmbar.');
   trail.classList.toggle('map-hidden', !onTrail);
   glade.classList.toggle('map-hidden', onTrail);
   position(avatar, state.avatar);
   position(rumbar, state.rumbar);
   position(velaria, state.velaria);
-  const showWave = state.beat === 'charge' || state.beat === 'wave';
-  wave.classList.toggle('map-hidden', !showWave);
-  if (showWave) {
-    setAttribute(wave, 'cx', state.rumbar.x);
-    setAttribute(wave, 'cy', state.rumbar.y);
-    setAttribute(wave, 'r', state.beat === 'charge' ? 10 : reducedMotion.matches ? 27 : 12 + 56 * (state.beatTime - 1.4));
+
+  const rumbarPoint = projectActor(state.rumbar);
+  const showCharge = state.beat === 'charge';
+  chargeRing.classList.toggle('map-hidden', !showCharge);
+  if (showCharge) {
+    setAttribute(chargeRing, 'cx', rumbarPoint.x);
+    setAttribute(chargeRing, 'cy', rumbarPoint.y);
+  }
+
+  const pulse = pulsePosition(state.beat, state.beatTime, state.rumbar);
+  const visiblePulse = pulse && (reducedMotion.matches
+    ? { x: SCENE.pulseEndX, y: SCENE.groundY }
+    : pulse);
+  const echo = state.beat === 'wave' && !reducedMotion.matches
+    ? pulsePosition(state.beat, state.beatTime - 0.16, state.rumbar)
+    : null;
+  pulseTrack.classList.toggle('map-hidden', state.beat !== 'wave');
+  if (state.beat === 'wave') {
+    setAttribute(pulseTrack, 'd', `M${rumbarPoint.x} ${SCENE.groundY} H${SCENE.pulseEndX}`);
+  }
+  wave.classList.toggle('map-hidden', !visiblePulse);
+  if (visiblePulse) {
+    setAttribute(wave, 'cx', visiblePulse.x);
+    setAttribute(wave, 'cy', visiblePulse.y);
+    setAttribute(wave, 'r', 7);
+  }
+  waveEcho.classList.toggle('map-hidden', !echo);
+  if (echo) {
+    setAttribute(waveEcho, 'cx', echo.x);
+    setAttribute(waveEcho, 'cy', echo.y);
+    setAttribute(waveEcho, 'r', 5);
   }
 
   updateText(message, state.paused ? 'Partida en pausa. Reanudá para seguir.' : state.message);
