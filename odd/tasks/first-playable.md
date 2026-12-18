@@ -27,7 +27,7 @@ Source of acceptance: `AGENTS.md`, `docs/PROJECT_BRIEF.md`, and the request belo
 - T4 · S2/S7/S12–S15 · blocked: production sprites/animation pilot pending image access and cost/account gate · no commit
 - T5 · S8/S9/S16 · inline: preserve implementation and selectively adopt current upstream project instructions without pulling upstream code deletions · commit `cfe028f`
 - T6 · S9/S10/S11 · parent: inspect official setup, vendor only the four named skills, configure the project-scoped OAuth endpoint with paid tools hidden, and test Pi’s native connection/auth flow · commit pending
-- T7 · S12/S13/S16 · parent: reopen the two references, record image availability, and document the lateral camera decision · commit pending
+- T7 · S12/S13/S16 · parent: reopen the two references, record image availability, and document the lateral camera decision · commit `534365f`
 - T8 · S13–S15 · blocked until account/auth and budget are verified/approved: generate and approve the two-character pilot, export and integrate it in-game · no commit
 - T9 · S13 · blocked on T6 OAuth: check the connected account balance and model cost estimate; do not run paid generation until the user approves the shown cost · no commit
 
