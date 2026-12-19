@@ -1,6 +1,6 @@
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const OFFSETS = { rumbar: 102, tizara: 50, velaria: 74 };
-const HERO_STRIDE = 11.5; // World units per full two-step avatar cycle (46 world-render pixels).
+const HERO_STRIDE = 11.5; // 46 rendered pixels per two-step cycle; 16 atlas poses advance at ~21 fps.
 const STRIDE = 8.5; // World units per four source poses; ~2.6 cycles/s at normal speed.
 const PHASE = { hero: 0, rumbar: 0.24, tizara: 0.58, velaria: 0.81 };
 
