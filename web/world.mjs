@@ -11,7 +11,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = [...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['hero-walk-v2', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -67,6 +67,10 @@ export async function createWorld(canvas) {
 
   function actor(id, pose, x, y, flip, motion) {
     if (pose === null && motion.walking) {
+      // The avatar's redrawn 12-frame loop is separate from the other actors' 16-frame strips.
+      if (id === 'hero' && assets['hero-walk-v2']?.naturalWidth === 12 * CELL) {
+        return sprite('hero-walk-v2', Math.floor(motion.cycle * 12) % 12, x, y, CELL, flip);
+      }
       const sheet=id+'-walk';
       if(assets[sheet]?.naturalWidth===16*CELL){
         const offset={hero:0,rumbar:4,tizara:9,velaria:13,luma:6}[id];
