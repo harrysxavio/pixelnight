@@ -17,7 +17,7 @@ test('the onboarding route has working local links and identifies the live entry
     }
   }
   assert.match(handoff,/web\/watch\.mjs/);
-  assert.match(read('web/index.html'),/type="module" src="\.\/watch\.mjs"/);
+  assert.match(read('web/index.html'),/type="module" src="\.\/watch\.mjs(?:\?[^\"]*)?"/);
 });
 
 test('all locations and actors ship locally with correctly sized animation strips',()=>{
@@ -33,3 +33,4 @@ test('all locations and actors ship locally with correctly sized animation strip
     size(id+'-walk',1280,80);
   }
 });
+

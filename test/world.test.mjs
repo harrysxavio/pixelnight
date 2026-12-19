@@ -30,8 +30,10 @@ async function mount(t, missing = []) {
     set src(url) {
       this.id = String(url).split('/').at(-1).replace('.png', '');
       const backdrop = ['trail', 'ruins', 'grove', 'shrine'].includes(this.id);
-      this.naturalWidth = backdrop ? 410 : ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'].includes(this.id) ? 640 : 80;
-      this.naturalHeight = backdrop ? 502 : 80;
+      const avatarWalk = this.id === 'hero-walk-v6';
+      const avatarPose = this.id === 'hero-pose-v3';
+      this.naturalWidth = avatarWalk ? 4096 : avatarPose ? 1024 : backdrop ? 410 : ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'].includes(this.id) ? 640 : 80;
+      this.naturalHeight = backdrop ? 502 : avatarWalk || avatarPose ? 128 : 80;
       queueMicrotask(() => (missing.includes(this.id) ? this.onerror() : this.onload()));
     }
   };
@@ -44,7 +46,9 @@ async function mount(t, missing = []) {
   } };
 }
 
-const image = (frame, id) => frame.find(call => call[0] === id);
+const AVATAR_SHEETS = new Set(['hero', 'hero-walk-v6', 'hero-pose-v3']);
+const actorCalls = (frame, id) => frame.filter(call => id === 'hero' ? AVATAR_SHEETS.has(call[0]) : call[0] === id);
+const image = (frame, id) => actorCalls(frame, id)[0];
 
 test('trail opens at 410×502 with two followers, grounded sprites and a nearby flower', async t => {
   const { canvas, context, render } = await mount(t);
@@ -52,7 +56,8 @@ test('trail opens at 410×502 with two followers, grounded sprites and a nearby 
   const hero = image(frame, 'hero');
   assert.deepEqual([canvas.width, canvas.height, context.imageSmoothingEnabled], [410, 502, false]);
   assert.ok(frame.indexOf(image(frame, 'trail')) < frame.indexOf(hero));
-  assert.deepEqual(hero.slice(1), [0, 0, 80, 80, 120, 275, 80, 80]);
+  assert.equal(hero[0], 'hero-pose-v3');
+  assert.deepEqual(hero.slice(1), [0, 0, 128, 128, 112, 259, 96, 96]);
   assert.ok(image(frame, 'rumbar')[5] < image(frame, 'tizara')[5]);
   assert.ok(image(frame, 'tizara')[5] < hero[5]);
   assert.ok(image(frame, 'flower')[5] > hero[5]);
@@ -124,14 +129,17 @@ test('gait adds planted-foot in-betweens and freezes on paused game time', async
   render(scene(), false, 1);
   const walking = scene({ x: 22, time: 0.09 });
   const frame = render(walking, false, 1);
-  const pieces = id => frame.filter(call => call[0] === id);
-  for (const id of ['hero', 'rumbar', 'tizara']) {
-    assert.ok(pieces(id).length > 1, `${id} has articulated walk frames`);
+  const pieces = id => actorCalls(frame, id);
+  const avatar = image(frame, 'hero');
+  assert.equal(avatar[0], 'hero-walk-v6');
+  assert.deepEqual([avatar[3], avatar[4], avatar[7], avatar[8]], [128, 128, 96, 96]);
+  for (const id of ['rumbar', 'tizara']) {
+    assert.ok(pieces(id).length > 1, id + ' has articulated walk frames');
     assert.equal(Math.max(...pieces(id).map(call => call[6] + call[8])), 355);
   }
   assert.deepEqual(render(walking), frame);
   const reduced = render(walking, true, 1);
-  assert.equal(reduced.filter(call => call[0] === 'hero').length, 1);
+  assert.equal(actorCalls(reduced, 'hero').length, 1);
   assert.equal(image(reduced, 'hero')[1], 0);
   assert.deepEqual(render({ ...walking, time: 1 }, true, 1), reduced);
 });
@@ -140,7 +148,11 @@ test('followers ease their gap without overtaking; room changes discard old moti
   const { render } = await mount(t);
   const gap = (state, axis) => {
     const frame = render(state, false, axis);
-    const [rumbar, tizara, hero] = ['rumbar', 'tizara', 'hero'].map(id => image(frame, id)[5]);
+    const center = id => {
+      const call = image(frame, id);
+      return call[5] + call[7] / 2;
+    };
+    const [rumbar, tizara, hero] = ['rumbar', 'tizara', 'hero'].map(center);
     assert.ok(0 > rumbar - tizara && tizara < hero);
     return hero - tizara;
   };
@@ -160,8 +172,9 @@ test('expansion rooms show their own obstacle, enemy and completion hints', asyn
     const atFight = scene({ room, x: 65, phase: 'prepare', challenge: true, defeated: false, won: true, enemy: 6 });
     const frame = render(atFight);
     assert.deepEqual(image(frame, room).slice(2), [-28, 442, 542]);
-    assert.equal(image(frame, rival)[5] - image(frame, 'hero')[5], 62);
-    assert.equal(image(frame, 'hero')[5] - image(frame, marker)[5], 120);
+    const center = id => image(frame, id)[5] + image(frame, id)[7] / 2;
+    assert.equal(center(rival) - center('hero'), 62);
+    assert.equal(center('hero') - center(marker), 120);
     assert.equal(image(frame, 'wolf'), undefined);
     assert.equal(image(frame, 'fire'), undefined);
     const cleared = render({ ...atFight, challenge: false });
@@ -176,7 +189,7 @@ test('each equipped cast has distinct anticipation, travel, hit and recovery, wi
   const { render } = await mount(t);
   const fight = scene({ room: 'grove', x: 65, phase: 'battle', party: ['rumbar', 'tizara', 'velaria'] });
   const impactStyles = new Set();
-  const afterHero = frame => frame.slice(frame.findIndex(call => call[0] === 'hero') + 1);
+  const afterHero = frame => frame.slice(frame.findIndex(call => AVATAR_SHEETS.has(call[0])) + 1);
   assert.deepEqual(afterHero(render(fight)), []);
   for (const member of fight.party) {
     for (let skill = 0; skill < 3; skill++) {
@@ -195,7 +208,7 @@ test('each equipped cast has distinct anticipation, travel, hit and recovery, wi
 });
 
 test('a failed asset load keeps remaining sprites drawable', async t => {
-  const { render } = await mount(t, ['trail', 'hero']);
+  const { render } = await mount(t, ['trail', 'hero', 'hero-walk-v6', 'hero-pose-v3']);
   const frame = render(scene());
   assert.equal(image(frame, 'trail'), undefined);
   assert.equal(image(frame, 'hero'), undefined);
@@ -203,13 +216,12 @@ test('a failed asset load keeps remaining sprites drawable', async t => {
   assert.equal(frame[0][0], 'rect');
 });
 
-test('between the two extremes of a stride, the planted legs narrow without stretching the head', async t => {
+test('avatar walk keeps a fixed cell and render size throughout its stride', async t => {
   const { render } = await mount(t);
   render(scene(), false, 1);
-  const mid = render(scene({ x:21.1, time:.05 }), false, 1).filter(call=>call[0]==='hero');
-  assert.equal(mid[0][7],80);
-  assert.ok(mid.at(-1)[7] < mid[0][7]);
-  assert.equal(mid.at(-1)[6] + mid.at(-1)[8],355);
+  const mid = image(render(scene({x:21.1, time:.05}), false, 1), 'hero');
+  assert.equal(mid[0], 'hero-walk-v6');
+  assert.deepEqual([mid[3], mid[4], mid[7], mid[8]], [128, 128, 96, 96]);
 });
 
 test('a quick basic attack does not erase a spell before impact or replay it in the next room', async t => {
@@ -230,11 +242,17 @@ test('the quest giver appears at the end of the grove after the moth is defeated
   assert.ok(!image(render({...sceneEnd,groveDone:true}),'friend'));
 });
 
-test('walk sampling never stretches the boots wider than 115 percent of their source', async t => {
+test('avatar walk uses all 32 registered poses at a fixed scale and wraps without a dead frame', async t => {
   const { render } = await mount(t);
-  for (let i = 0; i < 16; i++) {
-    const calls = render(scene({x:20 + i * 8.5 / 16, time:i / 40}), false, 1);
-    const boots = calls.filter(call => call[0] === 'hero').at(-1);
-    assert.ok(boots[7] <= 92, `phase ${i} stretches the foot layer to ${boots[7]} px`);
+  const sampled = [];
+  for (let i = 0; i <= 32; i++) {
+    const calls = render(scene({x:20 + i * 0.5, time:i / 30}), false, 1);
+    const avatar = image(calls, 'hero');
+    assert.equal(avatar[0], 'hero-walk-v6');
+    assert.equal(avatar[1], (i % 32) * 128);
+    assert.deepEqual([avatar[3], avatar[4], avatar[7], avatar[8]], [128, 128, 96, 96]);
+    sampled.push(avatar[1]);
   }
+  assert.equal(sampled[0], sampled[32]);
+  assert.equal(new Set(sampled.slice(0, 32)).size, 32);
 });

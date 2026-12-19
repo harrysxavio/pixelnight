@@ -274,7 +274,7 @@ export function createAdventure(storage) {
 
   function tick(dt, axis = 0) {
     if (!Number.isFinite(dt) || dt <= 0) return;
-    axis = axis === 1 || axis === -1 ? axis : 0;
+    axis = Number.isFinite(axis) ? clamp(axis, -1, 1) : 0;
     // Bound catch-up after a suspended browser tab and substep landmark crossings.
     const elapsed = Math.min(dt, 10);
     const steps = Math.ceil(elapsed / 0.025);

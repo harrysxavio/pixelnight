@@ -1,12 +1,13 @@
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const OFFSETS = { rumbar: 102, tizara: 50, velaria: 74 };
-const HERO_STRIDE = 11.5; // 46 rendered pixels per two-step cycle; 16 atlas poses advance at ~21 fps.
+export const HERO_FRAME_COUNT = 32;
+const HERO_STRIDE = 16; // 32 poses over 16 world units: 30 pose updates/s at max speed.
 const STRIDE = 8.5; // World units per four source poses; ~2.6 cycles/s at normal speed.
 const PHASE = { hero: 0, rumbar: 0.24, tizara: 0.58, velaria: 0.81 };
 
-// Runtime walk-sheet manifest: 80×80 RGBA cells, logical anchor (40, 80).
-// The avatar atlas contains 32 sequential walk poses. Each pose advances
-// by traveled distance, not wall time; the sprite sheet supplies dense in-betweens.
+// Runtime walk-sheet manifest: companions use 80×80 RGBA cells, anchor (40, 80).
+// The avatar cycle advances by traveled world distance, so its feet keep pace
+// with movement even when the camera follows or the input eases in and out.
 // Each rig marks its shoulder/wing root, hip/body and striking zone by source row.
 const RIG = { hero: [31, 57, 69], rumbar: [46, 62, 71], tizara: [39, 59, 69], velaria: [46, 56, 66] };
 // Width at the feet of each drawing. Interpolate the stance *between*

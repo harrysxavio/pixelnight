@@ -3,8 +3,10 @@ import {describeMove} from './tactics.mjs';
 import {routes as titles} from './crossings.mjs';
 import { SKILLS } from './skills.mjs';
 import { createLoadout } from './loadout.mjs';
-import { createWorld } from './world.mjs';
-import { createAdventure } from './adventure.mjs';
+// Version the changed gameplay modules so a cached simulator loads this walk fix.
+import { createWorld } from './world.mjs?v=hero-walk-v6';
+import { createAdventure } from './adventure.mjs?v=hero-walk-v6';
+import { createMovementSmoother } from './movement.mjs?v=hero-walk-v6';
 
 const el = id => document.getElementById(id);
 const canvas = document.querySelector('canvas');
@@ -34,6 +36,7 @@ let screen = game.state.hasSave?'':'intro', focusFriend = 'rumbar', lastPanel = 
 const keys = new Set();
 const pointers = new Map();
 let tapAxis = 0, tapTime = 0;
+const movementSmoother = createMovementSmoother();
 function release() {
   keys.clear(); pointers.clear(); tapTime = 0;
 }
@@ -215,7 +218,8 @@ try {
   function frame(now) {
     const dt = Math.max(0,Math.min(.08,(now-last)/1000));
     last = now;
-    const movement = screen || game.state.phase !== 'explore' ? 0 : axis();
+    const targetMovement = screen || game.state.phase !== 'explore' ? 0 : axis();
+    const movement = movementSmoother.step(targetMovement, dt);
     if (!screen) game.tick(dt,movement);
     tapTime -= dt;
     const snapshot = game.state;

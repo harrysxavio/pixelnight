@@ -1,6 +1,6 @@
 import {crossings} from './crossings.mjs';
 import { casterFor, drawCast } from './effects.mjs';
-import { createMotion, walkPose } from './motion.mjs';
+import { createMotion, walkPose, HERO_FRAME_COUNT } from './motion.mjs?v=hero-walk-v6';
 
 const WIDTH = 410;
 const HEIGHT = 502;
@@ -14,7 +14,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['hero-walk-v3', 'hero-pose-v3', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['hero-walk-v6', 'hero-pose-v3', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -69,11 +69,11 @@ export async function createWorld(canvas) {
   }
 
   function actor(id, pose, x, y, flip, motion) {
-    // Only the avatar uses the registered 16-frame cycle; companion art is unchanged.
-    if (id === 'hero' && assets['hero-walk-v3']?.naturalWidth === 16 * HERO_CELL && assets['hero-pose-v3']?.naturalWidth === 8 * HERO_CELL) {
+    // The avatar uses all registered poses from the cleaned 32-frame atlas.
+    if (id === 'hero' && assets['hero-walk-v6']?.naturalWidth === HERO_FRAME_COUNT * HERO_CELL && assets['hero-pose-v3']?.naturalWidth === 8 * HERO_CELL) {
       if (pose === null && motion.walking) {
-        const frame = Math.floor(motion.heroCycle * 16) % 16;
-        return sprite('hero-walk-v3', frame, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
+        const frame = Math.floor(motion.heroCycle * HERO_FRAME_COUNT) % HERO_FRAME_COUNT;
+        return sprite('hero-walk-v6', frame, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
       }
       return sprite('hero-pose-v3', pose ?? 0, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
     }
