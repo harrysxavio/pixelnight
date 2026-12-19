@@ -20,7 +20,12 @@ export function walkPose(id, cycle) {
   const [shoulder, hip, shin] = RIG[id];
   const rise = Math.round(Math.cos(phase * 4 * Math.PI));
   const stride = STANCE[id];
-  const width = stride ? Math.round(80 * (1 + t * (stride[(key + 1) % 4] / stride[key] - 1))) : 80;
+  // A passing pose has overlapping boots. Don't widen that drawing to fake
+  // a full stride: switch to the next open stance for the final half-step.
+  const next = (key + 1) % 4;
+  const source = id === 'hero' && key % 2 && t >= .5 ? next : key;
+  const span = stride ? stride[key] * (1-t) + stride[next] * t : 0;
+  const width = stride ? Math.round(80 * clamp(span / stride[source], .67, 1.15)) : 80;
   const bands = [[0, shoulder, rise, shoulder + rise, 80],
     [shoulder, hip, shoulder + rise, hip, 80]];
   // Taper down the length of the leg so the hip seam stays connected.
@@ -29,7 +34,7 @@ export function walkPose(id, cycle) {
     const amount = Math.min(1, (y - hip) / (shin - hip));
     bands.push([y, end, y, end, Math.round(80 + amount * (width - 80))]);
   }
-  return { frame: 2 + key, bands };
+  return { frame: 2 + source, bands };
 }
 
 export function createMotion() {

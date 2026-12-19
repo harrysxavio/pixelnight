@@ -229,3 +229,12 @@ test('the quest giver appears at the end of the grove after the moth is defeated
   assert.ok(image(render(sceneEnd),'friend'));
   assert.ok(!image(render({...sceneEnd,groveDone:true}),'friend'));
 });
+
+test('walk sampling never stretches the boots wider than 115 percent of their source', async t => {
+  const { render } = await mount(t);
+  for (let i = 0; i < 16; i++) {
+    const calls = render(scene({x:20 + i * 8.5 / 16, time:i / 40}), false, 1);
+    const boots = calls.filter(call => call[0] === 'hero').at(-1);
+    assert.ok(boots[7] <= 92, `phase ${i} stretches the foot layer to ${boots[7]} px`);
+  }
+});
