@@ -42,14 +42,14 @@ Leé [las reglas del proyecto](../AGENTS.md) y **una** fila. No cargues todo el 
 - `guardianes-del-umbral:adventure:v1` en localStorage por origen. No renombres la clave. Validá al cargar, mantené opcionales los campos nuevos para partidas anteriores y guardá un punto seguro, no un reloj a medio combate. `test/expansion.test.mjs` contiene un ejemplo anterior al capítulo.
 - Límite de tres activos; cada uno equipa una técnica antes de pelear. Una recarga compartida. El rol de cada movimiento está en `MOVES`; su texto, en `SKILLS`. Actualizá los dos y comprobá que el aviso recomiende una acción utilizable.
 - El lienzo mide 410 × 502, suelo y = 355. No agrandes el lienzo para corregir CSS. `world.mjs` carga las tiras `*-walk.png` y usa el muestreo anterior solo si faltan. El exportador genera los cuadros; la velocidad y el espaciado en pantalla dependen del motor y de `motion.mjs`.
-- Los PNG listos para jugar están en Git. El ZIP conceptual original es externo; el enlace y su huella están en el manifiesto base. Para regenerar solo las nuevas travesías y marchas usá los PNG del repo, Pillow 13.0.0, NumPy 2.5.5 y OpenCV 5.1.0 en un entorno temporal. No actives OAuth, MCP ni generación de pago. No hace falta tocar Tailscale ni Don Server Studio.
+- Los PNG listos para jugar y el paquete conceptual original están en Git, en `web/assets/` y `docs/references/Guardianes_del_Umbral_Arte_y_Prompt_v1.2_FINAL.zip`. Para regenerar solo las nuevas travesías y marchas usá los PNG del repo, Pillow 13.0.0, NumPy 2.5.5 y OpenCV 5.1.0 en un entorno temporal. No actives OAuth, MCP ni generación de pago. No hace falta tocar Tailscale ni Don Server Studio.
 
 ## Cierre de un cambio
 
 1. Registrá la petición concreta, reproducí el fallo y elegí la prueba de la tabla. Modificá una sola mecánica por vez. No borres aserciones para hacer que pasen.
 2. Ejecutá la prueba enfocada y después `node --test test/*.test.mjs`. Corré `git diff --check`. Las pruebas de Node no sustituyen una partida en navegador.
 3. Si cambia el juego, seguí [la ruta de aceptación](NIXON.md), verificá controles táctiles y teclado, una recarga y juego sin red después de cargar. Capturá el estado afectado. No pruebes con datos del jugador. Si cambia un control, corregí [el manual](../README.md).
-4. Informá rama, commit, archivos, resultados, limitaciones y próxima acción. No publiques credenciales, datos locales, dependencias temporales ni el ZIP original. No afirmes que se probó el dispositivo físico sin hacerlo.
+4. Informá rama, commit, archivos, resultados, limitaciones y próxima acción. No publiques credenciales, datos locales ni dependencias temporales. No afirmes que se probó el dispositivo físico sin hacerlo.
 
 ## Contexto para pegar en una sesión nueva
 
