@@ -17,6 +17,9 @@ test('the onboarding route has working local links and identifies the live entry
     }
   }
   assert.match(handoff,/web\/watch\.mjs/);
+  assert.match(handoff,/main/);
+  assert.doesNotMatch(handoff,/usá la rama `feature\/first-playable`/);
+  assert.match(read('AGENTS.md'),/changes stay on `main`/);
   assert.match(read('web/index.html'),/type="module" src="\.\/watch\.mjs"/);
 });
 

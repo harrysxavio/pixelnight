@@ -1,6 +1,6 @@
 # Project instructions — Guardianes del Umbral
 
-**Current handoff:** [docs/START_HERE.md](docs/START_HERE.md). The playable branch is `feature/first-playable`. Use `web/index.html` → `web/watch.mjs`. The original first-slice constraints below are a baseline; the current game includes tactical battles, seven locations and the Nixon prologue. Do not revert to the older simulator.
+**Current handoff:** [docs/START_HERE.md](docs/START_HERE.md). The owner requests that all ongoing gameplay, simulator, test, skill, and documentation changes stay on `main` so the live preview always follows the integration branch. Use `web/index.html` → `web/watch.mjs`. The original first-slice constraints below are a baseline; the current game includes tactical battles, seven locations and the Nixon prologue. Do not revert to the older simulator.
 
 ## Product direction
 - Build an original, playable night exploration and creature-rescue game for the Waveshare ESP32-S3-Touch-AMOLED-2.06 (410 × 502 display).
@@ -38,6 +38,6 @@
 - Keep the simulator, firmware target, and hosting/deployment concerns clearly documented. A browser simulator is not proof that firmware runs on the physical watch.
 - Prefer the smallest suitable stack already installed. Add dependencies, global tools, or services only when needed and explain why in the change summary.
 - Keep this project isolated from Don Server Studio and its routes/data. Inspect hosting configuration before proposing or applying a route.
-- Use Git branches and small reviewable changes. Never overwrite unrelated files, credentials, or server configuration.
+- Keep changes small and reviewable on the owner's requested `main` branch. Do not create/switch work branches unless the owner changes this instruction. Never overwrite unrelated files, credentials, or server configuration.
 - Document decisions and acceptance evidence in the repository. Report exact run instructions, tested devices/viewports, known limitations, and screenshots.
 - Never claim a feature, test, performance target, or deployment works unless it was actually run and observed.

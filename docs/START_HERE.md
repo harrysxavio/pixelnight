@@ -1,13 +1,13 @@
 # Empezá acá · Guardianes del Umbral
 
-**Estado:** aventura web jugable, capítulo «El nombre del río». Siete zonas. No es firmware. Para continuar, usá la rama `feature/first-playable` del repositorio `harrysxavio/pixelnight`. No reemplaces esa rama con `main`: al preparar esta entrega las dos historias habían divergido.
+**Estado:** aventura web jugable, capítulo «El nombre del río». Siete zonas. No es firmware. La rama activa de desarrollo e integración es `main` en `harrysxavio/pixelnight`; mantené el simulador y las pruebas en esa rama, como pidió el propietario.
 
 ## Primeros cinco minutos
 
 Si aún no tenés una copia, después de la publicación:
 
 ```sh
-git clone --branch feature/first-playable --single-branch https://github.com/harrysxavio/pixelnight.git
+git clone --branch main --single-branch https://github.com/harrysxavio/pixelnight.git
 cd pixelnight
 ```
 
@@ -53,6 +53,6 @@ Leé [las reglas del proyecto](../AGENTS.md) y **una** fila. No cargues todo el 
 
 ## Contexto para pegar en una sesión nueva
 
-> Estoy en Guardianes del Umbral, rama feature/first-playable. Leé AGENTS.md y docs/START_HERE.md. Comprobá `git status -sb` y corré la prueba del área. Usá web/watch.mjs como entrada, no el prototipo. Conservá guardados y controles. Mi cambio concreto es: …
+> Estoy en Guardianes del Umbral, rama main. Leé AGENTS.md y docs/START_HERE.md. Comprobá `git status -sb` y corré la prueba del área. Usá web/watch.mjs como entrada, no el prototipo. Conservá guardados y controles. Mi cambio concreto es: …
 
 **Histórico, no instrucciones vigentes:** `docs/PLAYTEST.md`, `docs/PLAYTEST_REPORT.md`, `docs/ECHOES.md` y `odd/tasks/` explican entregas y decisiones anteriores. La exclusión inicial del combate en el brief quedó superada. La verificación actual y sus límites se encuentran en [NIXON.md](NIXON.md). No hay una medición de FPS del reloj ni garantía de aprobación visual. La próxima comprobación útil es que una persona juegue sin conocer la solución y valore el ritmo, los avisos y los cambios de dirección.
