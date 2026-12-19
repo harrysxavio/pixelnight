@@ -1,5 +1,7 @@
 # Visual references
 
+**Historical note:** the two chat links below were superseded by the supplied Drive ZIP. Use the [current source manifest](../ASSET_MANIFEST.md); the old access issue is not a production prerequisite.
+
 I reopened both user-shared URLs with read-only HTTP requests on 2026-12-18. Both returned HTTP 200, but the returned page title was `Mira esta imagen` and the response contained zero `<img>` tags, so it did not provide image bytes to inspect. The earlier Chromium inspection recorded in this workspace showed `Loading image…`, empty image `src` attributes, and natural dimensions 0 × 0. The artwork itself remains inaccessible to this session; descriptions below are the user's descriptions, not visual observations. No image was downloaded or copied. Do not claim generated assets match these references until the originals are actually visible.
 
 | Reference | User-shared link | User-provided description | Current evidence | Local copy |

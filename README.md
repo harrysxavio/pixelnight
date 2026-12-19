@@ -1,5 +1,7 @@
 # Guardianes del Umbral · El eco del Umbral
 
+**Para continuar el desarrollo:** [guía breve para agentes y personas](docs/START_HERE.md) · [última prueba jugable](docs/NIXON.md).
+
 Aventura de pixel art para navegador, con encuadre vertical de 410 × 502. [Jugar en la red privada de Tailscale](https://don-server.tail33bdb5.ts.net:8443/).
 
 ## Correr en tu equipo

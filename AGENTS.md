@@ -1,5 +1,7 @@
 # Project instructions — Guardianes del Umbral
 
+**Current handoff:** [docs/START_HERE.md](docs/START_HERE.md). The playable branch is `feature/first-playable`. Use `web/index.html` → `web/watch.mjs`. The original first-slice constraints below are a baseline; the current game includes tactical battles, seven locations and the Nixon prologue. Do not revert to the older simulator.
+
 ## Product direction
 - Build an original, playable night exploration and creature-rescue game for the Waveshare ESP32-S3-Touch-AMOLED-2.06 (410 × 502 display).
 - The browser simulator must behave like a game: continuous scene, responsive input, animation, discovery, choices, and saved progress. Do not deliver a slide deck, static mockup, or menu-only prototype.

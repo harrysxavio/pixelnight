@@ -11,9 +11,9 @@ T1 · S1/S3/S4 · parent: connected adventure, saves, companion and story · 370
 T2 · S1/S2/S4 · parent: tactical battle simulation · 370c2ff
 T3 · S1/S3/S4 · parent: painted connective zones and bestiary sprites · ec43f70
 T4 · S1 · parent: higher density walk cycles · ec43f70
-T5 · S1–S4 · parent: runtime integration, onboarding, UI and render · pending
-T6 · S1–S4 · parent: playtests, capture and docs · pending
-T7 · S5 · parent: continuity guide, clean checkout checks and GitHub branch · pending
+T5 · S1–S4 · parent: runtime integration, onboarding, UI and render · c469a07
+T6 · S1–S4 · parent: playtests, capture and docs · c469a07
+T7 · S5 · parent: continuity guide, clean checkout checks and GitHub branch · handoff commit; verify remote separately
 ## Contract
 Read odd/tasks/nixon-contract.md. Isolated storage only. No MCP or commits by workers.
 ## Log
@@ -22,3 +22,4 @@ L2: Tiempo real con pausa táctica (recomendado); Conectar las zonas actuales (r
 L3: Reproduced 2.30 s attack-only first victory with 3 HP. Sixteen runtime samples use just four source frames.
 L4: All four workers hit quota before writing. Parent implemented inline. Discarded optical flow artifacts for articulated rendering from a stable source pose. 54/54 engine and presentation checks.
 L5: por favor recuerda dejar en el repositorio github todo el proyecto y la documentación para asegurar que cualquier agente con modelo mas bajo, como luna high, pueda seguir el desarrollo sin fallar, creando todos los entregables necesarios coherentes y consistentes con el proyecto actualmente
+L6: All seven locations and four encounters passed offline after HTTPS load. Original legacy fixture resumed Confianza, all five actors requested all 16 columns. See docs/NIXON.md. Publication requires an authenticated GitHub writer; never overwrite main.

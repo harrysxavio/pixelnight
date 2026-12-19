@@ -1,5 +1,7 @@
 # El nombre del río · verificación de la versión jugable
 
+[Volver a la guía de continuidad](START_HERE.md)
+
 [Prólogo](evidence/nixon/n-intro.png) · [Marcha en el lienzo](evidence/nixon/walk.webp) · [Aviso de ataque](evidence/nixon/n-danger.png) · [Comparación de técnicas](evidence/nixon/n-wolf-pause.png) · [Respuesta defensiva](evidence/nixon/n-reaction.png) · [Pantalla angosta](evidence/nixon/n-small.png)
 
 ## Qué se comprobó
