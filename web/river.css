@@ -1,0 +1,34 @@
+/* The illustrated world stays visible between the title and the lantern text. */
+#game:is([data-panel=intro],[data-panel=whisper]) :is(#hud,#actions,#duel){visibility:hidden}
+#game:is([data-panel=intro],[data-panel=whisper]) #panel{padding:0;display:block;background:linear-gradient(#070819bf,transparent 42%,transparent 59%,#060617c9)}
+.prologue{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6cqw 4cqw 3cqw;text-align:center}
+.prologue header{color:#ffdfa1;text-shadow:0 2px 4px black}
+.prologue header small{letter-spacing:.45cqw;font:bold 3cqw system-ui}
+.prologue h1{font:bold 7.3cqw/1.2 Georgia,serif;color:#fff2ce;margin:1.5cqw auto}
+#panel .prologue article{background:#101329f5;border:1px solid #e6ae68;padding:3cqw 4cqw;gap:2.5cqw;width:100%}
+.prologue p{font:500 4.6cqw/1.29 Georgia,serif;margin:0;color:#ffedcf}
+#game[data-phase=battle] #team{top:12.5cqw;left:0;right:0}
+.forecast{font:600 3.65cqw/1.15 system-ui;color:#ffebca;background:#0c1026f2;border:1px solid #a695b2;border-radius:2.5cqw;padding:2cqw 3cqw;display:grid;gap:1cqw}
+.forecast b{display:flex;justify-content:space-between}
+.forecast small{font-size:3.5cqw;color:#a9f8df;line-height:1.2}
+.track{background:#36334a;height:1.25cqw;overflow:hidden;border-radius:2cqw}
+.track i{display:block;background:#f08e6c;height:100%}
+.timing i{background:#7ae4e0}
+.incoming{border-color:#ff9569}
+.incoming small{color:#ffd185}
+.incoming .timing i{background:#ffbd54}
+#game[data-phase=battle] #casts{top:2.2cqw;right:16cqw;left:auto}
+#casts button.tactic{min-height:10.6cqw;min-width:29cqw;padding:1cqw;background:#164146;color:#c2fff3;border-color:#73dfc7}
+#game[data-panel=tactics] article{gap:1.6cqw;padding:3cqw}
+#game[data-panel=tactics] p{margin:0;font-size:3.7cqw}
+#game[data-panel=tactics] .techniques button{min-height:13cqw;padding:1cqw 2cqw;font-size:3.7cqw}
+#game[data-panel=tactics] .techniques button small{font-size:3.3cqw}
+.tip,.best{color:#a9f8df}
+#panel button.best{background:#143f40;border-color:#6bdbbd}
+#actions[data-best=guard] [data-id=guard],#actions[data-best=dodge] [data-id=dodge]{outline:2px solid #ffdf86}
+#game[data-panel=creatures] .list button{min-height:15cqw;padding:1cqw}
+#game[data-panel=pause] article{gap:1.35cqw}
+#game[data-panel=pause] button{min-height:11.5cqw}
+
+#game[data-phase=battle] #actions button[data-id=attack]:disabled{color:#ddcdb9;background:linear-gradient(90deg,#623226 var(--wait),#241c2c var(--wait));opacity:1}
+#game[data-panel=intro] button[data-id=enter]{background:#161930;border-color:#79647c;color:#ebd6c6}

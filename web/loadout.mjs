@@ -1,3 +1,4 @@
+import {describeMove} from './tactics.mjs';
 // Only game-authored names and hints enter these templates. Saved data holds IDs.
 const shortNames = {
   'Latido subterráneo': 'Latido', 'Eco de piedra': 'Eco', 'Sismo de raíces': 'Sismo',
@@ -15,7 +16,7 @@ export function createLoadout(skills, friends, sprite) {
       if (i >= s.levels[current]) return `<div class="locked"><span>${name}</span> Nivel ${i+1}</div>`;
       const equipped = s.equipped[current] === i;
       return `<button data-id="equip:${current}:${i}" aria-pressed="${equipped}">
-        <b>${equipped ? '✓ ' : ''}${name}</b><small>${description}</small>
+        <b>${equipped ? '✓ ' : ''}${name}</b><small>${description} ${describeMove(s.room,current,i)}</small>
       </button>`;
     }).join('') : '<p>Volvé a Pausa y sumá una criatura al grupo.</p>';
     return `<p class="opponent">${s.encounter} · Una habilidad por criatura</p>

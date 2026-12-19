@@ -1,3 +1,4 @@
+import {crossings} from './crossings.mjs';
 import { casterFor, drawCast } from './effects.mjs';
 import { createMotion, walkPose } from './motion.mjs';
 
@@ -10,7 +11,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = [...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -66,6 +67,12 @@ export async function createWorld(canvas) {
 
   function actor(id, pose, x, y, flip, motion) {
     if (pose === null && motion.walking) {
+      const sheet=id+'-walk';
+      if(assets[sheet]?.naturalWidth===16*CELL){
+        const offset={hero:0,rumbar:4,tizara:9,velaria:13,luma:6}[id];
+        return sprite(sheet,(Math.floor(motion.cycle*16)+offset)%16,x,y,CELL,flip);
+      }
+      if(id==='luma')return sprite(id,2+Math.floor(motion.cycle*4),x,y,CELL,flip);
       const walk = walkPose(id, motion.cycle);
       sprite(id, walk.frame, x, y, CELL, flip, walk.bands);
     } else {
@@ -197,7 +204,7 @@ export async function createWorld(canvas) {
     const { facing, walking } = motion;
     const companion = id => id === 'velaria' && phase === 'complete'
       ? clamp(player + 56, 0, 379)
-      : motion.follow(id);
+      : id==='luma' ? (party.includes('rumbar')&&party.includes('tizara')?Math.max(23,motion.follow('rumbar')-47):motion.follow(party.includes('rumbar')?'tizara':'rumbar')) : motion.follow(id);
     const idle = Math.floor(clock * 2) % 2;
     const beat = Math.sin(progress * Math.PI);
     const bob = Math.round(Math.sin(clock * 4) * 3);
@@ -205,16 +212,35 @@ export async function createWorld(canvas) {
     const bloom = point(38);
     const basin = point(35);
     // Combat starts at 65, but the enemy stands a step ahead of the hero.
-    const threat = region ? Math.min(372, Math.max(point(65), player) + 62) : point(83);
+    const threat = region || room==='causeway' ? Math.min(372, Math.max(point(65), player) + 62) : point(83);
     const hero = player + (reducedMotion ? 0 : Math.round(beat * (
       fx === 'dodge' ? -facing * 19 : fx === 'attack' ? facing * 15 : fx === 'hurt' ? -facing * 7 : 0)));
 
     backdrop(room, pan);
+    // Let the next bank emerge behind the actors before a crossing.
+    const bridge=crossings[room];
+    if(bridge && (x<22 || x>76)){
+      ctx.save();
+      ctx.globalAlpha=.48*(x<22?(22-x)/22:(x-76)/24);
+      backdrop(x<22?bridge.left:bridge.right,pan);
+      ctx.restore();
+    }
     ambience(room, pan, clock);
     if (trail) {
       if (door || fx === 'open') doorway(portal, fx === 'open' && !reducedMotion ? Math.max(0.06, progress) : 1, clock);
       sprite('flower', 0, bloom, GROUND - 1);
       if (secret || !flower || fx === 'inspect') sparks(bloom, 326, clock / 4, secret ? CYAN : AMBER, 0.8);
+    } else if(crossings[room]) {
+      const {beast,flag}=crossings[room];
+      const calm=state[flag];
+      const bx=beast==='warden'?threat:point(59);
+      if(warning)dangerZone(bx);
+      const lift=beast==='mora'?(calm?106:34)+bob:0;
+      if(!(beast==='luma' && calm)){
+        shadow(bx,GROUND,40);
+        sprite(beast,warning?6:fx==='hurt'?7:idle,bx,GROUND-lift,calm?62:CELL,beast==='luma');
+      }
+      sparks(bx,GROUND-26-lift,clock*.45,calm?CYAN:warning?DANGER:AMBER);
     } else if (region) {
       const strikingMarker = !caster && phase === 'explore' && ['wave', 'fire'].includes(fx);
       const awake = state.challenge && (!strikingMarker || reducedMotion || progress >= .7);
@@ -271,7 +297,7 @@ export async function createWorld(canvas) {
       const lift = floats && phase === 'complete' && fx === 'win' && !reducedMotion ? Math.round(beat * 10) : 0;
       shadow(cx, GROUND, floats ? 24 : 43);
       actor(id, listens ? 6 : reacts ? 7 : walking ? null : idle,
-        cx, GROUND - (floats ? 57 + bob + lift : 0), floats && phase === 'complete' ? true : facing < 0, motion);
+        cx, GROUND - (floats ? 57 + bob + lift : id==='luma' && party.includes('rumbar') && party.includes('tizara') && player<180 ? Math.round((180-player)*.19):0), floats && phase === 'complete' ? true : facing < 0, motion);
     }
     const examining = ['inspect', 'guard', 'shield'].includes(fx) || phase === 'choice';
     const reacting = ['attack', 'dodge', 'hurt', 'win', 'open'].includes(fx) || phase === 'complete';

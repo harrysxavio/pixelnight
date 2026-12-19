@@ -5,6 +5,7 @@ const MOON = ['#5366a9', '#80dfee', '#ecf7ff'];
 const LILAC = ['#7e509e', '#c2a3fe', '#fff0ff'];
 const mix = (a, b, t) => a + (b - a) * t;
 const CASTS = {
+  luma:[MINT,MOON,LILAC],
   rumbar: [STONE, LILAC, MINT],
   tizara: [EMBER, MINT, EMBER],
   velaria: [MOON, LILAC, MOON],
@@ -24,7 +25,7 @@ export function drawCast(rect, cast, source, hero, enemy, ground, progress, redu
   const p = reduced ? 0.76 : progress;
   const charge = 0.20, contact = 0.58, release = 0.83;
   const casterY = ground - (id === 'velaria' ? 74 : 30);
-  const defensive = id === 'velaria' && slot !== 1;
+  const defensive = (id === 'velaria' || id === 'luma') && slot !== 1;
   const target = defensive ? hero + 5 : enemy;
   const targetY = ground - (defensive ? 32 : 30);
   const dir = Math.sign(target - source) || 1;
