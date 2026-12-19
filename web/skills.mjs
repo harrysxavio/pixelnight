@@ -1,4 +1,9 @@
 export const SKILLS = {
+  luma: [
+    {name:'Rocío', description:'Te cura 1 y retrasa el golpe.'},
+    {name:'Marea', description:'Hace 2 de daño y retrasa el golpe.'},
+    {name:'Río espejo', description:'Devuelve 2 de daño y te cura 1.'},
+  ],
   rumbar: [
     { name: 'Latido subterráneo', description: 'Hace 1 de daño y demora el golpe.' },
     { name: 'Eco de piedra', description: 'Corta el ataque anunciado, sin daño.' },
@@ -21,6 +26,7 @@ function move(fx, effect, cooldown = 3) {
 }
 
 export const MOVES = {
+  luma: [move('wave',{heal:1,delay:1},5),move('wave',{damage:2,delay:1},4),move('shield',{stance:'reflect',heal:1},6)],
   rumbar: [move('wave', { damage: 1, delay: 0.45 }), move('wave', { interrupt: true }), move('wave', { damage: 3 })],
   tizara: [move('fire', { damage: 2 }), move('fire', { damage: 1, heal: 2 }), move('fire', { damage: 4 }, 5)],
   velaria: [move('shield', { stance: 'shield' }), move('shield', { stance: 'shield', damage: 1 }), move('shield', { stance: 'reflect' })],

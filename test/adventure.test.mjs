@@ -32,6 +32,9 @@ function enterRuins(game) {
   waitFor(game, s => s.door && !s.fx);
   approach(game, 92);
   game.act('inspect');
+  assert.equal(game.state.room,'ford');
+  approach(game,45);game.act('inspect');game.act('offer');
+  approach(game,92);game.act('inspect');
   assert.equal(game.state.room, 'ruins');
 }
 
@@ -51,10 +54,8 @@ function enterBattle(game) {
 }
 
 function win(game) {
-  for (let i = 0; i < 6 && game.state.phase === 'battle'; i++) {
-    game.act('attack');
-    game.tick(0.5);
-    if (game.state.warning) game.act('dodge');
+  for(let i=0;i<600 && game.state.phase==='battle';i++){
+    game.act(game.state.recommendation);game.tick(.1);
   }
   assert.equal(game.state.phase, 'explore');
   assert.equal(game.state.enemy, 0);
@@ -110,9 +111,9 @@ test('trail movement, flower inspection and automatic gated Latido stages', () =
     assert.equal(game.state.door, fx === 'open' || fx === '');
   }
   approach(game, 92);
-  assert.equal(game.state.action, 'Entrar en las ruinas');
+  assert.equal(game.state.action, 'Cruzar el vado');
   game.act('inspect');
-  assert.equal(game.state.room, 'ruins');
+  assert.equal(game.state.room, 'ford');
   game.act('inspect');
   assert.equal(game.state.room, 'trail');
   assert.equal(game.state.door, true);
@@ -144,20 +145,20 @@ test('the brazier cannot be bypassed and Tizara can rejoin to light it', () => {
 test('battle action, telegraph, guard, dodge, cooldown, fleeing and defeat allow retries', () => {
   const game = createAdventure();
   enterBattle(game);
-  assert.equal(game.state.enemy, 6);
+  assert.equal(game.state.enemy, 28);
   assert.equal(game.state.warning, false);
   assert.match(game.state.message, /Lobo de sombra/);
   game.act('attack');
-  assert.equal(game.state.enemy, 5);
+  assert.equal(game.state.enemy, 27);
   assert.equal(game.state.fx, 'attack');
   game.act('attack');
-  assert.equal(game.state.enemy, 5);
+  assert.equal(game.state.enemy, 27);
   game.act('skill');
-  assert.equal(game.state.enemy, 3);
+  assert.equal(game.state.enemy, 24);
   assert.equal(game.state.fx, 'fire');
   assert.ok(game.state.cooldown > 0);
   game.act('skill');
-  assert.equal(game.state.enemy, 3);
+  assert.equal(game.state.enemy, 24);
   waitFor(game, s => s.warning);
   game.act('guard');
   assert.equal(game.state.fx, 'guard');
@@ -177,7 +178,7 @@ test('battle action, telegraph, guard, dodge, cooldown, fleeing and defeat allow
   assert.equal(game.state.lit, true);
   assert.equal(game.state.hp, 5);
   startFight(game);
-  assert.equal(game.state.enemy, 6);
+  assert.equal(game.state.enemy, 28);
   waitFor(game, s => s.hp === 3);
   assert.equal(game.state.fx, 'hurt');
   waitFor(game, s => s.phase === 'explore', 10);
@@ -188,7 +189,7 @@ test('battle action, telegraph, guard, dodge, cooldown, fleeing and defeat allow
   game.act('tizara');
   game.act('skill');
   assert.equal(game.state.fx, 'wave');
-  assert.ok(game.state.enemy < 6);
+  assert.ok(game.state.enemy < 28);
   win(game);
 });
 
@@ -226,6 +227,7 @@ for (const [action, bond, fx, reaction, clue] of [
     reload.act('velaria');
     approach(reload, 8);
     reload.act('inspect');
+    assert.equal(reload.state.room,'ford');approach(reload,8);reload.act('inspect');
     assert.equal(reload.state.room, 'trail');
     approach(reload, 38);
     reload.act('inspect');
@@ -245,9 +247,12 @@ for (const [action, bond, fx, reaction, clue] of [
     assert.equal(reopened.state.message, 'La flor guarda el recuerdo de Velaria.');
     approach(reopened, 92);
     reopened.act('inspect');
+    assert.equal(reopened.state.room,'ford');approach(reopened,92);reopened.act('inspect');
     assert.equal(reopened.state.room, 'ruins');
     approach(reopened, 92);
     reopened.act('inspect');
+    assert.equal(reopened.state.room,'hollow');approach(reopened,45);reopened.act('inspect');reopened.act('two');
+    approach(reopened,92);reopened.act('inspect');
     assert.equal(reopened.state.room, 'grove');
     assert.equal(reopened.state.bond, bond);
     assert.equal(reopened.state.secret, true);
@@ -292,7 +297,7 @@ test('saving in a battle or a rescue choice resumes at a safe, replayable checkp
   game.act('save');
   game.act('load');
   assert.equal(game.state.phase, 'explore');
-  assert.equal(game.state.enemy, 6);
+  assert.equal(game.state.enemy, 28);
   assert.ok(game.state.x > 35 && game.state.x < 65);
   startFight(game);
   win(game);

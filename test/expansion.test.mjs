@@ -19,22 +19,23 @@ function fixture() {
   return { game, storage };
 }
 
-const right = game => game.tick(5, 1);
-const left = game => game.tick(5, -1);
+const right = game => game.tick(8, 1);
+const left = game => game.tick(8, -1);
 const inspect = game => game.act('inspect');
 function enterGrove(game) {
   game.act('continue');
   inspect(game);
-  assert.equal(game.state.room, 'grove');
+  assert.equal(game.state.room,'hollow');right(game);inspect(game);
+  game.act('one');assert.equal(game.state.phase,'story');game.act('two');
+  assert.equal(game.state.soothed,true);right(game);inspect(game);
+  assert.equal(game.state.room,'grove');
 }
 
 function win(game) {
   game.act('fight');
   assert.equal(game.state.phase, 'battle');
-  for (let i = 0; i < 8 && game.state.phase === 'battle'; i++) {
-    if (game.state.warning) game.act('dodge');
-    game.act('attack');
-    game.tick(0.45);
+  for(let i=0;i<600 && game.state.phase==='battle';i++){
+    game.act(game.state.recommendation);game.tick(.1);
   }
   assert.equal(game.state.enemy, 0);
   assert.equal(game.state.phase, 'explore');
@@ -53,7 +54,12 @@ function finishGrove(game) {
   assert.equal(game.state.groveDone, true);
 }
 
+function crossCauseway(game){
+  assert.equal(game.state.room,'causeway');right(game);win(game);
+  assert.equal(game.state.wardenWon,true);right(game);inspect(game);
+}
 function finishShrine(game) {
+  if(game.state.room==='causeway')crossCauseway(game);
   right(game);
   inspect(game);
   right(game);
@@ -144,11 +150,11 @@ test('grove challenge, frozen preparation, one unlocked move per active creature
   game.act('equip:rumbar:0');
   game.act('skill:tizara');
   assert.deepEqual(game.state, beforeCast);
-  game.tick(1.15);
+  game.tick(2.35);
   assert.equal(game.state.warning, true);
   game.act('skill:rumbar');
   assert.equal(game.state.cast, 'rumbar:1');
-  assert.equal(game.state.enemy, 6);
+  assert.equal(game.state.enemy, 30);
   assert.equal(game.state.warning, false);
   const cast = game.state;
   game.act('skill:velaria');
@@ -158,7 +164,7 @@ test('grove challenge, frozen preparation, one unlocked move per active creature
   game.act('save');
   game.act('load');
   assert.equal(game.state.phase, 'explore');
-  assert.equal(game.state.enemy, 6);
+  assert.equal(game.state.enemy, 30);
   assert.equal(game.state.x, 52);
 });
 
@@ -167,13 +173,14 @@ test('two main quests and a Velaria return quest unlock three moves without farm
   enterGrove(game);
   left(game);
   inspect(game);
+  assert.equal(game.state.room,'hollow');left(game);inspect(game);
   assert.equal(game.state.room, 'ruins');
   assert.ok(game.state.x >= 90);
   inspect(game);
-  finishGrove(game);
+  right(game);inspect(game);finishGrove(game);
   assert.deepEqual(game.state.levels, { rumbar: 3, tizara: 1, velaria: 1 });
   assert.deepEqual(game.state.quests.map(q => q.done), [true, false, false]);
-  inspect(game);
+  inspect(game);crossCauseway(game);
   assert.equal(game.state.room, 'shrine');
   game.act('tizara');
   right(game);
@@ -190,8 +197,8 @@ test('two main quests and a Velaria return quest unlock three moves without farm
   assert.equal(game.state.canDuel, true);
   left(game);
   inspect(game);
-  assert.equal(game.state.room, 'grove');
-  game.tick(2.59, -1);
+  left(game);inspect(game);assert.equal(game.state.room, 'grove');
+  game.tick(3.8, -1);
   assert.ok(Math.abs(game.state.x - 35) <= 4);
   game.act('velaria');
   const beforeSide = storage.writes;
@@ -208,7 +215,7 @@ test('two main quests and a Velaria return quest unlock three moves without farm
   assert.equal(storage.writes, done);
   right(game);
   inspect(game);
-  right(game);
+  right(game);inspect(game);right(game);
   game.act('duel');
   assert.equal(game.state.phase, 'prepare');
   for (const id of ['rumbar', 'tizara', 'velaria']) game.act(`equip:${id}:2`);
@@ -229,14 +236,14 @@ test('two main quests and a Velaria return quest unlock three moves without farm
   reloaded.act('fight');
   reloaded.act('skill:tizara');
   assert.equal(reloaded.state.cast, 'tizara:2');
-  assert.equal(reloaded.state.enemy, 2);
+  assert.equal(reloaded.state.enemy, 32);
   assert.equal(reloaded.state.cooldown, 5);
 });
 
 for (const [ally, index, damage, heal, defense] of [
   ['rumbar', 0, 1, 0, 'delay'], ['rumbar', 2, 3, 0, 'none'],
   ['tizara', 0, 2, 0, 'none'], ['tizara', 1, 1, 2, 'none'],
-  ['velaria', 0, 0, 0, 'block'], ['velaria', 1, 1, 0, 'block'],
+  ['velaria', 0, 0, 0, 'block'], ['velaria', 1, 2, 0, 'block'],
   ['velaria', 2, 0, 0, 'reflect'],
 ]) {
   test(`${ally}:${index} uses its equipped mechanical effect in a practice duel`, () => {
@@ -247,22 +254,22 @@ for (const [ally, index, damage, heal, defense] of [
     finishShrine(game);
     left(game);
     inspect(game);
-    game.tick(2.59, -1);
+    left(game);inspect(game);game.tick(3.8, -1);
     inspect(game);
     right(game);
     inspect(game);
-    right(game);
+    right(game);inspect(game);right(game);
     game.act('duel');
     game.act(`equip:${ally}:${index}`);
     game.act('fight');
-    game.tick(2.15);
+    game.tick(4);
     assert.equal(game.state.hp, 3);
-    game.tick(1.4);
+    game.tick(3.25);
     assert.equal(game.state.warning, true);
     const writes = storage.writes;
     game.act(`skill:${ally}`);
     assert.equal(game.state.cast, `${ally}:${index}`);
-    assert.equal(game.state.enemy, 6 - damage);
+    assert.equal(game.state.enemy, 36 - damage);
     assert.equal(game.state.hp, 3 + heal);
     assert.equal(game.state.cooldown, 3);
     assert.equal(storage.writes, writes);
@@ -274,6 +281,6 @@ for (const [ally, index, damage, heal, defense] of [
     }
     assert.equal(game.state.warning, false);
     assert.equal(game.state.hp, defense === 'block' || defense === 'reflect' ? 3 : 1 + heal);
-    assert.equal(game.state.enemy, 6 - damage - (defense === 'reflect' ? 2 : 0));
+    assert.equal(game.state.enemy, 36 - damage - (defense === 'reflect' ? 2 : 0));
   });
 }
