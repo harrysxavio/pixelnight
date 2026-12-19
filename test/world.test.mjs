@@ -29,7 +29,7 @@ async function mount(t, missing = []) {
   globalThis.Image = class {
     set src(url) {
       this.id = String(url).split('/').at(-1).replace('.png', '');
-      const backdrop = ['trail', 'ruins'].includes(this.id);
+      const backdrop = ['trail', 'ruins', 'grove', 'shrine'].includes(this.id);
       this.naturalWidth = backdrop ? 410 : ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'].includes(this.id) ? 640 : 80;
       this.naturalHeight = backdrop ? 502 : 80;
       queueMicrotask(() => (missing.includes(this.id) ? this.onerror() : this.onload()));
@@ -119,6 +119,81 @@ test('travel left keeps both followers on screen and turns the avatar', async t 
   assert.ok(anchors[0] >= 24 && anchors[0] < anchors[1] && anchors[1] < anchors[2]);
 });
 
+test('gait adds planted-foot in-betweens and freezes on paused game time', async t => {
+  const { render } = await mount(t);
+  render(scene(), false, 1);
+  const walking = scene({ x: 22, time: 0.09 });
+  const frame = render(walking, false, 1);
+  const pieces = id => frame.filter(call => call[0] === id);
+  for (const id of ['hero', 'rumbar', 'tizara']) {
+    assert.ok(pieces(id).length > 1, `${id} has articulated walk frames`);
+    assert.equal(Math.max(...pieces(id).map(call => call[6] + call[8])), 355);
+  }
+  assert.deepEqual(render(walking), frame);
+  const reduced = render(walking, true, 1);
+  assert.equal(reduced.filter(call => call[0] === 'hero').length, 1);
+  assert.equal(image(reduced, 'hero')[1], 0);
+  assert.deepEqual(render({ ...walking, time: 1 }, true, 1), reduced);
+});
+
+test('followers ease their gap without overtaking; room changes discard old motion', async t => {
+  const { render } = await mount(t);
+  const gap = (state, axis) => {
+    const frame = render(state, false, axis);
+    const [rumbar, tizara, hero] = ['rumbar', 'tizara', 'hero'].map(id => image(frame, id)[5]);
+    assert.ok(0 > rumbar - tizara && tizara < hero);
+    return hero - tizara;
+  };
+  gap(scene({ x: 40 }), 1);
+  const walking = gap(scene({ x: 44, time: 0.18 }), 1);
+  const slowing = gap(scene({ x: 44, time: 0.23 }), 0);
+  const settled = gap(scene({ x: 44, time: 1 }), 0);
+  assert.ok(walking > slowing && slowing > settled && settled === 50);
+  const previous = scene({ x: 42, time: 1.09 });
+  gap(previous, -1);
+  assert.equal(gap(scene({ room: 'grove', x: 44, time: 1.09 }), 0), 50);
+});
+
+test('expansion rooms show their own obstacle, enemy and completion hints', async t => {
+  const { render } = await mount(t);
+  for (const [room, marker, rival] of [['grove', 'mushroom', 'moth'], ['shrine', 'altar', 'bell']]) {
+    const atFight = scene({ room, x: 65, phase: 'prepare', challenge: true, defeated: false, won: true, enemy: 6 });
+    const frame = render(atFight);
+    assert.deepEqual(image(frame, room).slice(2), [-28, 442, 542]);
+    assert.equal(image(frame, rival)[5] - image(frame, 'hero')[5], 62);
+    assert.equal(image(frame, 'hero')[5] - image(frame, marker)[5], 120);
+    assert.equal(image(frame, 'wolf'), undefined);
+    assert.equal(image(frame, 'fire'), undefined);
+    const cleared = render({ ...atFight, challenge: false });
+    assert.notDeepEqual(frame, cleared);
+    const complete = render({ ...atFight, phase: 'explore', x: 90, defeated: true, enemy: 0, rescued: false });
+    assert.equal(image(complete, rival), undefined);
+    assert.equal(image(complete, 'friend'), undefined);
+  }
+});
+
+test('each equipped cast has distinct anticipation, travel, hit and recovery, with a static reduced-motion hit', async t => {
+  const { render } = await mount(t);
+  const fight = scene({ room: 'grove', x: 65, phase: 'battle', party: ['rumbar', 'tizara', 'velaria'] });
+  const impactStyles = new Set();
+  const afterHero = frame => frame.slice(frame.findIndex(call => call[0] === 'hero') + 1);
+  assert.deepEqual(afterHero(render(fight)), []);
+  for (const member of fight.party) {
+    for (let skill = 0; skill < 3; skill++) {
+      const cast = `${member}:${skill}`;
+      const stages = [0.12, 0.46, 0.76, 0.98].map(progress => afterHero(render({ ...fight, cast, progress })));
+      assert.ok(stages.every(frame => frame.length > 0), cast);
+      assert.equal(new Set(stages.map(JSON.stringify)).size, 4, cast);
+      assert.ok(stages[2].length > stages[3].length, cast);
+      impactStyles.add(JSON.stringify(stages[2]));
+      const reduced = progress => afterHero(render({ ...fight, cast, progress, time: progress }, true));
+      assert.ok(reduced(0).length);
+      assert.deepEqual(reduced(0), reduced(0.99), cast);
+    }
+  }
+  assert.equal(impactStyles.size, 9);
+});
+
 test('a failed asset load keeps remaining sprites drawable', async t => {
   const { render } = await mount(t, ['trail', 'hero']);
   const frame = render(scene());
@@ -126,4 +201,31 @@ test('a failed asset load keeps remaining sprites drawable', async t => {
   assert.equal(image(frame, 'hero'), undefined);
   assert.ok(image(frame, 'rumbar'));
   assert.equal(frame[0][0], 'rect');
+});
+
+test('between the two extremes of a stride, the planted legs narrow without stretching the head', async t => {
+  const { render } = await mount(t);
+  render(scene(), false, 1);
+  const mid = render(scene({ x:21.1, time:.05 }), false, 1).filter(call=>call[0]==='hero');
+  assert.equal(mid[0][7],80);
+  assert.ok(mid.at(-1)[7] < mid[0][7]);
+  assert.equal(mid.at(-1)[6] + mid.at(-1)[8],355);
+});
+
+test('a quick basic attack does not erase a spell before impact or replay it in the next room', async t => {
+  const { render } = await mount(t);
+  const fight = scene({ room: 'grove', x: 65, phase: 'battle', time: 1, progress: 0, cast: 'tizara:2' });
+  render(fight);
+  const next = { ...fight, time: 1.65, fx:'attack', cast:'', progress:.5 };
+  const impact = render(next);
+  assert.ok(impact.filter(c => c[1] === '#fff1ad').length > 5);
+  assert.deepEqual(render(next), impact);
+  assert.ok(!render({...next,room:'shrine'}).some(c => c[1] === '#fff1ad'));
+});
+
+test('the quest giver appears at the end of the grove after the moth is defeated', async t => {
+  const {render} = await mount(t);
+  const sceneEnd = scene({room:'grove', x:92, defeated:true, rescued:true, enemy:0, groveDone:false});
+  assert.ok(image(render(sceneEnd),'friend'));
+  assert.ok(!image(render({...sceneEnd,groveDone:true}),'friend'));
 });

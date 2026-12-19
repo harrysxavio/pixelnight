@@ -1,11 +1,18 @@
+import { casterFor, drawCast } from './effects.mjs';
+import { createMotion, walkPose } from './motion.mjs';
+
 const WIDTH = 410;
 const HEIGHT = 502;
 const GROUND = 355;
 const CELL = 80;
 const ACTORS = ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'];
-const ASSETS = ['trail', 'ruins', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse'];
+const REGIONS = {
+  grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
+  shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
+};
+const ASSETS = ['trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+  ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
-const PARTY_OFFSET = { rumbar: 102, tizara: 50, velaria: 74 };
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
 const CYAN = ['#2f7284', '#63c5bc', '#b9f5d8'];
 const DANGER = ['#742840', '#e9624e', '#ffbb73'];
@@ -27,16 +34,15 @@ export async function createWorld(canvas) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   const assets = Object.fromEntries(await Promise.all(ASSETS.map(async name => [name, await loadAsset(name)])));
-  let facing = 1;
-  let lastRoom;
-  let lastX;
+  const sampleMotion = createMotion();
+  let afterglow;
 
   function rect(color, x, y, w, h) {
     ctx.fillStyle = color;
     ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   }
 
-  function sprite(name, frame, x, y, size = CELL, flip = false) {
+  function sprite(name, frame, x, y, size = CELL, flip = false, bands) {
     const img = assets[name];
     if (!img) return;
     const column = Math.min(frame, Math.floor(img.naturalWidth / CELL) - 1);
@@ -45,11 +51,26 @@ export async function createWorld(canvas) {
     if (flip) {
       ctx.translate(2 * Math.round(x), 0);
       ctx.scale(-1, 1);
-
     }
-    ctx.drawImage(img, column * CELL, 0, CELL, CELL,
-      Math.round(x - size / 2), Math.round(y - size), size, size);
+    const left = Math.round(x - size / 2), top = Math.round(y - size);
+    if (bands) {
+      for (const [start, end, upper, lower, width] of bands) {
+        ctx.drawImage(img, column * CELL, start, CELL, end - start,
+          Math.round(x - width / 2), top + upper, width, lower - upper);
+      }
+    } else {
+      ctx.drawImage(img, column * CELL, 0, CELL, CELL, left, top, size, size);
+    }
     ctx.restore();
+  }
+
+  function actor(id, pose, x, y, flip, motion) {
+    if (pose === null && motion.walking) {
+      const walk = walkPose(id, motion.cycle);
+      sprite(id, walk.frame, x, y, CELL, flip, walk.bands);
+    } else {
+      sprite(id, pose ?? 0, x, y, CELL, flip);
+    }
   }
 
   function shadow(x, y, width) {
@@ -79,11 +100,12 @@ export async function createWorld(canvas) {
 
   function ambience(room, offset, clock) {
     const ruins = room === 'ruins';
+    const region = REGIONS[room];
     for (let i = 0; i < 18; i++) {
       const angle = clock * (0.55 + i % 4 * 0.12) + i * 2.4;
       const x = 22 + (i * 71) % 391 - offset * (0.4 + i % 3 * 0.25) + Math.cos(angle) * 10;
       const y = 107 + (i * 43) % 269 + Math.sin(angle) * 6;
-      const palette = ruins || i % 3 === 0 ? CYAN : AMBER;
+      const palette = region?.color ?? (ruins || i % 3 === 0 ? CYAN : AMBER);
       rect(palette[i % 3], x, y, i % 4 === 0 ? 3 : 2, 2);
     }
     // Drift leaves at two depths and ripple the pool below the path.
@@ -91,8 +113,10 @@ export async function createWorld(canvas) {
       const k = (clock * .075 + i * .17) % 1;
       const x = 35 + i * 71 + Math.sin(16 * k) * 17 - offset;
       const y = 60 + k * 285;
-      rect('#bb6038', x, y, 4, 2);
-      rect('#f4b557', x + 3, y - 1, 2, 2);
+      if (room !== 'shrine') {
+        rect(region?.color[0] ?? '#bb6038', x, y, 4, 2);
+        rect(region?.color[1] ?? '#f4b557', x + 3, y - 1, 2, 2);
+      }
       const wave = Math.sin(clock * 2 + i);
       rect('#96cfc96e', 172 + i * 13 + wave * 6, 382 + i * 7, 6 + wave * 4, 1);
       rect('#79bad217', 45 + i * 48 + wave * 14, 182 + i * 6, 64, 3);
@@ -154,29 +178,34 @@ export async function createWorld(canvas) {
     const { room, x, party, time, phase, fx, warning, enemy, flower, door, lit, won, rescued, secret } = state;
     const progress = clamp(state.progress, 0, 1);
     const trail = room === 'trail';
+    const region = REGIONS[room];
     const clock = reducedMotion ? 0 : time;
-    const moving = movingAxis !== 0 && phase === 'explore' && !(trail && LATIDO.includes(fx));
-    if (room !== lastRoom || Math.abs(x - lastX) > 20) facing = 1;
-    else if (moving) facing = Math.sign(movingAxis);
-    lastRoom = room;
-    lastX = x;
-
+    const caster = casterFor(state.cast);
+    // Resolve the skill even when a quick strike or guard replaces the actor pose.
+    // Game time, not wall time, keeps this layer frozen during pause.
+    if (caster && phase === 'battle') {
+      afterglow = { room, cast:state.cast, start:time - progress * .9 };
+    } else if (phase !== 'battle' || afterglow?.room !== room || time < afterglow.start || time >= afterglow.start + .9) {
+      afterglow = null;
+    }
+    const canWalk = phase === 'explore' && !caster && !(trail && LATIDO.includes(fx));
     const camera = clamp((x - 20) * 2.15, 0, 145);
     const pan = Math.round(camera * 0.2);
     const point = p => Math.round(80 + 4 * p - camera);
     const player = point(x);
-    const formation = clamp((player - 27) / PARTY_OFFSET.rumbar, 0, 1);
+    const motion = sampleMotion(state, player, movingAxis, canWalk, reducedMotion);
+    const { facing, walking } = motion;
     const companion = id => id === 'velaria' && phase === 'complete'
       ? clamp(player + 56, 0, 379)
-      : player - PARTY_OFFSET[id] * formation;
+      : motion.follow(id);
     const idle = Math.floor(clock * 2) % 2;
-    const walk = 2 + Math.floor(clock * 9) % 4;
     const beat = Math.sin(progress * Math.PI);
     const bob = Math.round(Math.sin(clock * 4) * 3);
     const portal = 324 - pan;
     const bloom = point(38);
     const basin = point(35);
-    const threat = point(83);
+    // Combat starts at 65, but the enemy stands a step ahead of the hero.
+    const threat = region ? Math.min(372, Math.max(point(65), player) + 62) : point(83);
     const hero = player + (reducedMotion ? 0 : Math.round(beat * (
       fx === 'dodge' ? -facing * 19 : fx === 'attack' ? facing * 15 : fx === 'hurt' ? -facing * 7 : 0)));
 
@@ -186,6 +215,31 @@ export async function createWorld(canvas) {
       if (door || fx === 'open') doorway(portal, fx === 'open' && !reducedMotion ? Math.max(0.06, progress) : 1, clock);
       sprite('flower', 0, bloom, GROUND - 1);
       if (secret || !flower || fx === 'inspect') sparks(bloom, 326, clock / 4, secret ? CYAN : AMBER, 0.8);
+    } else if (region) {
+      const strikingMarker = !caster && phase === 'explore' && ['wave', 'fire'].includes(fx);
+      const awake = state.challenge && (!strikingMarker || reducedMotion || progress >= .7);
+      shadow(basin, GROUND, 48);
+      sprite(region.marker, 0, basin, GROUND);
+      const height = awake ? 43 : 35;
+      rect(region.color[0], basin - 2, GROUND - height - 2, 5, 5);
+      rect(region.color[awake ? 2 : 1], basin - 1, GROUND - height - 1, 3, 3);
+      if (awake) sparks(basin, GROUND - 34, clock * .45, region.color, 1.15);
+      if (enemy > 0 && (!state.defeated || phase === 'prepare' || phase === 'battle')) {
+        if (warning) dangerZone(threat);
+        shadow(threat, GROUND, 56);
+        const lift = room === 'grove' && !warning ? 7 + bob : 0;
+        sprite(region.enemy, 0, threat, GROUND - lift, warning ? 74 : CELL);
+        if (warning) sparks(threat, GROUND - 40, clock, DANGER);
+      } else if (state.defeated) {
+        const passage = Math.min(377, Math.max(point(90), player + 48));
+        if (room === 'grove' && rescued && !state.groveDone) {
+          sprite('friend', idle, passage, GROUND);
+        } else if (room === 'shrine') {
+          sprite('altar', 0, passage, GROUND);
+        }
+        sparks(passage, GROUND - 14, clock * .3, region.color, 1.35);
+        rect(region.color[1], passage - 8, GROUND - 2, 16, 2);
+      }
     } else {
       const strikingBasin = fx === 'fire' && phase === 'explore';
       brazier(basin, lit && (!strikingBasin || reducedMotion || progress > 0.7), bob);
@@ -207,27 +261,36 @@ export async function createWorld(canvas) {
     for (const id of party) {
       const cx = companion(id);
       const floats = id === 'velaria';
-      const listens = id === 'rumbar' && (fx === 'listen' || fx === 'charge')
-        || floats && phase === 'complete' && fx === 'inspect';
-      const reacts = id === 'rumbar' && ['wave', 'open'].includes(fx)
-        || id === 'tizara' && fx === 'fire' && phase !== 'complete'
-        || floats && (fx === 'shield' || phase === 'complete' && fx === 'fire') || fx === 'win';
+      const listens = caster ? id === caster && !reducedMotion && progress < .2
+        : id === 'rumbar' && (fx === 'listen' || fx === 'charge')
+          || floats && phase === 'complete' && fx === 'inspect';
+      const reacts = caster ? id === caster
+        : id === 'rumbar' && ['wave', 'open'].includes(fx)
+          || id === 'tizara' && fx === 'fire' && phase !== 'complete'
+          || floats && (fx === 'shield' || phase === 'complete' && fx === 'fire') || fx === 'win';
       const lift = floats && phase === 'complete' && fx === 'win' && !reducedMotion ? Math.round(beat * 10) : 0;
       shadow(cx, GROUND, floats ? 24 : 43);
-      sprite(id, listens ? 6 : reacts ? 7 : moving ? walk : idle,
-        cx, GROUND - (floats ? 57 + bob + lift : 0), CELL, floats && phase === 'complete' ? true : facing < 0);
+      actor(id, listens ? 6 : reacts ? 7 : walking ? null : idle,
+        cx, GROUND - (floats ? 57 + bob + lift : 0), floats && phase === 'complete' ? true : facing < 0, motion);
     }
     const examining = ['inspect', 'guard', 'shield'].includes(fx) || phase === 'choice';
     const reacting = ['attack', 'dodge', 'hurt', 'win', 'open'].includes(fx) || phase === 'complete';
     shadow(hero, GROUND, 45);
-    sprite('hero', examining ? 6 : reacting ? 7 : moving ? walk : idle, hero, GROUND, CELL, phase !== 'complete' && facing < 0);
+    actor('hero', examining ? 6 : reacting ? 7 : walking ? null : idle,
+      hero, GROUND, phase !== 'complete' && facing < 0, motion);
 
+    if (caster || afterglow) {
+      const cast = caster ? state.cast : afterglow.cast;
+      const stage = caster ? progress : (time - afterglow.start) / .9;
+      drawCast(rect, cast, companion(casterFor(cast)), hero, threat, GROUND, stage, reducedMotion);
+    }
+    if (caster) return;
     if (fx === 'listen' || fx === 'charge') {
       sparks(companion('rumbar'), GROUND - (fx === 'listen' ? 16 : 32), clock, AMBER);
       if (fx === 'charge') sprite('pulse', 0, companion('rumbar'), GROUND + 5, 44);
     } else if (fx === 'wave') {
       const origin = companion('rumbar');
-      const target = trail ? portal : threat;
+      const target = trail ? portal : region && phase === 'explore' ? basin : threat;
       const travel = reducedMotion ? 1 : progress;
       sprite('pulse', 0, between(origin, target, travel), GROUND + 5, 62);
       if (!reducedMotion && travel > 0.2) sprite('pulse', 0, between(origin, target, travel - 0.18), GROUND + 3, 39);
@@ -239,7 +302,7 @@ export async function createWorld(canvas) {
       sprite('fire', 0, flame, GROUND - (offering ? 24 : 6), offering ? 40 : 62);
       sparks(flame, offering ? 303 : 320, clock, AMBER);
     } else if (fx === 'shield' || fx === 'guard') {
-      const x = trail ? bloom : hero + 28;
+      const x = trail ? bloom : region && phase === 'explore' ? basin : hero + 28;
       sprite('shield', 0, x, GROUND + 2, fx === 'shield' ? 65 : 49);
       sparks(x, 326, clock, CYAN);
     } else if (fx === 'attack' || fx === 'hurt' || fx === 'dodge' || fx === 'win') {
