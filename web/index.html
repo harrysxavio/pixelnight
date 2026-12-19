@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b19">
+  <link rel="preload" as="image" href="./ui/lens.png">
+  <link rel="preload" as="image" href="./ui/book.png">
+  <link rel="preload" as="image" href="./ui/paw.png">
+  <link rel="preload" as="image" href="./ui/map.png">
+  <title>Guardianes del Umbral · El eco del Umbral</title>
+  <link rel="stylesheet" href="./watch.css">
+  <link rel="stylesheet" href="./expansion.css">
+  <link rel="stylesheet" href="./river.css">
+  <script type="module" src="./watch.mjs"></script>
+</head>
+<body>
+<main id="game" aria-label="Guardianes del Umbral">
+  <canvas width="410" height="502" aria-label="Aventura en el Sendero de las Raíces"></canvas>
+  <div id="hud">
+    <div id="health"></div><div id="team"></div>
+    <button data-id="journal" id="compass" aria-label="Diario de misiones"><span>N</span><i></i></button>
+    <button data-id="pause" aria-label="Pausa" id="pause">Ⅱ</button>
+  </div>
+  <nav id="casts" aria-label="Habilidades equipadas"></nav>
+  <button id="duel" data-id="duel" hidden>Duelo amistoso</button>
+  <output id="notice">Encendiendo el farol…</output>
+  <nav id="actions" aria-label="Acciones"></nav>
+  <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="heading"></section>
+</main>
+</body>
+</html>

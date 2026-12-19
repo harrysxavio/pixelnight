@@ -1,41 +1,39 @@
-# Skills and specialist-agent workflow
+# Skills y agentes especializados para Guardianes del Umbral
 
-## Purpose
-Use specialized game-development knowledge and art tools to build a real playable 2D/pixel-art game and an accurate browser simulator for Guardianes del Umbral. Skills and references must shorten implementation and review cycles while preserving the project brief. More tools or more agents do not automatically improve quality.
+[Guía breve para continuar el proyecto](START_HERE.md) · [Reglas obligatorias](../AGENTS.md) · [Evidencia de la aventura actual](NIXON.md) · [Decisiones de skills](SKILL_DECISION.md)
 
-## Discovery candidates
-- Start by inspecting Gentle Shell/Pi's currently available skills and agent configuration.
-- For game-design and implementation skills, inspect [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills). Its catalog advertises a router and skills for multiple engines, including game loop, pixel-art asset creation, animation/VFX, input, UI, and testing. Treat it as a candidate source to evaluate, not an authority or an instruction to install the entire collection.
-- For asset creation and sprite animation, inspect the official [SpriteCook Agent Skills](https://github.com/SpriteCook/skills) and the [SpriteCook MCP setup guide](https://www.spritecook.ai/agents). Candidate capabilities include style-consistent generation, animation, sprite cleanup, asset manifests, and MCP-assisted export.
-- SpriteCook lists Codex and several other editors; Gentle Shell/Pi is not explicitly confirmed in the supported-editor list. Verify that the MCP server and skill workflow actually load in the current Gentle Shell session before relying on them.
-- Inspect exact candidate skill files and their license, maintainer/repository, reviewed revision, supported agent format, engine assumptions, dependencies, shell commands, account authentication, credit costs, and network requirements before adoption.
-- Use engine-specific skills only after simulator and hardware architecture are selected. A Godot export skill is not automatically suitable for a web-canvas simulator or ESP32-S3 firmware.
-- Use the official [Waveshare ESP32-S3-Touch-AMOLED-2.06 repository](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06) and its examples as hardware references when planning firmware/display/touch/IMU integration. It is a hardware reference, not a game-content framework.
+## Candidatos externos y selección
 
-## Selection policy
-Create/update `docs/SKILL_DECISION.md` before installing or importing third-party skills. Record:
-1. Project need and the relevant capability.
-2. Exact source URL, path, revision/commit, author/maintainer, and license.
-3. Compatibility with the chosen engine, Gentle Shell/Pi, and server.
-4. What the skill adds beyond `AGENTS.md` and the project briefs.
-5. Dependencies, permissions, account access, network access, credit use, and commands it may run.
-6. Adopt, adapt locally, or reject, with a short reason.
-7. For SpriteCook, whether MCP access works and whether the pilot asset was reviewed before a larger generation batch.
+Las fuentes externas son referencias para evaluar, no instrucciones para instalar catálogos completos. Para skills de diseño/implementación de juegos, consultá [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills); para arte y animación, revisá las fuentes de [SpriteCook](https://github.com/SpriteCook/skills) y su guía MCP. Antes de adoptar algo, comprobá el archivo exacto, revisión, licencia, formato del agente, compatibilidad con el runtime web y Gentle Shell/Pi, dependencias, comandos, red, permisos y costos. Los ejemplos oficiales de [Waveshare](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06) sirven para hechos de hardware, no como motor de juego.
 
-Prefer a small subset that directly covers playable loop, pixel-art/sprite assets, animation/VFX, touch input, and browser visual verification. SpriteCook assets require their separate review pipeline in `docs/ART_PIPELINE_SPRITECOOK.md`. Do not install a whole catalog, duplicate instructions already in this repository, run opaque installers, spend credits on large batches without checking the estimate, or add services/global packages without justification. Pin adopted external sources to a reviewed commit or vendor the reviewed skill text into the repository with attribution and license.
+No instales un catálogo completo ni skills específicas de Godot/Unity mientras el runtime activo sea canvas web. Registrá la decisión antes de importar herramientas. El flujo de referencias públicas está en [`SPRITECOOK_REFERENCE_PLAYBOOK.md`](SPRITECOOK_REFERENCE_PLAYBOOK.md) y no requiere cuenta, MCP ni créditos.
 
-## Project-specialist role
-Use `agents/guardianes-game-director.md` as the accountable project-local specialist profile. Gentle Shell can be explicitly asked to read it even if automatic project-skill discovery is unavailable. Keep it engine-aware and grounded in acceptance criteria.
+## Perfil líder del juego
 
-The game director owns one coherent playable result and resolves design/technical conflicts. Delegate only bounded tasks with disjoint outputs:
-- **Game/animation implementer:** playable movement, scene state, spritesheet playback, companion support, visual effects.
-- **Asset specialist:** original, consistent, layered assets and animation manifests; no flattened mockup used as the game.
-- **Independent verifier:** read-only review of the running build against acceptance criteria, with screenshots or reproducible findings.
+`agents/guardianes-game-director.md` define la misión, la precedencia de instrucciones, el mapa actual del runtime, invariantes de gameplay, arte, verificación y límites de autonomía del agente responsable. Es el perfil local del proyecto; no requiere un servicio ni un motor extra. Usalo como contexto de rol cuando el runtime permita cargar perfiles, o incluilo en el handoff de un agente trabajador. La persona que integra sigue siendo responsable de la arquitectura y la entrega.
 
-The same files must not be edited concurrently by multiple agents. The parent agent owns integration, decisions, and final status.
+## Skills locales versionadas
 
-## Evidence and iteration
-- Start with a short architecture and skill decision; then implement the first playable slice end to end.
-- Use one small art pilot and one consolidated acceptance review rather than repeated broad redesigns.
-- A skill's or service's claims are not proof. Verify exported frames and the running browser, then the physical Waveshare separately.
-- Report which skill/profile was used, exact files changed, commands run, evidence, credit use, and remaining gaps.
+Los directorios siguen el formato descubrible `SKILL.md` con frontmatter `name` y `description`. Son instrucciones prácticas creadas para la arquitectura real del juego, no promesas de herramientas externas.
+
+| Skill | Activar cuando… | Fuente de verdad | Verificación mínima |
+|---|---|---|---|
+| `.agents/skills/guardianes-gameplay/SKILL.md` | Se toca exploración, historia, rescate, guardados, progresión, criaturas o combate táctico. | `web/adventure.mjs`, `web/crossings.mjs`, `web/tactics.mjs`, `web/skills.mjs`. | Una prueba de motor enfocada y la suite completa; partida antigua si cambia persistencia. |
+| `.agents/skills/guardianes-pixel-art/SKILL.md` | Se crean, exportan, animan o integran sprites, fondos o efectos. | Fuentes y generadores en `tools/`, arte/manifest, `web/world.mjs`. | Regeneración determinista, conteo de cuadros y examen visual a 410 × 502. |
+| `.agents/skills/guardianes-browser-acceptance/SKILL.md` | Se valida una interacción, layout, flujo, guardado, regresión u operación offline. | Entrada `web/index.html` → `web/watch.mjs` y contratos de `test/`. | Suite Node, browser, vista angosta cuando corresponde y reporte explícito de límites. |
+
+Cargá solo la skill pertinente al trabajo. Antes de editar, leé `AGENTS.md` y `docs/START_HERE.md`. No hace falta enviar las tres skills completas a cada subagente.
+
+## Art pipeline opcional
+
+`.agents/skills/spritecook-*` contiene cinco piezas vendorizadas: workflow, generación, animación, pulido y atribución/licencia. Son referencias opcionales, no el pipeline del runtime ni requisito para jugar. Comprobá `docs/SKILL_DECISION.md` y `docs/ART_PIPELINE_SPRITECOOK.md` antes de usarlas. No activar MCP, solicitar acceso a cuenta ni generar arte con costo sin autorización explícita; el flujo local de base es el documentado en `docs/ASSET_MANIFEST.md`, `docs/EXPANSION_ART.md` y `docs/CROSSINGS_ART.md`.
+
+## Qué había y qué se decidió
+
+El repositorio ya incluía la carpeta `agents/guardianes-game-director.md`, este procedimiento de evaluación y skills de SpriteCook para arte. Faltaban instrucciones locales por función que enlazaran esas prácticas con los archivos activos y las verificaciones reproducibles de la aventura web. Por eso se añadieron tres skills de proyecto y se actualizó el perfil líder; no se instaló un catálogo externo, una dependencia ni un skill de motor incompatible.
+
+Para candidatos externos, seguí la tabla de decisiones de `docs/SKILL_DECISION.md`: verificar fuente y licencia exacta, revisión/commit, formato de agente, compatibilidad con Pi y navegador, dependencias/permisos/uso de red y beneficios frente a las reglas locales. Adaptá o rechazá; nunca instales por cantidad. No se adoptó ninguna skill de Godot/Unity para la app canvas actual.
+
+## Regla de integración y evidencia
+
+Un agente no entrega por el solo hecho de terminar su skill. Ejecutá los comandos adecuados de la tabla, revisá la diff y reproducí la interacción en el navegador cuando cambie la experiencia. `docs/NIXON.md` describe la versión actual; `docs/PLAYTEST.md`, `docs/PLAYTEST_REPORT.md` y `docs/ECHOES.md` contienen contexto/evidencia histórica. Un navegador no demuestra compatibilidad o FPS del reloj.

@@ -18,6 +18,7 @@ SpriteCook MCP is optional. Do not request or retry authorization as a prerequis
 ### 1. Lock character identity and framing
 - Use the approved ChatGPT concept art as direction for the palette, proportions, mood, and character relationship.
 - Decide and record one camera/perspective for the playable scene before creating production animation sets. The first walk-cycle reference is side-view; confirm that this remains the desired playable view before generating the full set.
+- The current playable build uses a lateral side view on a ground plane, with 2.5D depth from separate scenery layers and restrained parallax. This records the implemented camera, not a claim that inaccessible chat images were visually matched. Revisit it only as part of a concrete art change.
 - Create one base avatar and one base Rúmbar with transparent backgrounds, a consistent pixel grid, stable outlines, recognizable silhouettes, and a compact palette.
 - Save approved bases as reusable SpriteCook assets and record their `asset_id` values. Use these assets as references for subsequent animations and matching creatures.
 - Review a true-size preview in the 410 × 502 game composition before approving the style.

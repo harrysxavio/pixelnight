@@ -1,5 +1,7 @@
 # Project instructions — Guardianes del Umbral
 
+**Current handoff:** [docs/START_HERE.md](docs/START_HERE.md). The playable branch is `feature/first-playable`. Use `web/index.html` → `web/watch.mjs`. The original first-slice constraints below are a baseline; the current game includes tactical battles, seven locations and the Nixon prologue. Do not revert to the older simulator.
+
 ## Product direction
 - Build an original, playable night exploration and creature-rescue game for the Waveshare ESP32-S3-Touch-AMOLED-2.06 (410 × 502 display).
 - The browser simulator must behave like a game: continuous scene, responsive input, animation, discovery, choices, and saved progress. Do not deliver a slide deck, static mockup, or menu-only prototype.
@@ -17,6 +19,7 @@
 - Use `docs/SPRITECOOK_REFERENCE_PLAYBOOK.md` and `docs/ART_PIPELINE_SPRITECOOK.md` as the reference-first art workflow. Public documentation and tutorials are usable without MCP access.
 - Treat SpriteCook MCP as optional. Do not make authorization, login, or MCP connectivity a prerequisite for research, implementation, or simulator progress. If an authorization prompt appears or one connection attempt fails, stop retrying and continue with public references, local assets/tools, and the offline simulator; record the blocker once.
 - Only generate assets through SpriteCook when its service is available and the user has chosen that path. Save exported assets locally and track provenance in a manifest.
+- When using SpriteCook, follow `docs/ART_PIPELINE_SPRITECOOK.md`: generate small approved pilots, review alignment and frame consistency, save editable/exported assets locally, and track provenance in a manifest.
 
 ## Skills and specialist agents
 - Before implementation, follow `docs/GAMEDEV_SKILLS_AND_AGENTS.md`: inventory available skills, evaluate compatible game-development skills and references, and record an adopt/adapt/reject decision.

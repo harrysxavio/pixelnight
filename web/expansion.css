@@ -1,0 +1,40 @@
+/* The tray sits below the enemy label, above the playfield. */
+#casts{position:absolute;top:25cqw;left:3cqw;right:3cqw;display:flex;gap:1.3cqw;justify-content:center}
+#casts:empty,#casts[hidden]{display:none}
+#casts button,.roster button{display:flex;align-items:center;justify-content:center;gap:.5cqw;font-size:3.55cqw;line-height:1.05;padding:.8cqw 1.2cqw;flex:1;min-width:0;min-height:max(44px,13cqw)}
+#casts button{max-width:39cqw;border-color:#f8b552;background:#352039f2}
+#casts button:disabled{opacity:.88;background:#161828;border-color:#736589}
+#casts button span{overflow-wrap:normal;font:700 3.35cqw/1.08 system-ui,sans-serif}
+#casts .sprite,.roster .sprite{--size:8cqw;pointer-events:none}
+#game[data-phase=battle] #actions button{font-size:3.65cqw}
+#game[data-phase=battle] #actions button[data-id=attack],.begin{background:#78301c;border-color:#ffc164}
+#game[data-phase=battle] #actions button[data-id=guard]{border-color:#89c3bd;background:#172638}
+#game[data-phase=battle] #pause{margin-left:auto}
+#game[data-panel=prepare] article{gap:2cqw}
+#game[data-panel=prepare] h1{font-size:5cqw}
+.opponent{color:#f8bf85;font-size:3.6cqw}
+.roster,.techniques{display:flex;gap:1.25cqw}
+.roster button{font-size:3.7cqw}
+.roster small{font-size:3.1cqw}
+.techniques{flex-direction:column}
+.techniques button,.locked,.quests li{border:1px solid #906248;text-align:left;background:#150f1f;border-radius:2cqw;padding:1.6cqw 2.6cqw}
+.techniques button{box-shadow:none;font-size:4cqw}
+.techniques small{line-height:1.2;margin-top:.55cqw}
+#panel button[aria-pressed=true]{border-color:#ffce71;background:#523124;box-shadow:inset 0 0 0 1px #a06b3c}
+#panel button:focus-visible{outline:2px solid #fff0bc;outline-offset:1px}
+.locked{display:flex;justify-content:space-between;gap:1cqw;color:#c2adbd;font:500 3.4cqw system-ui;border-color:#574050}
+.quests{list-style:none;display:grid;gap:1.75cqw;padding:0;margin:0}
+.quests strong{display:block;margin:.6cqw 0;color:#ffda8e;font:700 4.25cqw Georgia,serif}
+.quests small{color:#c7a08c}
+.quests .done small{color:#b5df9a}
+.quests p{font-size:3.45cqw}
+.book-tabs{display:flex;gap:2cqw}
+.book-tabs button{flex:1;font-size:3.9cqw}
+#game[data-panel=details] .portrait .sprite{--size:18cqw}
+.known{font:500 3.5cqw/1.45 system-ui;color:#bfe3ec}
+#duel{position:absolute;top:40cqw;right:3cqw;font-size:3.8cqw}
+#game[data-phase=prepare] #hud{visibility:hidden}
+#game[data-phase=battle] #team{top:12cqw}
+#game[data-phase=battle] .enemy{font-size:3.55cqw}
+#game[data-phase=battle] #notice{max-width:96%}
+@media(max-width:360px){.techniques button{min-height:40px}.roster button{font-size:3.55cqw}}

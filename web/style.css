@@ -1,0 +1,208 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f2f3f4;
+  background: #101216;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+
+.game {
+  width: min(100%, 410px);
+  aspect-ratio: 410 / 502;
+  container-type: inline-size;
+  display: grid;
+  /* At 410 × 502, the first and last tracks include the 12px outer insets. */
+  grid-template-rows: minmax(0, 62fr) minmax(0, 192fr) minmax(0, 67fr)
+    repeat(2, minmax(44px, 44fr)) minmax(0, 56fr);
+  gap: 1.4634%;
+  background: #16191e;
+  box-shadow: inset 0 0 0 1px #515861;
+}
+
+.game > * { margin-inline: 2.9268%; min-width: 0; }
+.game > :first-child { margin-block-start: 2.9268cqi; }
+.game > .session { margin-block-end: 2.9268cqi; }
+h1, h2, p { margin: 0; }
+
+.heading {
+  display: grid;
+  align-content: start;
+  gap: 0.35cqi;
+}
+
+h1 { font-size: 5cqi; line-height: 1.1; }
+.provisional {
+  color: #d0d4d9;
+  font-size: 2.7cqi;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.scene {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid #697682;
+  border-radius: 1.5cqi;
+  background: #1d2228;
+  overflow: hidden;
+}
+
+.scene-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqi;
+  padding: 0.9cqi 2cqi;
+  border-bottom: 1px solid #697682;
+  font-size: 3.05cqi;
+  line-height: 1.2;
+}
+
+h2 { font-size: inherit; }
+#scene-state { color: #d0d4d9; text-align: right; }
+.scene svg { width: 100%; height: 100%; }
+.night-sky { fill: #111827; }
+.moon { fill: #d9c28a; opacity: 0.82; }
+.distant-canopy { fill: #17252e; }
+.middle-ridge { fill: #20333a; }
+.back-roots, .root, .glade-vines, .ground-edge, .ground-speckle,
+.door-frame, .door-open, .rumbar-cracks, .avatar-scarf,
+.velaria-wing, .pulse-track, .charge-ring, .wave, .wave-echo { fill: none; }
+.back-roots { stroke: #365047; stroke-width: 5; opacity: 0.8; }
+.ground { fill: #182426; }
+.ground-edge { stroke: #81908b; stroke-width: 1.5; }
+.ground-speckle { stroke: #53665c; stroke-width: 1.5; }
+.firefly { fill: #8acdb4; filter: none; opacity: 0.88; }
+.firefly-a { animation: firefly-drift-a 2.8s ease-in-out infinite; }
+.firefly-b { animation: firefly-drift-b 3.4s ease-in-out infinite; animation-delay: -1.1s; }
+.firefly-c { animation: firefly-drift-c 3s ease-in-out infinite; animation-delay: -0.7s; }
+.root { stroke: #58734c; stroke-width: 4; stroke-linecap: round; }
+[data-door-open="true"] #root-response .root { animation: root-recoil 0.46s steps(3, end) 1 both; }
+.door-frame { stroke: #a6a8a9; stroke-width: 4; }
+.door-closed { fill: #282d35; stroke: #d2b16c; stroke-width: 2; stroke-dasharray: 3 2; }
+.door-open { display: none; stroke: #d2b16c; stroke-width: 3; }
+[data-door-open="true"] #door-closed { display: none; }
+[data-door-open="true"] #door-open { display: inline; animation: door-reveal 0.42s steps(3, end) 1 both; transform-box: fill-box; transform-origin: left center; }
+.marker { fill: #29323a; stroke: #d9dfe1; stroke-width: 1.5; }
+#avatar .marker { fill: #4c3836; stroke: #e1b18b; }
+#rumbar .marker { fill: #344054; stroke: #a7b4d2; }
+#velaria .marker { fill: #563d62; stroke: #c7a6cf; }
+[data-can-approach="true"] #velaria .marker,
+[data-beat="listen"] #rumbar .marker,
+[data-beat="charge"] #rumbar .marker { stroke-width: 3; }
+[data-rescued="true"] #velaria .marker { stroke-dasharray: 2 2; }
+#avatar .avatar-scarf { stroke: #c27855; stroke-width: 2.4; stroke-linecap: round; }
+#rumbar .rumbar-cracks { stroke: #d9a444; stroke-width: 1.6; stroke-linecap: round; }
+#rumbar[data-action="pulse"] .rumbar-cracks { stroke: #ffd26b; stroke-width: 2.3; }
+#velaria .velaria-wing { fill: #83b8b4; stroke: #a6d6ca; stroke-width: 1.2; opacity: 0.75; }
+.scene svg text { fill: #f2f3f4; font-size: 11px; paint-order: stroke; stroke: #141b21; stroke-width: 2px; stroke-linejoin: round; }
+.provisional-label { fill: #c6d0cd; font-size: 6px !important; letter-spacing: 0.35px; stroke: none !important; }
+.pulse-track { stroke: #b88539; stroke-width: 2; stroke-dasharray: 4 5; opacity: 0.82; }
+.charge-ring { stroke: #e0a644; stroke-width: 2; stroke-dasharray: 3 3; }
+.wave { stroke: #ffd16b; stroke-width: 2.4; }
+.wave-echo { stroke: #e1ad4b; stroke-width: 1.5; opacity: 0.7; }
+.map-hidden { display: none; }
+
+.scene svg .animated { transform-box: fill-box; transform-origin: center center; }
+#avatar[data-action="walk"] .marker { animation: avatar-step 0.24s steps(2, end) infinite; }
+#avatar[data-action="look"] .marker { animation: actor-look 0.65s ease-out 1 both; }
+#avatar[data-action="examine"] .marker { animation: actor-examine 0.82s steps(3, end) 1 both; }
+#avatar[data-action="react"] .marker { animation: actor-react 0.5s steps(2, end) 2; }
+#rumbar[data-action="walk"] .marker { animation: rumbar-step 0.3s steps(2, end) infinite; }
+#rumbar[data-action="listen"] .marker { animation: rumbar-listen 0.5s steps(2, end) infinite; }
+#rumbar[data-action="pulse"] .marker { animation: rumbar-charge 0.6s steps(3, end) infinite; }
+#rumbar[data-action="celebrate"] .marker { animation: actor-celebrate 0.42s steps(2, end) 3; }
+#velaria[data-action="float"] .marker { animation: velaria-float 1.4s ease-in-out infinite; }
+#velaria[data-action="startled"] .marker { animation: velaria-startled 0.42s steps(3, end) 1; }
+#velaria[data-action="observe"] .marker { animation: velaria-observe 0.7s ease-in-out 1 both; }
+#velaria[data-action="light"] .marker,
+#velaria[data-action="untie"] .marker,
+#velaria[data-action="wait"] .marker { animation: velaria-react 0.55s steps(2, end) 2; }
+#game[data-paused="true"] .scene .animated { animation-play-state: paused !important; }
+
+@keyframes avatar-step { 50% { transform: translateY(-2px) scaleY(0.9); } }
+@keyframes rumbar-step { 50% { transform: translateY(-1.5px) scaleX(1.08); } }
+@keyframes actor-look { 40% { transform: rotate(-12deg) translateY(-1px); } }
+@keyframes actor-examine { 45% { transform: rotate(12deg) scale(0.9); } }
+@keyframes actor-react { 50% { transform: translateY(-3px) scale(1.12); } }
+@keyframes rumbar-listen { 50% { transform: scaleX(1.12) scaleY(0.9); } }
+@keyframes rumbar-charge { 50% { transform: scale(1.18); } }
+@keyframes actor-celebrate { 50% { transform: translateY(-4px) rotate(8deg); } }
+@keyframes velaria-float { 50% { transform: translateY(-2px); } }
+@keyframes velaria-startled { 33% { transform: translateX(-2px); } 66% { transform: translateX(2px); } }
+@keyframes velaria-observe { 50% { transform: scale(1.1); } }
+@keyframes velaria-react { 50% { transform: scale(1.16); } }
+@keyframes root-recoil { 40% { transform: translateY(-4px); } }
+@keyframes door-reveal { to { transform: skewY(-7deg) translateX(5px); } }
+@keyframes firefly-drift-a { 50% { transform: translate(3px, -4px); opacity: 0.48; } }
+@keyframes firefly-drift-b { 50% { transform: translate(-4px, 3px); opacity: 0.55; } }
+@keyframes firefly-drift-c { 50% { transform: translate(2px, -3px); opacity: 0.42; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene svg .animated { animation: none !important; }
+}
+
+.feedback {
+  display: grid;
+  align-content: start;
+  gap: 1cqi;
+  padding: 1cqi 2cqi;
+  border-inline-start: 2px solid #a2adba;
+  background: #20252c;
+  font-size: 4cqi;
+  line-height: 1.15;
+}
+
+#save { color: #d0d4d9; font-size: 3.1cqi; }
+.movement, .choices, .session { display: grid; gap: 1.5cqi; }
+.movement { grid-template-columns: repeat(4, 1fr) 2.15fr; }
+.choices { grid-template-columns: repeat(3, 1fr); height: 100%; }
+.session { grid-template-columns: repeat(2, 1fr); }
+.decision { display: grid; min-height: 0; }
+#help {
+  align-self: center;
+  color: #d0d4d9;
+  font-size: 3.3cqi;
+  line-height: 1.15;
+}
+
+button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0 1cqi;
+  border: 1px solid #929faa;
+  border-radius: 1.5cqi;
+  background: #252c34;
+  color: inherit;
+  font: 650 3.5cqi/1.05 system-ui, sans-serif;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+button:active, button[data-held="true"] { background: #475464; }
+button[aria-disabled="true"] { border-color: #676f79; color: #b1b8c0; cursor: default; }
+.direction { font-size: 5.5cqi; touch-action: none; user-select: none; }
+.choices button { border-width: 2px; }
+
+@media (hover: hover) {
+  button:not([aria-disabled="true"]):hover { border-color: #fff; }
+}
+
+noscript {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0.5em;
+  background: #20252c;
+  text-align: center;
+}
