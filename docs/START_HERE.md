@@ -24,14 +24,14 @@ Versiones verificadas: Node 24.18.0 y Python 3.12.3. No ejecutes `npm install`. 
 
 ## Qué leer según la tarea
 
-Leé [las reglas del proyecto](../AGENTS.md) y **una** fila. No cargues todo el historial en el contexto. La entrada activa es `web/index.html` → `web/watch.mjs`. Los archivos `web/main.mjs`, `web/game.mjs`, `web/scene-rendering.mjs` y `web/style.css` son del prototipo anterior y no controlan esta aventura.
+Leé [las reglas del proyecto](../AGENTS.md) y **una** fila. No cargues todo el historial en el contexto. La entrada activa es `web/index.html` → `web/watch.mjs`. Los archivos `web/main.mjs`, `web/game.mjs`, `web/scene-rendering.mjs` y `web/style.css` son del prototipo anterior y no controlan esta aventura. Las skills locales específicas están en `.agents/skills/guardianes-*`; el perfil accountable está en `agents/guardianes-game-director.md`. Ver [el índice de skills y agentes](GAMEDEV_SKILLS_AND_AGENTS.md).
 
 | Quiero cambiar… | Empezar por | Probar desde la raíz |
 |---|---|---|
-| Intro de Nixon, menú o control | `web/watch.mjs` (`menu`, `action`, `update`), `web/guidance.mjs`, `web/river.css` | `node --test test/guidance.test.mjs test/loadout.test.mjs` y navegador |
-| Viaje, rescate, retorno, guardado | `web/adventure.mjs`, `web/crossings.mjs`, `web/quests.mjs` | `node --test test/adventure.test.mjs test/crossings.test.mjs test/expansion.test.mjs` |
+| Intro de Nixon, menú o control | Skill `.agents/skills/guardianes-browser-acceptance/SKILL.md`; `web/watch.mjs` (`menu`, `action`, `update`), `web/guidance.mjs`, `web/river.css` | `node --test test/guidance.test.mjs test/loadout.test.mjs` y navegador |
+| Viaje, rescate, retorno, guardado | Skill `.agents/skills/guardianes-gameplay/SKILL.md`; `web/adventure.mjs`, `web/crossings.mjs`, `web/quests.mjs` | `node --test test/adventure.test.mjs test/crossings.test.mjs test/expansion.test.mjs` |
 | Dificultad o poderes | `web/tactics.mjs`, `web/skills.mjs`, `web/encounter.mjs`, `web/loadout.mjs` | `node --test test/tactics.test.mjs test/expansion.test.mjs` |
-| Marcha, capas o efectos | `web/world.mjs`, `web/motion.mjs`, `web/effects.mjs`; [arte](CROSSINGS_ART.md) | `node --test test/world.test.mjs test/handoff.test.mjs` y revisar la marcha en Chromium |
+| Marcha, capas o efectos | Skill `.agents/skills/guardianes-pixel-art/SKILL.md`; `web/world.mjs`, `web/motion.mjs`, `web/effects.mjs`; [arte](CROSSINGS_ART.md) | `node --test test/world.test.mjs test/handoff.test.mjs` y revisar la marcha en Chromium |
 | Referencias y reproducción | [Base](ASSET_MANIFEST.md) → [bosque y santuario](EXPANSION_ART.md) → [travesías y marcha](CROSSINGS_ART.md) | Ver los comandos `--check` de cada manifiesto |
 
 ## Reglas que evitan regresiones
