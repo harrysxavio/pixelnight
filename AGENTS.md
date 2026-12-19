@@ -41,3 +41,10 @@
 - Keep changes small and reviewable on the owner's requested `main` branch. Do not create/switch work branches unless the owner changes this instruction. Never overwrite unrelated files, credentials, or server configuration.
 - Document decisions and acceptance evidence in the repository. Report exact run instructions, tested devices/viewports, known limitations, and screenshots.
 - Never claim a feature, test, performance target, or deployment works unless it was actually run and observed.
+
+
+## Locomotion standard
+- For every bipedal/person walk cycle and every other legged character, follow [the 4×4 lateral walk-cycle guide](docs/PIXEL_NIGHT_MARCHA_4X4.md) and its `docs/assets/` references before authoring or integrating animation.
+- Preserve consistent side-view orientation, cell dimensions, ground pivot, temporal order, foot contacts, weight transfer, limb alternation, and loop closure. A 4×4 sheet is not four camera directions unless explicitly specified by the asset contract.
+- Adapt the gait to each anatomy: define the contact/support sequence for quadrupeds, multi-legged creatures, and other legged designs; retain the cycle/contact/loop QA principles, but do not reuse the biped skeleton as if it represented their anatomy.
+- Document any new leg-count or gait-pattern contract alongside its sprite manifest and check it in the running game at target scale. This standard does not override approved character canon or other project constraints.
