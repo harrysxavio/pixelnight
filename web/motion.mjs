@@ -5,8 +5,8 @@ const STRIDE = 8.5; // World units per four source poses; ~2.6 cycles/s at norma
 const PHASE = { hero: 0, rumbar: 0.24, tizara: 0.58, velaria: 0.81 };
 
 // Runtime walk-sheet manifest: 80×80 RGBA cells, logical anchor (40, 80).
-// Source poses 2→3→4→5 loop in that order. Three articulated subposes follow
-// each source pose (~41 poses/s at full speed), indexed by distance, not wall time.
+// The avatar atlas contains 32 sequential walk poses. Each pose advances
+// by traveled distance, not wall time; the sprite sheet supplies dense in-betweens.
 // Each rig marks its shoulder/wing root, hip/body and striking zone by source row.
 const RIG = { hero: [31, 57, 69], rumbar: [46, 62, 71], tizara: [39, 59, 69], velaria: [46, 56, 66] };
 // Width at the feet of each drawing. Interpolate the stance *between*

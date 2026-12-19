@@ -69,10 +69,10 @@ export async function createWorld(canvas) {
   }
 
   function actor(id, pose, x, y, flip, motion) {
-    // Only the avatar uses the new 24-frame cycle; companion art is unchanged.
-    if (id === 'hero' && assets['hero-walk-v3']?.naturalWidth === 24 * HERO_CELL && assets['hero-pose-v3']?.naturalWidth === 8 * HERO_CELL) {
+    // Only the avatar uses the new 32-frame cycle; companion art is unchanged.
+    if (id === 'hero' && assets['hero-walk-v3']?.naturalWidth === 32 * HERO_CELL && assets['hero-pose-v3']?.naturalWidth === 8 * HERO_CELL) {
       if (pose === null && motion.walking) {
-        const frame = Math.floor(motion.heroCycle * 24) % 24;
+        const frame = Math.floor(motion.heroCycle * 32) % 32;
         return sprite('hero-walk-v3', frame, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
       }
       return sprite('hero-pose-v3', pose ?? 0, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
