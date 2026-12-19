@@ -1,5 +1,6 @@
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const OFFSETS = { rumbar: 102, tizara: 50, velaria: 74 };
+const HERO_STRIDE = 11.5; // World units per full two-step avatar cycle (46 world-render pixels).
 const STRIDE = 8.5; // World units per four source poses; ~2.6 cycles/s at normal speed.
 const PHASE = { hero: 0, rumbar: 0.24, tizara: 0.58, velaria: 0.81 };
 
@@ -38,11 +39,11 @@ export function walkPose(id, cycle) {
 }
 
 export function createMotion() {
-  let previous, facing = 1, cycle = 0, lag = 0, momentum = 0;
+  let previous, facing = 1, cycle = 0, heroCycle = 0, lag = 0, momentum = 0;
   return function sample({ room, x, time }, player, axis, canWalk, reduced) {
     const reset = !previous || previous.room !== room || time < previous.time || Math.abs(x - previous.x) > 20;
     if (reset) {
-      cycle = lag = 0;
+      cycle = heroCycle = lag = 0;
       facing = previous ? 1 : (canWalk && Math.sign(axis) || 1);
       momentum = Number(!previous && canWalk && Boolean(axis));
     } else {
@@ -51,6 +52,7 @@ export function createMotion() {
       if (canWalk && delta) {
         facing = Math.sign(delta);
         cycle = (cycle + Math.abs(delta) / STRIDE) % 1;
+        heroCycle = (heroCycle + Math.abs(delta) / HERO_STRIDE) % 1;
         momentum = 1;
       } else if (dt) {
         momentum *= Math.exp(-dt * 18);
@@ -66,6 +68,7 @@ export function createMotion() {
     return {
       facing,
       cycle,
+      heroCycle,
       walking: !reduced && canWalk && momentum > 0.32,
       follow: id => player - (OFFSETS[id] + stretch) * formation,
     };

@@ -6,12 +6,15 @@ const WIDTH = 410;
 const HEIGHT = 502;
 const GROUND = 355;
 const CELL = 80;
+// Higher-resolution avatar art, with a larger on-screen footprint on the same baseline.
+const HERO_CELL = 128;
+const HERO_SIZE = 96;
 const ACTORS = ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'];
 const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = [...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['hero-walk-v3', 'hero-pose-v3', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -43,11 +46,11 @@ export async function createWorld(canvas) {
     ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   }
 
-  function sprite(name, frame, x, y, size = CELL, flip = false, bands) {
+  function sprite(name, frame, x, y, size = CELL, flip = false, bands, sourceCell = CELL) {
     const img = assets[name];
     if (!img) return;
-    const column = Math.min(frame, Math.floor(img.naturalWidth / CELL) - 1);
-    if (column < 0 || img.naturalHeight < CELL) return;
+    const column = Math.min(frame, Math.floor(img.naturalWidth / sourceCell) - 1);
+    if (column < 0 || img.naturalHeight < sourceCell) return;
     ctx.save();
     if (flip) {
       ctx.translate(2 * Math.round(x), 0);
@@ -60,12 +63,20 @@ export async function createWorld(canvas) {
           Math.round(x - width / 2), top + upper, width, lower - upper);
       }
     } else {
-      ctx.drawImage(img, column * CELL, 0, CELL, CELL, left, top, size, size);
+      ctx.drawImage(img, column * sourceCell, 0, sourceCell, sourceCell, left, top, size, size);
     }
     ctx.restore();
   }
 
   function actor(id, pose, x, y, flip, motion) {
+    // Only the avatar uses the new 24-frame cycle; companion art is unchanged.
+    if (id === 'hero' && assets['hero-walk-v3']?.naturalWidth === 24 * HERO_CELL && assets['hero-pose-v3']?.naturalWidth === 8 * HERO_CELL) {
+      if (pose === null && motion.walking) {
+        const frame = Math.floor(motion.heroCycle * 24) % 24;
+        return sprite('hero-walk-v3', frame, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
+      }
+      return sprite('hero-pose-v3', pose ?? 0, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
+    }
     if (pose === null && motion.walking) {
       const sheet=id+'-walk';
       if(assets[sheet]?.naturalWidth===16*CELL){
