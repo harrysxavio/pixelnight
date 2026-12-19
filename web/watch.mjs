@@ -1,3 +1,5 @@
+import { SKILLS } from './skills.mjs';
+import { createLoadout } from './loadout.mjs';
 import { createWorld } from './world.mjs';
 import { createAdventure } from './adventure.mjs';
 
@@ -20,6 +22,10 @@ const icons = {inspect:'lens',journal:'book',creatures:'paw'};
 const icon = id => icons[id] ? `<img src="./ui/${icons[id]}.png" alt="">` : '';
 const btn = (id, label, cls = '', disabled = false) => `<button data-id="${id}" class="${cls}" ${disabled ? 'disabled' : ''}>${icon(id)}${label}</button>`;
 const row = content => `<div class="row">${content}</div>`;
+const loadout = createLoadout(SKILLS, friends, sprite);
+const casts = el('casts');
+let selected = '', lastCasts = '', journalPage = 'trail';
+const titles = {trail:'Sendero de las Raíces', ruins:'Ruinas de la Cascada', grove:'Bosque de los Hongos', shrine:'Santuario Inundado'};
 let savedNotice = false;
 let screen = '', focusFriend = 'rumbar', lastPanel = '', lastActions = '', lastTeam = '';
 const keys = new Set();
@@ -40,20 +46,24 @@ function menu(s, name) {
   const [title, , description] = friends[focusFriend];
   const locked = focusFriend === 'velaria' && !s.rescued;
   switch (name) {
+    case 'prepare': return modal('Prepará tu equipo', loadout.prepare(s, selected));
     case 'pause': return modal('Pausa', btn('resume','Continuar','selected') + btn('creatures','Criaturas') + btn('journal','Diario') + btn('settings','Ajustes') + btn('checkpoint',savedNotice ? (s.saved ? 'Guardado ✓' : 'Sin almacenamiento') : 'Guardar punto') + btn('reset','Nueva partida'), true);
     case 'settings': return modal('Ajustes', btn('motion', `Movimiento reducido: ${reduced ? 'sí' : 'no'}`) +
-      '<p>Flechas o A/D para caminar. E para actuar, T para simular la inclinación. P para pausar.</p><p>En combate: 1 esquiva, 2 defensa, 3 ataque y 4 habilidad.</p>' + back);
+      '<p>Flechas o A/D para caminar. E para actuar, T para simular la inclinación. P para pausar.</p><p>En combate: 1 esquiva, 2 defensa, 3 ataque y 4–6 llaman a tus criaturas en orden. Comparten recarga.</p>' + back);
     case 'reset': return modal('¿Empezar de cero?', '<p>Se reemplazará el progreso de esta aventura en este navegador.</p>' + btn('new','Sí, nueva partida') + back);
     case 'creatures': {
       const list = Object.entries(friends).map(([id,[label,hint]]) => btn(id, sprite(id) + `<span>${label}<small>${hint}</small></span>`, focusFriend === id ? 'selected' : '')).join('');
-      return modal('Criaturas', row(`<div class="list">${list}</div><div class="portrait">${sprite(focusFriend)}${title}<small>${locked ? 'Sin rescatar' : active ? 'En el grupo' : 'En reserva'}</small></div>`) + row(back + btn('details','Detalles')));
+      return modal('Criaturas', row(`<div class="list">${list}</div><div class="portrait">${sprite(focusFriend)}${title}<small>${locked ? 'Sin rescatar' : `Nv. ${s.levels[focusFriend]} · ${active ? 'En el grupo' : 'En reserva'}`}</small></div>`) + row(back + btn('details','Detalles')));
     }
     case 'details': return modal(title, `<div class="portrait">${sprite(focusFriend)}</div><p>${description}</p>` +
+      (locked ? '' : `<div class="known">Nivel ${s.levels[focusFriend]} · ${SKILLS[focusFriend].slice(0,s.levels[focusFriend]).map(spell=>spell.name).join(' · ')}</div>`) +
       (locked ? '<p>Encontrala en las ruinas.</p>' : s.phase === 'battle' ? '<p>Grupo fijo durante el combate.</p>' : active && s.party.length === 1 ? '<p>Necesitás al menos un compañero.</p>' : btn('toggle', active ? 'Dejar en reserva' : 'Sumar al grupo')) + btn('creatures','‹ Criaturas'));
     case 'journal': {
+      const tabs = `<div class="book-tabs"><button data-id="page:trail" aria-pressed="${journalPage === 'trail'}">El Umbral</button><button data-id="page:quests" aria-pressed="${journalPage === 'quests'}">Nuevas misiones</button></div>`;
+      if (journalPage === 'quests') return modal('Diario de misiones', tabs + loadout.journal(s) + back);
       const steps = [['flower','Examinar la flor'],['door','Abrir la raíz'],['lit','Encender el brasero'],['won','Vencer al guardián'],['rescued','Liberar a Velaria'],['secret','Volver a la flor']];
       const list = steps.map(([key,label]) => `<li class="${s[key] ? 'done' : ''}">${s[key] ? '✓' : '◇'} ${label}</li>`).join('');
-      return modal('Diario de misiones', '<h2>El eco del Umbral</h2>' + row(`<div class="map" aria-hidden="true"><i style="--step:${80-steps.filter(([k])=>s[k]).length*13}%"></i></div><ul>${list}</ul>`) + `<p>${s.bond ? 'Vínculo: ' + s.bond : 'Seguí la señal hasta las ruinas.'}</p>` + back);
+      return modal('Diario de misiones', tabs + '<h2>El eco del Umbral</h2>' + row(`<div class="map" aria-hidden="true"><i style="--step:${80-steps.filter(([k])=>s[k]).length*13}%"></i></div><ul>${list}</ul>`) + `<p>${s.bond ? 'Vínculo: ' + s.bond : 'Seguí la señal hasta las ruinas.'}</p>` + back);
     }
     case 'choice': return modal('Velaria', `<p>${s.message}</p>` + btn('light','Ofrecer luz') + btn('untie','Soltar una liana') + btn('wait','Esperar en silencio'));
     case 'complete': return modal('Misión completada', `<p>${s.message}</p><p>Recuerdo · ${s.bond}</p><small>${s.saved ? 'Guardado en este navegador' : 'Sin guardado local'}</small>` + row(btn('continue','Seguir explorando') + btn('save',savedNotice ? (s.saved ? 'Guardado ✓' : 'No disponible') : 'Guardar')));
@@ -62,6 +72,8 @@ function menu(s, name) {
 }
 const atBrazier = s => s.room === 'ruins' && !s.lit && /brasero|inclin/i.test(s.action);
 function update(s) {
+  if (el('game').dataset.room !== s.room) canvas.setAttribute('aria-label',titles[s.room]);
+  if (el('game').dataset.phase !== s.phase) selected = s.party[0];
   el('game').dataset.phase = s.phase;
   el('game').dataset.panel = screen || s.phase;
   el('game').dataset.room = s.room;
@@ -78,23 +90,30 @@ function update(s) {
   }
   el('compass').style.setProperty('--where', `${s.x}%`);
   el('compass').hidden = battle;
-  const team = battle ? `<div class="enemy ${s.warning?'danger':''}">Lobo de sombra · ${s.enemy}/6 ${s.warning?'¡Ataca!':''}</div>` :
+  const team = battle ? `<div class="enemy ${s.warning?'danger':''}">${s.encounter} · ${s.enemy}/${s.maxEnemy || 6} ${s.warning?'¡Ataca!':''}</div>` :
     s.party.map(id => `<span class="tag">${sprite(id)}${friends[id][0]}</span>`).join('');
   if (team !== lastTeam) { el('team').innerHTML = lastTeam = team; }
-  const name = screen || (['choice','complete'].includes(s.phase) ? s.phase : '');
-  const html = menu(s, name);
+  const name = screen || (['choice','complete','prepare'].includes(s.phase) ? s.phase : '');
+  el('duel').hidden = !!name || !s.canDuel || battle;
+  const options = battle && !name ? loadout.battle(s) : '';
+  if (options !== lastCasts) casts.innerHTML = lastCasts = options;
+  const html = name ? menu(s, name) : '';
   if (html !== lastPanel) {
+    const previous = panel.contains(document.activeElement) ? document.activeElement.dataset.id : '';
     panel.hidden = !html;
     panel.innerHTML = lastPanel = html;
     el('hud').inert = el('actions').inert = !!html;
     release();
-    if (html) panel.querySelector('button')?.focus({preventScroll:true});
+    if (html) {
+      const buttons = [...panel.querySelectorAll('button')];
+      (buttons.find(b => b.dataset.id === previous) || buttons[0])?.focus({preventScroll:true});
+    }
   }
   const notice = el('notice');
   const message = battle && s.warning && !['dodge','guard','shield'].includes(s.fx) ? '¡Embestida! Esquivá o defendete.' : s.message;
   if (notice.textContent !== message) notice.textContent = message;
   notice.hidden = !!name || !message;
-  const actions = name || (!battle && !s.action) ? '' : battle ? btn('dodge','Esquivar') + btn('guard','Defender') + btn('attack','Atacar') + btn('skill', s.cooldown > 0 ? `${Math.ceil(s.cooldown)} s` : 'Habilidad','',s.cooldown>0) + btn('flee','Huir') :
+  const actions = name || (!battle && !s.action) ? '' : battle ? btn('dodge','Esquivar') + btn('guard','Defender') + btn('attack','Atacar') + btn('flee','Huir') :
     btn('left','‹') + (atBrazier(s) ? btn('tilt','Inclinar · simular') : btn('inspect',s.action || 'Inspeccionar')) + btn('right','›');
   if (actions !== lastActions) {
     el('actions').innerHTML = lastActions = actions;
@@ -103,7 +122,10 @@ function update(s) {
 }
 function action(id) {
   savedNotice = ['save','checkpoint'].includes(id);
-  if (id === 'checkpoint') game.act('save');
+  if (id === 'journal') journalPage = game.state.rescued ? 'quests' : 'trail';
+  if (id.startsWith('pick:')) selected = id.slice(5);
+  else if (id.startsWith('page:')) journalPage = id.slice(5);
+  else if (id === 'checkpoint') game.act('save');
   else if (['pause','creatures','settings','journal','details','reset'].includes(id)) screen = id;
   else if (id === 'back') screen = 'pause';
   else if (id === 'resume') screen = '';
@@ -146,7 +168,8 @@ document.addEventListener('keydown',e=>{
   if (screen || panel.hidden === false) return;
   if (direction[k]) { e.preventDefault(); keys.add(direction[k]); }
   if (e.repeat) return;
-  const id = game.state.phase === 'battle' ? ({1:'dodge',2:'guard',3:'attack',4:'skill'})[k] : ({e:'inspect',t:'tilt'})[k];
+  const caller = game.state.party[Number(k)-4];
+  const id = game.state.phase === 'battle' ? (caller ? `skill:${caller}` : ({1:'dodge',2:'guard',3:'attack'})[k]) : ({e:'inspect',t:'tilt'})[k];
   if (id) action(id === 'inspect' && atBrazier(game.state) ? 'tilt' : id);
 });
 document.addEventListener('keyup',e=>keys.delete(direction[e.key.toLowerCase()]));
@@ -168,8 +191,9 @@ try {
     const movement = screen || game.state.phase !== 'explore' ? 0 : axis();
     if (!screen) game.tick(dt,movement);
     tapTime -= dt;
-    update(game.state);
-    draw(game.state,reduced,movement);
+    const snapshot = game.state;
+    update(snapshot);
+    draw(snapshot,reduced,movement);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

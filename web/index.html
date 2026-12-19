@@ -10,6 +10,7 @@
   <link rel="preload" as="image" href="./ui/map.png">
   <title>Guardianes del Umbral · El eco del Umbral</title>
   <link rel="stylesheet" href="./watch.css">
+  <link rel="stylesheet" href="./expansion.css">
   <script type="module" src="./watch.mjs"></script>
 </head>
 <body>
@@ -20,6 +21,8 @@
     <button data-id="journal" id="compass" aria-label="Diario de misiones"><span>N</span><i></i></button>
     <button data-id="pause" aria-label="Pausa" id="pause">Ⅱ</button>
   </div>
+  <nav id="casts" aria-label="Habilidades equipadas"></nav>
+  <button id="duel" data-id="duel" hidden>Duelo amistoso</button>
   <output id="notice">Encendiendo el farol…</output>
   <nav id="actions" aria-label="Acciones"></nav>
   <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="heading"></section>
