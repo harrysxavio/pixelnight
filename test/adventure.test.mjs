@@ -35,13 +35,19 @@ function enterRuins(game) {
   assert.equal(game.state.room, 'ruins');
 }
 
+function startFight(game) {
+  approach(game, 65);
+  assert.equal(game.state.phase, 'prepare');
+  game.act('fight');
+  waitFor(game, s => s.phase === 'battle');
+}
+
 function enterBattle(game) {
   enterRuins(game);
   approach(game, 35);
   game.act('tilt');
   waitFor(game, s => !s.fx);
-  approach(game, 65);
-  waitFor(game, s => s.phase === 'battle');
+  startFight(game);
 }
 
 function win(game) {
@@ -132,8 +138,7 @@ test('the brazier cannot be bypassed and Tizara can rejoin to light it', () => {
   assert.equal(game.state.lit, true);
   waitFor(game, s => !s.fx);
   assert.match(game.state.message, /Tizara/);
-  approach(game, 65);
-  waitFor(game, s => s.phase === 'battle');
+  startFight(game);
 });
 
 test('battle action, telegraph, guard, dodge, cooldown, fleeing and defeat allow retries', () => {
@@ -171,8 +176,7 @@ test('battle action, telegraph, guard, dodge, cooldown, fleeing and defeat allow
   assert.ok(game.state.x < 65 && game.state.x > 35);
   assert.equal(game.state.lit, true);
   assert.equal(game.state.hp, 5);
-  approach(game, 65);
-  waitFor(game, s => s.phase === 'battle');
+  startFight(game);
   assert.equal(game.state.enemy, 6);
   waitFor(game, s => s.hp === 3);
   assert.equal(game.state.fx, 'hurt');
@@ -180,8 +184,7 @@ test('battle action, telegraph, guard, dodge, cooldown, fleeing and defeat allow
   assert.equal(game.state.hp, 5);
   assert.equal(game.state.won, false);
   assert.match(game.state.message, /retirás/);
-  approach(game, 65);
-  waitFor(game, s => s.phase === 'battle');
+  startFight(game);
   game.act('tizara');
   game.act('skill');
   assert.equal(game.state.fx, 'wave');
@@ -238,11 +241,16 @@ for (const [action, bond, fx, reaction, clue] of [
     assert.equal(reopened.state.secret, true);
     assert.deepEqual(reopened.state.party, ['rumbar', 'tizara', 'velaria']);
     assert.equal(reopened.state.bond, bond);
+    reopened.act('inspect');
+    assert.equal(reopened.state.message, 'La flor guarda el recuerdo de Velaria.');
     approach(reopened, 92);
     reopened.act('inspect');
+    assert.equal(reopened.state.room, 'ruins');
     approach(reopened, 92);
     reopened.act('inspect');
-    assert.equal(reopened.state.message, 'Velaria: La flor ya tiene una historia para la próxima noche.');
+    assert.equal(reopened.state.room, 'grove');
+    assert.equal(reopened.state.bond, bond);
+    assert.equal(reopened.state.secret, true);
     assert.equal(reopened.state.phase, 'explore');
     assert.ok(store.writes.length > 0 && store.writes.every(key => key === SAVE_KEY));
     assert.equal(store.getItem(OLD_KEY), '{"choice":"untie"}');
@@ -286,8 +294,7 @@ test('saving in a battle or a rescue choice resumes at a safe, replayable checkp
   assert.equal(game.state.phase, 'explore');
   assert.equal(game.state.enemy, 6);
   assert.ok(game.state.x > 35 && game.state.x < 65);
-  approach(game, 65);
-  waitFor(game, s => s.phase === 'battle');
+  startFight(game);
   win(game);
   approach(game, 92);
   game.act('inspect');
