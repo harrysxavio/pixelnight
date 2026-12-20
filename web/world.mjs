@@ -1,6 +1,6 @@
 import {crossings} from './crossings.mjs';
 import { casterFor, drawCast } from './effects.mjs';
-import { createMotion, walkPose, HERO_FRAME_COUNT } from './motion.mjs?v=hero-walk-v6';
+import { createMotion, walkPose, HERO_FRAME_COUNT, HERO_GRID_COLUMNS } from './motion.mjs?v=hero-walk-v7';
 
 const WIDTH = 410;
 const HEIGHT = 502;
@@ -9,12 +9,14 @@ const CELL = 80;
 // Higher-resolution avatar art, with a larger on-screen footprint on the same baseline.
 const HERO_CELL = 128;
 const HERO_SIZE = 96;
+const HERO_PIVOT_Y = Math.round(HERO_CELL * 0.93);
+const HERO_GROUND_SHIFT = (HERO_CELL - HERO_PIVOT_Y) * HERO_SIZE / HERO_CELL;
 const ACTORS = ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'];
 const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['hero-walk-v6', 'hero-pose-v3', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['hero-walk-v7', 'hero-pose-v3', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -49,8 +51,12 @@ export async function createWorld(canvas) {
   function sprite(name, frame, x, y, size = CELL, flip = false, bands, sourceCell = CELL) {
     const img = assets[name];
     if (!img) return;
-    const column = Math.min(frame, Math.floor(img.naturalWidth / sourceCell) - 1);
-    if (column < 0 || img.naturalHeight < sourceCell) return;
+    const columns = Math.floor(img.naturalWidth / sourceCell);
+    const rows = Math.floor(img.naturalHeight / sourceCell);
+    const frameIndex = Math.min(frame, columns * rows - 1);
+    if (frameIndex < 0 || columns < 1 || rows < 1) return;
+    const sourceX = (frameIndex % columns) * sourceCell;
+    const sourceY = Math.floor(frameIndex / columns) * sourceCell;
     ctx.save();
     if (flip) {
       ctx.translate(2 * Math.round(x), 0);
@@ -59,23 +65,34 @@ export async function createWorld(canvas) {
     const left = Math.round(x - size / 2), top = Math.round(y - size);
     if (bands) {
       for (const [start, end, upper, lower, width] of bands) {
-        ctx.drawImage(img, column * CELL, start, CELL, end - start,
+        ctx.drawImage(img, sourceX, sourceY + start, sourceCell, end - start,
           Math.round(x - width / 2), top + upper, width, lower - upper);
       }
     } else {
-      ctx.drawImage(img, column * sourceCell, 0, sourceCell, sourceCell, left, top, size, size);
+      ctx.drawImage(img, sourceX, sourceY, sourceCell, sourceCell, left, top, size, size);
     }
     ctx.restore();
   }
 
   function actor(id, pose, x, y, flip, motion) {
-    // The avatar uses all registered poses from the cleaned 32-frame atlas.
-    if (id === 'hero' && assets['hero-walk-v6']?.naturalWidth === HERO_FRAME_COUNT * HERO_CELL && assets['hero-pose-v3']?.naturalWidth === 8 * HERO_CELL) {
+    // All 16 atlas cells are one right-facing master cycle. Mirror appearance only;
+    // keep the same frame order and phase when the hero walks left.
+    if (id === 'hero' && assets['hero-walk-v7']?.naturalWidth === HERO_GRID_COLUMNS * HERO_CELL &&
+        assets['hero-walk-v7']?.naturalHeight === (HERO_FRAME_COUNT / HERO_GRID_COLUMNS) * HERO_CELL) {
+      const step = Math.floor(motion.heroCycle * HERO_FRAME_COUNT) % HERO_FRAME_COUNT;
+      const walkFrame = frame => sprite('hero-walk-v7', frame, x, y + HERO_GROUND_SHIFT, HERO_SIZE, flip, undefined, HERO_CELL);
       if (pose === null && motion.walking) {
-        const frame = Math.floor(motion.heroCycle * HERO_FRAME_COUNT) % HERO_FRAME_COUNT;
-        return sprite('hero-walk-v6', frame, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
+        return walkFrame(step);
       }
-      return sprite('hero-pose-v3', pose ?? 0, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
+      // Hold the last distance-derived pose at rest, avoiding a footfall snap on stop or restart.
+      if (pose === null || pose < 6) {
+        return walkFrame(step);
+      }
+      // Keep the existing examine/react poses until matching blue-cloak poses are authored.
+      if (assets['hero-pose-v3']?.naturalWidth === 8 * HERO_CELL) {
+        return sprite('hero-pose-v3', pose, x, y, HERO_SIZE, flip, undefined, HERO_CELL);
+      }
+      return walkFrame(0);
     }
     if (pose === null && motion.walking) {
       const sheet=id+'-walk';

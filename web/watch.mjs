@@ -4,9 +4,9 @@ import {routes as titles} from './crossings.mjs';
 import { SKILLS } from './skills.mjs';
 import { createLoadout } from './loadout.mjs';
 // Version the changed gameplay modules so a cached simulator loads this walk fix.
-import { createWorld } from './world.mjs?v=hero-walk-v6';
-import { createAdventure } from './adventure.mjs?v=hero-walk-v6';
-import { createMovementSmoother } from './movement.mjs?v=hero-walk-v6';
+import { createWorld } from './world.mjs?v=hero-walk-v7';
+import { createAdventure } from './adventure.mjs?v=hero-walk-v7';
+import { createMovementSmoother } from './movement.mjs?v=hero-walk-v7';
 
 const el = id => document.getElementById(id);
 const canvas = document.querySelector('canvas');

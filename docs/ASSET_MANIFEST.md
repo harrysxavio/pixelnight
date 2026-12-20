@@ -40,3 +40,8 @@ La segunda orden no escribe: reconstruye las imágenes en memoria, comprueba for
 ## Interfaz original
 
 `tools/watch_icons.py` genera los PNG propios del proyecto en `web/ui/` con Pillow. `lens.png`, `book.png` y `paw.png` son iconos RGBA de 16×16 para la acción contextual, el diario y la colección. `map.png` es un mapa RGB de 64×96, con indicador de progreso independiente en CSS. No contienen recortes del reloj ni texto incrustado; son recursos estáticos de la interfaz, sin animación ni asset_id externo.
+
+
+## Avatar walk V7
+
+The active avatar walk follows [`AVATAR_WALK_V7.md`](AVATAR_WALK_V7.md) and the archived [4×4 lateral walk guide](animation/walk-guide/). Its runtime atlas is the full chronological F01–F16 right-facing master. Leftward movement mirrors each same-index frame at runtime; the atlas rows do not split by direction. The cadence is 70 ms per frame, with a shared ground pivot and reproducible build.
