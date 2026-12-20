@@ -66,7 +66,7 @@ function menu(s, name) {
     }
     case 'details': return modal(title, `<div class="portrait">${sprite(focusFriend)}</div><p>${description}</p>` +
       (locked ? '' : `<div class="known">Nivel ${s.levels[focusFriend]} · ${SKILLS[focusFriend].slice(0,s.levels[focusFriend]).map(spell=>spell.name).join(' · ')}</div>`) +
-      (locked ? `<p>${focusFriend==='frost'?'Encontralo en la cueva bajo las ruinas.':focusFriend==='bito'?'Reparalo en el taller del puente viejo con el Pulso lunar de Velaria.':'Encontrala en las ruinas.'}</p>` : s.phase === 'battle' ? '<p>Grupo fijo durante el combate.</p>' : active && s.party.length === 1 ? '<p>Necesitás al menos un compañero.</p>' : !active && s.party.length===3?'<p>Grupo lleno. Pasá a alguien a reserva y después sumá a Bito.</p>': btn('toggle', active ? 'Dejar en reserva' : 'Sumar al grupo')) + btn('creatures','‹ Criaturas'));
+      (locked ? `<p>${focusFriend==='frost'?'Encontralo en la cueva bajo las ruinas.':focusFriend==='bito'?'Reparalo en el taller del puente viejo con el Pulso lunar de Velaria.':'Encontrala en las ruinas.'}</p>` : s.phase === 'battle' ? '<p>Grupo fijo durante el combate.</p>' : active && s.party.length === 1 ? '<p>Necesitás al menos un compañero.</p>' : !active && s.party.length===3?`<p>Grupo lleno. Pasá a alguien a reserva y después sumá a ${friends[focusFriend][0]}.</p>`: btn('toggle', active ? 'Dejar en reserva' : 'Sumar al grupo')) + btn('creatures','‹ Criaturas'));
     case 'journal': {
       const tabs = `<div class="book-tabs"><button data-id="page:trail" aria-pressed="${journalPage === 'trail'}">El Umbral</button><button data-id="page:quests" aria-pressed="${journalPage === 'quests'}">Nuevas misiones</button></div>`;
       if (journalPage === 'quests') return modal('Diario de misiones', tabs + loadout.journal(s) + back);
@@ -112,6 +112,7 @@ function update(s) {
     const text=s.cooldown>0?`Táctica · ${Math.ceil(s.cooldown)} s`:'Táctica · Ⅱ';
     if(casts.firstChild.textContent!==text)casts.firstChild.textContent=text;
   }
+  panel.classList.toggle('ice-dialog', name==='story' && s.room==='icecave');
   const html = name ? menu(s, name) : '';
   if (html !== lastPanel) {
     const previous = panel.contains(document.activeElement) ? document.activeElement.dataset.id : '';

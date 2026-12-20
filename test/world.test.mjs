@@ -317,3 +317,22 @@ test('fixed objects stay registered to their scenery through movement',async t=>
    assert.equal(render(scene({room})).some(c=>c[1]==='#96cfc96e'),false);
  }
 });
+
+test('Nival remains readable across the interaction zone and never doubles during practice',async t=>{
+  const {render}=await mount(t);
+  for(const x of [40,45,50]){
+    const base={room:'icecave',x,party:['rumbar','tizara','velaria']};
+    const poses=[{}, {iceWaited:true}, {iceWaited:true,iceOffered:true}].map(flags=>{
+      const frame=render(scene({...base,...flags}));
+      const dragon=image(frame,'frost-dragon');
+      assert.ok(dragon[5]-image(frame,'hero')[5]>=58);
+      assert.equal(dragon[6]+dragon[8],355);
+      return dragon[1];
+    });
+    assert.equal(new Set(poses).size,3);
+    for(const fx of ['','ice']){
+      const frame=render(scene({...base,party:['rumbar','frost'],iceBonded:true,fx}));
+      assert.equal(frame.filter(c=>['frost-dragon','frost-walk'].includes(c[0])).length,1);
+    }
+  }
+});

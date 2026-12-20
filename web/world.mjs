@@ -13,7 +13,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['rivals','trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma','frost'].map(id=>id+'-walk'), 'nimbo','nimbo-walk','bito-walk', 'trail', 'ruins', 'grove', 'shrine', 'icecave', 'workshop', ...ACTORS, 'frost-dragon', 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['rivals','trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma','frost'].map(id=>id+'-walk'), 'nimbo','nimbo-walk','bito-walk', 'trail', 'ruins', 'grove', 'shrine', 'icecave', 'workshop', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -241,12 +241,17 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     const motion = sampleMotion(state, player, movingAxis, canWalk, reducedMotion);
     const { facing, walking } = motion;
     trackFootfall(room,x,time,player+pan,canWalk && !reducedMotion);
-    const companion = id => id === 'velaria' && phase === 'complete'
+    // Separate grounded companions when Nival joins an already crowded formation.
+    const feet=party.filter(id=>id!=='velaria');
+    const companion = id => party.includes('frost') && feet.includes(id)
+      ? player-Math.min(60,(player-28)/feet.length)*(1+feet.indexOf(id))
+      : id === 'velaria' && phase === 'complete'
       ? clamp(player + 56, 0, 379)
       : party.includes('luma')&&party.includes('rumbar')&&party.includes('tizara')
         ? player-Math.min((player-19)/3,49)*({tizara:1,rumbar:2,luma:3}[id])
       : id==='luma' ? motion.follow(party.includes('rumbar')?'tizara':'rumbar')
       : id==='tizara' && !party.includes('rumbar') && !party.includes('luma') ? motion.follow('velaria') : motion.follow(id);
+    const practice = room==='icecave' && state.iceBonded && fx==='ice';
     const idle = Math.floor(clock * 2) % 2;
     const beat = Math.sin(progress * Math.PI);
     const bob = Math.round(Math.sin(clock * 4) * 3);
@@ -391,26 +396,28 @@ export async function createWorld(canvas, assetNames = ASSETS) {
       rect(repaired||repairing?'#f7c66e':'#5c4b60',83,274,6,8);
       if(repaired||repairing)sparks(86,283,clock*.4,AMBER,.55);
     } else if(room==='icecave') {
-      const pool=235-pan;
-      rect('#203a52',pool-45,GROUND-4,90,7);
-      rect('#5d9fb4',pool-25,GROUND+1,50,2);
-      const frost=state.iceBonded?state.iceBreathLearned?6:state.iceGuardLearned?4:3:
-        state.iceWaited?3:Math.floor(clock*1.7)%2;
-      if(!state.iceBonded || !party.includes('frost')){
-        const dragon=235-pan;
-        shadow(dragon,GROUND,40);
-        sprite('frost-dragon',frost,dragon,GROUND,70,false);
-        if(fx==='ice'){
-          for(let i=0;i<8;i++)rect(i%2?CYAN[1]:CYAN[2],dragon+(i-4)*5,GROUND-30-Math.sin(progress*Math.PI)*13,3,3);
-        } else if(!state.iceWaited){
-          rect('#88e6ec',dragon+21,GROUND-39,4,4);
-          rect('#d9faff',dragon+22,GROUND-38,1,1);
+      // Anchor the nest to world coordinates. Nival approaches only after consent.
+      const warm = state.iceOffered && !state.iceBonded;
+      const approach = fx==='ice-warm' && !reducedMotion ? progress : 1;
+      const dragon = point(67) - (warm ? Math.round(10*approach) : 0);
+      const training = practice && state.iceGuardLearned;
+      if (!state.iceBonded || practice) {
+        const pose = training ? state.iceBreathLearned ? 6 : 7 : state.iceBonded ? 3 :
+          warm ? approach<.85 ? 2 : 3 : state.iceWaited ? 2 : clock%3<2.2 ? 0 : 1;
+        shadow(dragon,GROUND,48);
+        sprite('frost-dragon',pose,dragon,GROUND,CELL,!training && dragon>player);
+        if (warm || practice) sparks(dragon-29,GROUND-24,clock*.32,AMBER,.65);
+        if (training) {
+          const t=reducedMotion ? .55 : progress;
+          for(let i=0;i<13;i++){
+            const a=Math.PI*i/12;
+            if(state.iceBreathLearned) rect(CYAN[i%3],dragon+28+43*t-i*2,GROUND-38+i%3*3,6,2);
+            else rect(CYAN[i%3],dragon+40*Math.cos(a),GROUND-68*Math.sin(a)*Math.sin(t*Math.PI),4,4);
+          }
         }
       }
-      // The deeper crystal is the practice target for the joined dragon.
-      if(state.iceBonded){
-        const crystal=350-pan;
-        for(let i=0;i<5;i++)rect(i%2?'#4f95b4':'#a7eaf0',crystal-7+i*3,GROUND-44+i*5,4,8);
+      if(state.iceBonded && !state.iceBreathLearned){
+        for(let i=0;i<5;i++)rect(i%2?'#4f95b4':'#a7eaf0',point(85)-7+i*3,GROUND-44+i*5,4,8);
       }
     } else {
       if(room==='ruins' && state.door && !state.iceBonded){
@@ -442,6 +449,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     }
 
     for (const id of party) {
+      if (id==='frost' && practice) continue;
       if (id === 'velaria' && room === 'workshop' && fx === 'bito-repair') continue;
       const cx = companion(id);
       const floats = id === 'velaria';
@@ -474,7 +482,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
       shadow(flight?.x??cx, GROUND, floats ? 24 : 43);
       if(walking&&!reacts&&!listens){
         const offset={rumbar:4,tizara:9,velaria:13,luma:6,nimbo:0}[id];
-        trailEffect(rect,id,cx,GROUND-(floats?57+bob:0),(grounded||nimboGrounded)?foot:motion.cycle+offset/16,facing,room==='ford');
+        trailEffect(rect,id,cx,GROUND-(floats?57+bob:0),(grounded||nimboGrounded||frostGrounded||bitoGrounded)?foot:motion.cycle+offset/16,facing,room==='ford');
       }
       // Preserve original sheets if the optional action atlas is unavailable.
       if(!reducedMotion && assets['trio-actions']?.naturalWidth===960 && ['rumbar','tizara','velaria'].includes(id)){
@@ -515,11 +523,11 @@ export async function createWorld(canvas, assetNames = ASSETS) {
         : id === 'bito' && fx === 'bito-greet' ? 3
         : id === 'bito' && caster === 'bito' ? Number(state.cast.at(-1)) === 0 ? 3 : Number(state.cast.at(-1)) === 1 ? 6 : 7
         : id === 'bito' && fx === 'guard' ? 6 : null;
-      const frostPose=id==='frost'?(caster&&caster==='frost'?state.cast.endsWith(':1')?5:6:reacts?4:idle):null;
+      const frostPose=id==='frost'?(caster&&caster==='frost'?[6,7,6][Number(state.cast.at(-1))]:reacts?7:clock%4>3.82?5:4):null;
       actor(id, bitoPose ?? frostPose ?? nimboPose ?? (id==='bito' ? 2 : listens ? 6 : reacts ? 7 : walking ? null : idle),
         cx, GROUND - (floats ? 57 + bob + lift : 0), floats && phase === 'complete' ? true : facing < 0, motion);
     }
-    const examining = ['inspect', 'guard', 'shield','bito-repair'].includes(fx) || phase === 'choice';
+    const examining = fx==='ice-warm' || ['inspect', 'guard', 'shield','bito-repair'].includes(fx) || phase === 'choice';
     const reacting = ['attack', 'dodge', 'hurt', 'win', 'open'].includes(fx) || phase === 'complete';
     shadow(hero, GROUND, 45);
     actor('hero', examining ? 6 : reacting ? 7 : walking ? null : idle,

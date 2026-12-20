@@ -24,8 +24,8 @@ Los assets de producción están en `web/assets/`. Las claves numéricas remiten
 | `pulse.png` | 80×80 RGBA | 06, segundo anillo de la segunda fila; 70 px | Latido de Rúmbar, separado de personaje y terreno. Alfa limpio, un cuadro. |
 | `frost.png` | 640×80 RGBA | Hoja de estados de Nival | Respaldo compacto para sus poses de vínculo, defensa y aliento. |
 | `frost-dragon.png` | 640×80 RGBA | Hoja principal de Nival, ocho cuadros | Dragón pequeño: miedo, calma, vínculo y práctica de habilidades. |
-| `frost-walk.png` | 1280×80 RGBA | Cuatro apoyos alternados remuestreados por distancia | Nival se desplaza con contacto alternado de patas y cola estable. |
-| `icecave.png` | 410×502 RGB | Placa de la cueva bajo las ruinas | Escenario opcional de hielo; cristales, dragón y efectos se dibujan en capas. |
+| `frost-walk.png` | 1280×80 RGBA | Ocho dibujos, dos muestras de distancia por pose | Nival se desplaza con contacto alternado de patas y cola estable. |
+| `icecave.png` | 410×502 indexado | Placa de la cueva bajo las ruinas | Escenario opcional de hielo; cristales, dragón y efectos se dibujan en capas. |
 | `bito.png` | 640×80 RGBA | `art-source/characters/bito-poses-master.webp`; 8 poses recortadas con nearest-neighbor | Bito (`bito`): apagado, despertar, atención, saludo, apoyos de marcha y contacto con bobina. Maestro alternativo conservado en `bito-master.webp`. Propuesta, no canon aprobado. |
 | `bito-walk.png` | 1280×80 RGBA | Poses 4–6 del maestro organizadas como ciclo bípede | 16 celdas de 80×80; pie cercano → paso → pie lejano → paso. La secuencia se repite cuatro veces para muestreo por distancia. Ancla `(40,80)`, orientación derecha; el motor refleja para el otro sentido. |
 | `workshop.png` | 410×502 RGB | `art-source/scenes/workshop-master.png`, reencuadrado al canvas | Placa del Taller del Puente Viejo. Bito, bobina, cable, lámpara, efectos y HUD se dibujan por capas en runtime. |

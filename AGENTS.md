@@ -19,6 +19,8 @@ Lee [arranque](docs/START_HERE.md). Usa solo las filas pertinentes del [índice]
 
 ## Ejecutar y comprobar
 
+Para cualquier encuentro con criatura aplica la [revisión de encuentros](docs/REVISION_ENCUENTROS.md) antes de cerrar. Exige evidencia del juego con interfaz y comprueba el reclutamiento desde los controles.
+
 1. Identifica acción, resultado y prueba. Reproduce fallos con almacenamiento aislado. Entrada real `web/index.html → web/watch.mjs`. Aventura en adventure.mjs, combate en tactics.mjs, dibujo en world.mjs. Protege guardados, teclado, tacto y movimiento reducido.
 2. Implementa un caso de extremo a extremo. Corrige lo que falle antes de multiplicar variantes. Conserva fuentes, licencia, anclas y exportación. No pintes controles ni objetivos interactivos dentro del fondo.
 3. Ejecuta pruebas enfocadas y la suite de [arranque](docs/START_HERE.md). Entrega evidencia real, decisiones inferidas, límites y commit. Distingue simulación, navegador, firmware y hardware. Una prueba lógica no aprueba el arte.

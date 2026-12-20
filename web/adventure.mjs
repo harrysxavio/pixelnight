@@ -280,7 +280,7 @@ export function createAdventure(storage) {
       else effect('', 0);
     }
     if (s.phase !== 'explore' || latido >= 0) return;
-    const limit = s.room === 'trail' ? (s.door ? 100 : DOOR) : ['icecave','workshop'].includes(s.room) ? 95 : defeated() ? 100 : crossings[s.room]?.options ? 45 : challenged() ? ENCOUNTER_X : CHALLENGE_X;
+    const limit = s.room === 'trail' ? (s.door ? 100 : DOOR) : s.room==='icecave' && !expansion.iceBonded ? 50 : ['icecave','workshop'].includes(s.room) ? 95 : defeated() ? 100 : crossings[s.room]?.options ? 45 : challenged() ? ENCOUNTER_X : CHALLENGE_X;
     s.x = clamp(s.x + SPEED * axis * dt, 0, limit);
     // Discover the copper side path through play, including older saves returning to the grove.
     if (s.room === 'grove' && expansion.groveDone && s.x >= 74 && !expansion.workshopFound) {
@@ -356,9 +356,11 @@ export function createAdventure(storage) {
       return;
     }
     if (s.room === 'icecave' && s.phase === 'story') {
+      // Only accept choices that the current encounter actually offered.
+      if (!s.story.options.some(option => option.id === id)) return;
       if (id === 'iceRush') {
         s.story.text = 'El dragón se esconde de nuevo y deja cristales vibrando. Dales tiempo; no hay que forzarlo.';
-        s.story.options = [{id:expansion.iceWaited ? 'iceOffer' : 'iceWait',label:expansion.iceWaited ? 'Esperar con el farol bajo' : 'Sentarte en silencio'}];
+        s.story.options = [{id:expansion.iceWaited ? 'iceOffer' : 'iceWait',label:expansion.iceWaited ? 'Esperar con el farol bajo' : 'Esperar en silencio'}];
         return;
       }
       if (id === 'iceLeave') {
@@ -368,15 +370,17 @@ export function createAdventure(storage) {
       }
       if (id === 'iceWait' && !expansion.iceWaited) {
         expansion.iceWaited = true;
-        s.message = 'Te sentás sin bloquear la salida. El dragón deja de temblar y te mira.';
+        effect('ice-wait', .85);
+        s.message = 'Esperás sin bloquear la salida. El dragón deja de temblar y te mira.';
       } else if (id === 'iceOffer' && expansion.iceWaited && !expansion.iceOffered) {
         expansion.iceOffered = true;
-        s.message = 'Bajás el farol. El dragón se acerca a la luz y apoya la frente en tu guante.';
+        effect('ice-warm', 1.2);
+        s.message = 'Bajás el farol. El dragón se acerca a la luz y olfatea el aire.';
       } else if (id === 'iceInvite' && expansion.iceOffered && !expansion.iceBonded) {
         expansion.iceBonded = true;
         s.equipped.frost = 0;
-        if (s.party.length < 3) { s.party.push('frost'); s.equipped.frost = 0; }
-        s.message = s.party.includes('frost') ? 'El pequeño dragón acepta acompañarte. Sumalo o cambialo desde Pausa → Criaturas.' :
+        if (s.party.length < 3) { s.party.push('frost'); }
+        s.message = s.party.includes('frost') ? 'Nival se une al grupo. Podés practicar con él en la cueva.' :
           'El pequeño dragón acepta acompañarte. Tu grupo está lleno; podés sumarlo desde Pausa → Criaturas.';
         effect('ice', 1.2);
       } else return;
@@ -469,7 +473,7 @@ export function createAdventure(storage) {
         const first = !expansion.iceWaited, second = expansion.iceWaited && !expansion.iceOffered;
         s.phase = 'story';
         s.story = first ? {title:'Un guardián diminuto',text:'Un dragón de hielo se encoge tras una estalagmita. Sus alas tiemblan; el aliento empaña el suelo. No parece querer luchar.',
-          options:[{id:'iceWait',label:'Sentarte en silencio'},{id:'iceRush',label:'Acercarte de golpe'}]} : second ?
+          options:[{id:'iceWait',label:'Esperar en silencio'},{id:'iceRush',label:'Acercarte de golpe'}]} : second ?
           {title:'A una distancia segura',text:'El dragón asoma un ojo. Tu farol lo asusta; si lo bajás, podrá acercarse por voluntad propia.',
             options:[{id:'iceOffer',label:'Bajar el farol y ofrecer calor'},{id:'iceRush',label:'Extender la mano'}]} :
           {title:'Una decisión pequeña',text:'Ya no tiembla. Mira el sendero y después a vos. Puede quedarse en la cueva o acompañarte cuando esté listo.',
@@ -557,6 +561,7 @@ export function createAdventure(storage) {
   }
 
   function toggle(id) {
+    if (id==='frost' && !expansion.iceBonded || id==='bito' && !expansion.bitoRepaired) return;
     if (id==='luma' && !s.befriended || !has(id) && s.party.length>=3) return;
     if (id === 'velaria' && !s.rescued) return;
     s.party.splice(0,s.party.length,...PARTY.filter(member => member === id ? !has(member) : has(member)));
@@ -579,7 +584,12 @@ export function createAdventure(storage) {
       return;
     }
     if (s.phase==='story') return answer(id);
-    if (PARTY.includes(id)) return toggle(id);
+    if (PARTY.includes(id)) {
+      const before = s.party.join();
+      toggle(id);
+      if (s.phase==='explore' && s.party.join()!==before) save();
+      return;
+    }
     if (s.phase === 'prepare') return prepareAct(id);
     if (battle) {
       if(id==='flee') return flee();

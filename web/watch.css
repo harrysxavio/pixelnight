@@ -58,3 +58,9 @@ ul{list-style:none;text-align:left;padding:0;margin:0}li{padding:.8cqw 0}li.done
 h2{margin:0;font-size:4.8cqw;color:#ffcd72}
 
 button img{width:5cqw;vertical-align:middle;margin-right:1.5cqw;image-rendering:pixelated}
+
+/* Leave the lower third visible during the encounter. */
+#game #panel.ice-dialog:not([hidden]){align-items:start;padding-top:2cqw;background:transparent;backdrop-filter:none}
+#panel.ice-dialog article{gap:1cqw;padding:2cqw 4cqw}
+#panel.ice-dialog p{font-size:3.8cqw;margin:0;line-height:1.2}
+#panel.ice-dialog button{min-height:11cqw;padding:1cqw}

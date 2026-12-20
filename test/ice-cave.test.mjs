@@ -68,3 +68,28 @@ test('ice trail opens an optional cave; patient choices recruit once and persist
   loaded.act('inspect');
   assert.equal(loaded.state.room,'icecave','the discovered entrance remains reusable');
 });
+
+test('a locked companion cannot be injected, a rushed encounter can be resumed and a reserve swap survives reload',()=>{
+  const {game,data}=fixture();
+  game.act('load');
+  game.act('tizara');
+  game.act('frost');
+  assert.ok(!game.state.party.includes('frost'));
+  game.act('tizara');
+  approach(game,18);
+  game.act('inspect'); game.act('inspect');
+  game.tick(5,1);
+  assert.equal(game.state.x,50);
+  game.act('inspect'); game.act('iceInvite');
+  assert.equal(game.state.iceBonded,false);
+  game.act('iceWait'); game.act('inspect'); game.act('iceOffer');
+  game.act('inspect'); game.act('iceLeave');
+  game.act('load');
+  assert.equal(game.state.iceOffered,true);
+  assert.equal(game.state.iceBonded,false);
+  game.act('inspect'); game.act('iceInvite');
+  game.act('tizara'); game.act('frost');
+  assert.equal(JSON.parse(data.get(SAVE_KEY)).party.filter(id=>id==='frost').length,1);
+  game.act('load');
+  assert.ok(game.state.party.includes('frost'));
+});

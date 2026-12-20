@@ -35,10 +35,10 @@ const canvas=createCanvas(410,502);
 const draw=await createWorld(canvas);
 await fs.mkdir(output,{recursive:true});
 const frames=[];
-async function capture(name, hold=1) {
+async function capture(name, hold=1, axis=0) {
   for(let i=0;i<hold;i++){
-    game.tick(.12);
-    draw(game.state,false,0);
+    game.tick(axis ? .06 : .12,axis);
+    draw(game.state,false,axis);
     const file=new URL(`${name}-${String(i+1).padStart(2,'0')}.png`,output);
     await fs.writeFile(fileURLToPath(file),canvas.toBuffer('image/png'));
     frames.push(fileURLToPath(file));
@@ -53,12 +53,13 @@ approach(18); game.act('inspect'); await capture('01-frost-trail',2);
 game.act('inspect'); approach(45); await capture('02-cave-arrival',4);
 game.act('inspect'); await capture('03-hatchling-afraid',3);
 game.act('iceWait'); await capture('04-wait',4);
-game.act('inspect'); game.act('iceOffer'); await capture('05-lantern-offer',4);
-game.act('inspect'); game.act('iceInvite'); await capture('06-bond',5);
+game.act('inspect'); game.act('iceOffer'); await capture('05-lantern-offer',11);
+game.act('inspect'); game.act('iceInvite'); await capture('06-bond',11);
 game.act('tizara'); game.act('frost');
 await capture('07-companion-joins',6);
-game.act('inspect'); await capture('08-glacial-mantle',5);
-game.act('inspect'); await capture('09-ice-needles',5);
+game.act('inspect'); await capture('08-glacial-mantle',10);
+game.act('inspect'); await capture('09-ice-needles',10);
+await capture('10-follow',26,1);
 
 console.log(JSON.stringify({frames:frames.length,room:game.state.room,party:game.state.party,
   level:game.state.levels.frost,learned:[game.state.iceGuardLearned,game.state.iceBreathLearned],
