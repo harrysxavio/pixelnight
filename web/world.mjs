@@ -11,7 +11,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = [...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -37,6 +37,13 @@ export async function createWorld(canvas) {
   const assets = Object.fromEntries(await Promise.all(ASSETS.map(async name => [name, await loadAsset(name)])));
   const sampleMotion = createMotion();
   let afterglow;
+  // Hero stride is measured against the painted ground, including its parallax.
+  let lastHero, footPhase = 0;
+  function trackFootfall(room, x, time, groundX, active) {
+    if (!lastHero || lastHero.room !== room || time < lastHero.time || Math.abs(x-lastHero.x)>20) footPhase=0;
+    else if (active) footPhase=(footPhase+Math.abs(groundX-lastHero.groundX))%48;
+    lastHero={room,x,time,groundX};
+  }
 
   function rect(color, x, y, w, h) {
     ctx.fillStyle = color;
@@ -66,6 +73,22 @@ export async function createWorld(canvas) {
   }
 
   function actor(id, pose, x, y, flip, motion) {
+    // Full painted cels. Preserve the legacy sheet as a loading fallback.
+    if (id==='hero' && assets['hero-ember']?.naturalWidth===50*CELL && (pose===null || pose===0 || pose===1)) {
+      const frame=pose===null ? footPhase : 48+pose;
+      sprite('hero-ember',frame,x,y,CELL,flip);
+      const angle=frame<48 ? frame*Math.PI/24 : Math.PI/2;
+      const lampX=x+(flip?-1:1)*(17+2*Math.cos(angle)), lampY=y-22;
+      ctx.save();
+      if (ctx.createRadialGradient) {
+        const glow=ctx.createRadialGradient(lampX,lampY,0,lampX,lampY,20);
+        glow.addColorStop(0,'#ffc14d55');
+        glow.addColorStop(1,'#ff961500');
+        rect(glow,lampX-20,lampY-20,40,40);
+      }
+      ctx.restore();
+      return;
+    }
     if (pose === null && motion.walking) {
       const sheet=id+'-walk';
       if(assets[sheet]?.naturalWidth===16*CELL){
@@ -202,6 +225,7 @@ export async function createWorld(canvas) {
     const player = point(x);
     const motion = sampleMotion(state, player, movingAxis, canWalk, reducedMotion);
     const { facing, walking } = motion;
+    trackFootfall(room,x,time,player+pan,canWalk && !reducedMotion);
     const companion = id => id === 'velaria' && phase === 'complete'
       ? clamp(player + 56, 0, 379)
       : id==='luma' ? (party.includes('rumbar')&&party.includes('tizara')?Math.max(23,motion.follow('rumbar')-47):motion.follow(party.includes('rumbar')?'tizara':'rumbar')) : motion.follow(id);
