@@ -36,3 +36,5 @@ Busca primero equivalencias por función y nombre. Conserva las siete zonas base
 ## Ejemplo ilustrativo, no contenido existente
 
 «Un dragón al descubrir una cueva congelada». Si falta la cueva, una opción es iniciar un desvío desde las Ruinas de la Cascada. Una huella de escarcha revela una grieta. Investigar abre el objetivo opcional «Sigue las huellas». Entrar carga la cueva y activa el encuentro. Salir devuelve al sendero de las ruinas fuera del disparador. Al resolver, cierra el objetivo, guarda el resultado y evita duplicar al dragón. Ninguna decisión de este ejemplo fija el canon.
+
+Si la resolución depende de un aliado, aplica [cooperación](../pixel-night-cooperacion/SKILL.md) antes de diseñar la recompensa.
