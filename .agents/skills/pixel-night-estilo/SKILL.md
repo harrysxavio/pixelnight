@@ -7,6 +7,8 @@ description: "Trigger: toda creación, sustitución o edición visible en Pixel 
 
 Trabaja desde la raíz. No dependas de memoria de chats, nombres de modelos ni de que el usuario conozca esta guía. Conserva las instrucciones explícitas del usuario. Aplica el estilo del juego a lo que quede sin especificar. Una referencia de tema o anatomía por sí sola no cambia la dirección de arte.
 
+Para nuevas criaturas o personajes aplica además [creación completa](../pixel-night-criatura/SKILL.md). El piloto visual es solo una etapa cuando la solicitud requiere una creación completa.
+
 ## 1. Convertir el pedido en un encargo visual
 
 Extrae sujeto, función, emoción, rasgos pedidos y restricciones. Decide la vista, escala relativa, material dominante, rasgo distintivo, luz y entorno de prueba. Una ubicación sin definir admite un montaje temporal. No inventes misiones, estadísticas ni un lugar definitivo. Si el usuario solo pide ideas o revisión, detente en ese alcance. Si pide producción, sigue autónomamente hasta el nivel solicitado.

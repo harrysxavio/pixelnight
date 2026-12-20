@@ -14,6 +14,10 @@ Antes de animar consulta [movimiento por anatomía y entorno](docs/MOVIMIENTO_Y_
 
 Produce primero una pose a escala real junto al trío. Comprueba silueta, mirada, material y gesto. Después anima con poses completas, conserva los apoyos aprobados y revisa tres ciclos con el cierre, el espejo y el modo de movimiento reducido. Entrega imagen y movimiento desde las texturas reales. Declara las comprobaciones pendientes. Una propuesta solo pasa a referencia tras aprobación expresa.
 
+## Crear un personaje o criatura
+
+Ante cualquier alta aplica [criatura completa](.agents/skills/pixel-night-criatura/SKILL.md) aunque solo recibas una frase. Por defecto incluye poses según anatomía, movimiento, reacción al entorno, tres capacidades funcionales y evidencia de cada una. Si hay evento, integra su disparador, encuentro, consecuencia y guardado. Sin ubicación, prueba el repertorio en un encuentro aislado y señala el alcance. Respeta las solicitudes expresas de solo diseño o de edición parcial. Verifica el contrato común y añade pruebas del caso.
+
 ## Objetos, enemigos y efectos
 
 Antes de crear o modificar un elemento lee [Estados del mundo](docs/ESTADOS_DEL_MUNDO.md). Define ancla, requisito, contacto, resultado, persistencia y limpieza. Comprueba doble uso, pausa, salida, reentrada y carga. Un objeto consumido pierde también su bloqueo y sus avisos. Un elemento transformado conserva la consecuencia visible.
