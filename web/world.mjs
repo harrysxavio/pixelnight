@@ -20,14 +20,14 @@ const DANGER = ['#742840', '#e9624e', '#ffbb73'];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const between = (a, b, amount) => a + (b - a) * amount;
 
-// Prefer baked relief for low-colour sprites; retain original sheets as fallback.
-const reliefSheets = new Set(['luma','luma-walk','mora','warden']);
-function loadAsset(name, lit = reliefSheets.has(name)) {
+// Encounter poses indexed from zero. Keep warning and hit states available.
+const gestures = {luma:[0,0,0,1,6,6,1,0,0,1,7,7,1,0],mora:[0,1,2,3,4,5],warden:[0,0,0,1,2,2,3,1,0,0]};
+function loadAsset(name) {
   return new Promise(resolve => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => resolve(lit ? loadAsset(name,false) : null);
-    image.src = new URL(`./assets/${name}${lit ? '-lit' : ''}.png`, import.meta.url).href;
+    image.onerror = () => resolve(null);
+    image.src = new URL(`./assets/${name}.png`, import.meta.url).href;
   });
 }
 
@@ -268,7 +268,9 @@ export async function createWorld(canvas) {
       const lift=beast==='mora'?(calm?106:34)+bob:0;
       if(!(beast==='luma' && calm)){
         shadow(bx,GROUND,40);
-        sprite(beast,warning?6:fx==='hurt'?7:idle,bx,GROUND-lift,calm?62:CELL,beast==='luma');
+        const seq=gestures[beast] || [0,1];
+        const pose=warning?6:fx==='hurt'?7:reducedMotion?0:seq[Math.floor(clock*(beast==='mora'?9:5))%seq.length];
+        sprite(beast,pose,bx,GROUND-lift,calm?62:CELL,beast==='luma');
       }
       sparks(bx,GROUND-26-lift,clock*.45,calm?CYAN:warning?DANGER:AMBER);
     } else if (region) {

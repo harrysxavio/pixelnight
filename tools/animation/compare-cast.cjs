@@ -2,10 +2,10 @@
 const {createCanvas,loadImage}=require('@napi-rs/canvas'),fs=require('fs')
 ;(async()=>{
  const dir=process.argv[2]||'web/assets'
- const names=fs.readdirSync(dir).filter(n=>n.endsWith('.png')&&!n.includes('-')&&n!=='hero.png')
+ const names=['rumbar','tizara','velaria','luma','mora','warden'].map(n=>n+'.png')
  const sprites=[['Brasa',await loadImage(dir+'/hero-ember.png'),12]]
  for(const file of names){
-  const im=await loadImage(dir+'/'+file.replace(/^(luma|mora|warden)\.png$/,'$1-lit.png'))
+  const im=await loadImage(dir+'/'+file)
   if(im.width===640&&im.height===80)sprites.push([file.slice(0,-4),im,0])
  }
  const c=createCanvas(900,Math.ceil(sprites.length/3)*312),g=c.getContext('2d')

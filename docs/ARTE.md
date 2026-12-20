@@ -1,12 +1,12 @@
-# Dirección visual · Cobre
+# Dirección visual · Guardianes
 
-![Ciclo de referencia](Cobre-4x4.png)
+![Referencias aprobadas](Canon.png)
 
 Las cinco referencias del propietario del 20 de diciembre inspiran estos criterios. El reloj, los controles del teléfono y las vistas múltiples pertenecen a la presentación de las referencias.
 
 - Sendero lunar. Divide el entorno en cielo y arcos de bajo contraste, troncos y ruinas en plano medio, suelo definido y vegetación en los extremos. La silueta del compañero se distingue del héroe incluso al cruzar un tronco oscuro.
 - Puerta de raíces. Cuenta la acción en tres momentos: mirada o acercamiento, respuesta del compañero y propagación de la luz hasta el sello. Mantén la cámara y la posición del objetivo durante la transición.
-- Brasa. Perfil de viajero de pelo oscuro con reflejos violetas, bufanda terracota, capa con puntadas ámbar, lino crema, mochila y farol en la mano lejana. Reserva el amarillo más claro para la llama. En pantalla 80×80 conserva primero silueta, manos y apoyo.
+- Brasa. Perfil de viajero de pelo oscuro con reflejos violetas, broche turquesa, capa ciruela y granate, lino crema, mochila y farol en la mano lejana. Reserva el amarillo más claro para la llama. En pantalla 80×80 conserva primero silueta, manos y apoyo.
 - Exploración. Índigo #10152F para superficies, marfil #FFF0CD para lectura, latón #D5A265 para bordes, turquesa #65E3D4 para selección y coral #FA6559 para salud. Una llamada principal por contexto. Señala selección con forma y color. Mantén valores reales de salud y compañeros del motor.
 - Colección. Destaca una criatura y su habilidad. Distingue selección, reserva y bloqueo mediante marca, símbolo y texto. Rescate: mostrar el gesto y su efecto sobre el entorno antes de la siguiente decisión.
 
@@ -20,6 +20,9 @@ Cada actor debe conservar una silueta reconocible, un foco expresivo, materiales
 
 - Revisar la celda de 80×80 sobre terreno claro y oscuro. Comparar con Brasa, Rúmbar y Tizara usando idéntica escala. En criaturas pequeñas preservar ojos, orejas y gesto antes de detallar accesorios.
 - Desde la raíz con Node y @napi-rs/canvas, ejecutar `node tools/animation/build-ember.cjs`. Copiar ambas salidas revisadas a web/assets. Con `--portrait` se dibujan las mismas 48 poses mediante trazados a 240×240 en Brasa-240.png (8×6). Uso de acercamiento opcional, fuera del cargador normal.
-- `node tools/animation/bake-relief.cjs` deriva variantes -lit de Luma, su marcha, Mora y Warden. Usa distancias al borde de cada zona de color en su celda, sin cambiar alfa ni mover píxeles. No aplicar automáticamente a arte con volumen ya pintado. Si falta una variante el cargador usa el original.
+- Regenera con `node tools/animation/build-nocturnos.cjs` desde art-source/nocturnos.png, atlas ilustrado creado para estos encuentros. El juego carga directamente los PNG sin sufijo. Las variantes -lit quedan obsoletas.
+- Referencias aprobadas. Rúmbar concentra peso bajo placas de piedra con grietas ámbar. Tizara combina patas finas, cornamenta clara y fuego en la cola. Velaria distingue alas translúcidas y cara oscura con ojos luminosos. Mantén sus originales.
+- Propuestas. Luma tiene garganta crema, cola larga y astas de río. Alterna cuatro poses de carrera sostenidas en 16 posiciones y usa otra tira para protegerse los oídos. Mora abre plumas de musgo en abanico y recoge las alas. El guardián enmarca su campana con pinzas que se abren y cierran. En web/world.mjs el aviso y el impacto tienen prioridad sobre el gesto.
+- Para repetir la muestra ejecuta `node tools/animation/gallery.cjs` en una carpeta de trabajo del proyecto y `convert -delay 5 -loop 0 guild1??.png -dither None -layers Optimize Guardianes.gif`. Es un montaje con tiempos de exhibición. Verifica aparte la escena en el simulador.
 - `node tools/animation/compare-cast.cjs` crea Elenco.png en la raíz con las tiras de ocho poses disponibles y Brasa. Revisar selección y nombres antes de actualizar docs/Elenco.png. El montaje muestra una pose por actor y no acredita animación.
 - Reproducir ciclo, cambio de sentido, reposo y reacción. Revisar luz, estabilidad de silueta, marcas y contacto. Registrar diferencias observadas y controles pendientes. En primeros planos producir un maestro de mayor resolución específico si el sprite no alcanza el detalle deseado.

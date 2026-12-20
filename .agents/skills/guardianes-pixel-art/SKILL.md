@@ -36,3 +36,5 @@ The vendored SpriteCook skills are reference material, not permission to authent
 
 ## Control de detalle del elenco
 Antes de aprobar un actor, aplica docs/ARTE.md y genera la comparación de elenco. Compara al personaje a escala del juego y ampliado, tanto quieto como en movimiento. Conserva la fase, el ancla y los contactos aprobados. Si el material se confunde, corrige la iluminación por zonas antes de añadir textura. Evita aplicar dos veces el relieve a sprites ya sombreados.
+
+Consulta docs/Canon.png antes del boceto. Aplica la dirección de AGENTS.md. Usa texturas sin sufijo y compara el gesto con los tres modelos aprobados a 80 px.

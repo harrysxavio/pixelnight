@@ -4,6 +4,12 @@ Lee primero este archivo. Objetivo: que Nixon explore, descubra y rescate criatu
 
 **Integration policy: changes stay on `main`.** Respeta cambios ajenos. El simulador web funciona sin red después de cargar. El objetivo físico es Waveshare ESP32-S3 AMOLED 410×502. Distingue simulación, firmware y publicación. Mantén separado Don Server Studio.
 
+## Dirección de arte obligatoria para cualquier elemento visual
+
+Abre [los tres modelos aprobados](docs/Canon.png) y [la guía](docs/ARTE.md) antes de dibujar. Conserva Rúmbar, Tizara y Velaria. El [elenco](docs/Elenco.png) muestra también candidatos en revisión. Usa sombra violeta, contorno fino de color, volumen por grupos de píxeles, luz lunar superior y acentos cálidos localizados. Evita iconos planos, filtros de relieve y halos que borren el perfil. En fondos y controles reduce el contraste detrás de las caras.
+ 
+Produce primero una pose a escala real junto al trío. Comprueba silueta, mirada, material y gesto. Después anima con poses completas, conserva los apoyos aprobados y revisa tres ciclos con el cierre, el espejo y el modo de movimiento reducido. Entrega imagen y movimiento desde las texturas reales. Declara las comprobaciones pendientes. Una propuesta solo pasa a referencia tras aprobación expresa.
+
 ## Antes de editar
 
 1. Identifica la acción del jugador, respuesta visible, estado que persiste y criterio de éxito. Reproduce el problema con almacenamiento aislado. Lee [arranque](docs/START_HERE.md) y solo las filas pertinentes de [especialidades](docs/GAMEDEV_SKILLS_AND_AGENTS.md). Si el agente no descubre skills, abre directamente el SKILL.md indicado.
