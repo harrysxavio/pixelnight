@@ -1,7 +1,8 @@
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const OFFSETS = { rumbar: 102, tizara: 50, velaria: 74 };
-export const HERO_FRAME_COUNT = 32;
-const HERO_STRIDE = 16; // 32 poses over 16 world units: 30 pose updates/s at max speed.
+export const HERO_FRAME_COUNT = 16;
+export const HERO_GRID_COLUMNS = 4;
+const HERO_STRIDE = 16.8; // 16 poses × 70 ms at 15 world units/s; phase follows world distance.
 const STRIDE = 8.5; // World units per four source poses; ~2.6 cycles/s at normal speed.
 const PHASE = { hero: 0, rumbar: 0.24, tizara: 0.58, velaria: 0.81 };
 
@@ -42,6 +43,7 @@ export function walkPose(id, cycle) {
 export function createMotion() {
   let previous, facing = 1, cycle = 0, heroCycle = 0, lag = 0, momentum = 0;
   return function sample({ room, x, time }, player, axis, canWalk, reduced) {
+    // x is the game's world coordinate; player is its camera-adjusted screen coordinate.
     const reset = !previous || previous.room !== room || time < previous.time || Math.abs(x - previous.x) > 20;
     if (reset) {
       cycle = heroCycle = lag = 0;
@@ -49,21 +51,23 @@ export function createMotion() {
       momentum = Number(!previous && canWalk && Boolean(axis));
     } else {
       const dt = time - previous.time;
-      const delta = x - previous.x;
-      if (canWalk && delta) {
-        facing = Math.sign(delta);
-        cycle = (cycle + Math.abs(delta) / STRIDE) % 1;
-        heroCycle = (heroCycle + Math.abs(delta) / HERO_STRIDE) % 1;
+      const worldDelta = x - previous.x;
+      const screenDelta = player - previous.player;
+      if (canWalk && worldDelta) {
+        facing = Math.sign(worldDelta);
+        // Companions keep their screen-space cadence; the hero follows actual game travel.
+        cycle = (cycle + Math.abs(screenDelta) / STRIDE) % 1;
+        heroCycle = (heroCycle + Math.abs(worldDelta) / HERO_STRIDE) % 1;
         momentum = 1;
       } else if (dt) {
         momentum *= Math.exp(-dt * 18);
       }
       // Freeze the last rendered formation when game time stops, even if the
       // input controller clears the key on pause. Ease back when time resumes.
-      const target = canWalk && delta ? facing * 9 : 0;
+      const target = canWalk && worldDelta ? facing * 9 : 0;
       lag += (target - lag) * (1 - Math.exp(-dt * 10));
     }
-    previous = { room, x, time };
+    previous = { room, x, player, time };
     const stretch = reduced ? 0 : lag;
     const formation = clamp((player - 27) / (OFFSETS.rumbar + stretch), 0, 1);
     return {

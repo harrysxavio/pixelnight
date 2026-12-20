@@ -1,0 +1,392 @@
+{
+  "source_grid": [
+    4,
+    4
+  ],
+  "source_order": "F01\u2013F16, all right-facing; 4x4 row-major from left to right, top to bottom",
+  "left_direction": "mirror each pose horizontally in runtime; preserve F01\u2013F16 order",
+  "phase_manifest": [
+    {
+      "frame": 1,
+      "phase": "Contacto D",
+      "D_contact": "tal\u00f3n",
+      "I_contact": "punta"
+    },
+    {
+      "frame": 2,
+      "phase": "Carga D",
+      "D_contact": "planta",
+      "I_contact": "punta"
+    },
+    {
+      "frame": 3,
+      "phase": "Apoyo D / despegue I",
+      "D_contact": "planta",
+      "I_contact": "aire"
+    },
+    {
+      "frame": 4,
+      "phase": "Cruce temprano",
+      "D_contact": "planta",
+      "I_contact": "aire"
+    },
+    {
+      "frame": 5,
+      "phase": "Cruce D",
+      "D_contact": "planta",
+      "I_contact": "aire"
+    },
+    {
+      "frame": 6,
+      "phase": "Elevaci\u00f3n D",
+      "D_contact": "punta",
+      "I_contact": "aire"
+    },
+    {
+      "frame": 7,
+      "phase": "Impulso D",
+      "D_contact": "punta",
+      "I_contact": "aire"
+    },
+    {
+      "frame": 8,
+      "phase": "Preparar contacto I",
+      "D_contact": "punta",
+      "I_contact": "aire"
+    },
+    {
+      "frame": 9,
+      "phase": "Contacto I",
+      "D_contact": "punta",
+      "I_contact": "tal\u00f3n"
+    },
+    {
+      "frame": 10,
+      "phase": "Carga I",
+      "D_contact": "punta",
+      "I_contact": "planta"
+    },
+    {
+      "frame": 11,
+      "phase": "Apoyo I / despegue D",
+      "D_contact": "aire",
+      "I_contact": "planta"
+    },
+    {
+      "frame": 12,
+      "phase": "Cruce temprano",
+      "D_contact": "aire",
+      "I_contact": "planta"
+    },
+    {
+      "frame": 13,
+      "phase": "Cruce I",
+      "D_contact": "aire",
+      "I_contact": "planta"
+    },
+    {
+      "frame": 14,
+      "phase": "Elevaci\u00f3n I",
+      "D_contact": "aire",
+      "I_contact": "punta"
+    },
+    {
+      "frame": 15,
+      "phase": "Impulso I",
+      "D_contact": "aire",
+      "I_contact": "punta"
+    },
+    {
+      "frame": 16,
+      "phase": "Preparar contacto D",
+      "D_contact": "aire",
+      "I_contact": "punta"
+    }
+  ],
+  "frame_count": 16,
+  "atlas_px": [
+    512,
+    512
+  ],
+  "cell_px": [
+    128,
+    128
+  ],
+  "runtime_grid": [
+    4,
+    4
+  ],
+  "anchor_px": [
+    64,
+    119
+  ],
+  "palette_colors": 32,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "source_alpha_cutoff": 128,
+  "uniform_scaled_cell_px": [
+    112,
+    112
+  ],
+  "horizontal_registration": "shared cell center; no per-pose horizontal recentering",
+  "fixed_pivot_y_px": 119,
+  "visible_boot_bottom_range_px": [
+    119,
+    119
+  ],
+  "frame_duration_ms": 70,
+  "fps_at_top_speed": 14.29,
+  "cycle_seconds_at_top_speed": 1.12,
+  "world_units_per_cycle": 16.8,
+  "master_cycle": {
+    "frame_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "adjacent_silhouette_change": [
+      0.1629,
+      0.1065,
+      0.0605,
+      0.1267,
+      0.0996,
+      0.0883,
+      0.1773,
+      0.1119,
+      0.1078,
+      0.1003,
+      0.0712,
+      0.1457,
+      0.0538,
+      0.1811,
+      0.1317,
+      0.1066
+    ],
+    "median_neighbor_change": 0.1078,
+    "loop_seam_change": 0.1066,
+    "loop_seam_to_median_ratio": 0.9888
+  },
+  "mirrored_left_cycle": {
+    "frame_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "adjacent_silhouette_change": [
+      0.1629,
+      0.1065,
+      0.0605,
+      0.1267,
+      0.0996,
+      0.0883,
+      0.1773,
+      0.1119,
+      0.1078,
+      0.1003,
+      0.0712,
+      0.1457,
+      0.0538,
+      0.1811,
+      0.1317,
+      0.1066
+    ],
+    "median_neighbor_change": 0.1078,
+    "loop_seam_change": 0.1066,
+    "loop_seam_to_median_ratio": 0.9888
+  },
+  "silhouette_area_range_px": [
+    4109,
+    4512
+  ],
+  "silhouette_area_ratio": 1.0981,
+  "per_frame_bounds": [
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4505
+    },
+    {
+      "bbox": [
+        24,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4405
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4203
+    },
+    {
+      "bbox": [
+        25,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4162
+    },
+    {
+      "bbox": [
+        25,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4343
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4245
+    },
+    {
+      "bbox": [
+        24,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4109
+    },
+    {
+      "bbox": [
+        24,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4434
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4491
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        97,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4512
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4350
+    },
+    {
+      "bbox": [
+        24,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4289
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4250
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4173
+    },
+    {
+      "bbox": [
+        23,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4272
+    },
+    {
+      "bbox": [
+        24,
+        16,
+        98,
+        119
+      ],
+      "bottom": 119,
+      "opaque_pixels": 4464
+    }
+  ]
+}
