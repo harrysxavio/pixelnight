@@ -262,7 +262,7 @@ test('walk sampling never stretches the boots wider than 115 percent of their so
   }
 });
 
-test('Nimbo walks through a 48-pixel ground cycle, mirrors facing, and keeps the foot anchor', async t => {
+test('Nimbo walks through a 24-pixel ground cycle, mirrors facing, and keeps the foot anchor', async t => {
   const { render } = await mount(t);
   const member = { party: ['nimbo'] };
   render(scene({ ...member, x: 20, time: 0 }), false, 1);
@@ -283,9 +283,11 @@ test('Nimbo guard, scan and greeting select explicit action poses', async t => {
   const { render } = await mount(t);
   const member = { party: ['nimbo'] };
   for (const [fx, frame] of [['guard', 3], ['nimbo-look', 6], ['nimbo-greet', 7]]) {
-    assert.equal(image(render(scene({ ...member, fx })), 'nimbo')[1], frame * 80);
+    assert.equal(image(render(scene({ ...member, fx, progress:.5 })), 'nimbo')[1], frame * 80);
   }
-  assert.ok(image(render(scene({ ...member, fx: 'guard' })), 'shield'));
+  // The illustrated shell is the shield. A second overlay hides the hinge.
+  assert.equal(image(render(scene({ ...member, fx: 'guard',progress:.5 })), 'shield'),undefined);
+  for(const p of [0,1]) assert.equal(image(render(scene({...member,fx:'guard',progress:p})), 'nimbo')[1],0);
 });
 
 // Check the actual render commands, including particles and room changes.

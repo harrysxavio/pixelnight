@@ -4,11 +4,11 @@ const canvas = document.querySelector('#scene');
 const status = document.querySelector('#status');
 const world = await createWorld(canvas, [
   'hero-ember', 'hero', 'ember-actions', 'trail', 'flower', 'shield', 'nimbo', 'nimbo-walk',
-]);
+],1.16);
 
 // This isolated renderer snapshot never calls the campaign engine or storage.
 const state = {
-  room: 'trail', x: 20, party: ['nimbo'], time: 0, phase: 'explore', fx: '',
+  room: 'trail', x: 34, party: ['nimbo'], time: 0, phase: 'explore', fx: '',
   warning: false, enemy: 0, flower: true, door: false, lit: false, won: false,
   rescued: false, secret: false, progress: 0, cast: '', challenge: false, defeated: false,
 };
@@ -18,7 +18,7 @@ let actionUntil = 0;
 let reduced = false;
 let previous = performance.now();
 const labels = {
-  '': 'Reposo', 'nimbo-look': 'Explora con gesto atento', guard: 'Placa defensiva extendida', 'nimbo-greet': 'Saludo amistoso',
+  '': 'Reposo', 'nimbo-look': 'Explora con gesto atento', guard: 'Caparazón cerrado', 'nimbo-greet': 'Saludo amistoso',
 };
 
 function axis() {
@@ -72,13 +72,14 @@ window.addEventListener('blur', () => held.clear());
 function frame(now) {
   const dt = Math.min(.08, Math.max(0, (now - previous) / 1000));
   previous = now;
-  const movement = axis();
+  const movement = state.fx ? 0 : axis();
   state.time += dt;
-  state.x = Math.max(20, Math.min(48, state.x + movement * 15 * dt));
+  state.x = Math.max(20, Math.min(75, state.x + movement * 20 * dt));
   if (state.time >= actionUntil && state.fx) {
     state.fx = '';
     status.textContent = `${labels['']} · 410 × 502 · escala del juego`;
   }
+  state.progress = state.fx ? 1 - (actionUntil-state.time) / 1.05 : 0;
   world(state, reduced, movement);
   requestAnimationFrame(frame);
 }

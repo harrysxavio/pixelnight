@@ -467,7 +467,7 @@ export async function createWorld(canvas, assetNames = ASSETS, actorScale=1) {
         const last=strides.get(id),here=cx+pan;
         if(last && last.room===room && time>=last.time && Math.abs(here-last.here)<16){
           foot=last.foot;
-          if(walking)foot=(foot+Math.abs(here-last.here)/(id==='tizara'?64:id==='bito'?32*actorScale:48))%1;
+          if(walking)foot=(foot+Math.abs(here-last.here)/(id==='tizara'?64:id==='bito'?32*actorScale:id==='nimbo'?24*actorScale:48))%1;
         }
         strides.set(id,{room,time,here,foot});
       }
@@ -522,7 +522,12 @@ export async function createWorld(canvas, assetNames = ASSETS, actorScale=1) {
         sprite('velaria-walk',Math.floor(clock*32)%16,cx,GROUND-57-bob,CELL,phase==='complete'||facing<0);
         continue;
       }
-      const nimboPose = id === 'nimbo' && fx === 'guard' ? 3 : id === 'nimbo' && fx === 'nimbo-look' ? 6 : id === 'nimbo' && fx === 'nimbo-greet' ? 7 : null;
+      // A closed shield hides the lens. Open it in stages to scan or greet.
+      const sequences={'guard':[0,5,3,3,3,5,0], 'nimbo-look':[0,1,2,6,4,1,0], 'nimbo-greet':[0,1,7,7,7,1,0]};
+      const gesture=sequences[fx];
+      const nimboPose=id!=='nimbo'?null:gesture
+        ? gesture[reducedMotion?3:Math.min(6,Math.floor(progress*7))]
+        : clock%5>4.35?1:0;
       const bitoPose = id === 'bito' && fx === 'bito-repair' ? (progress < .22 ? 0 : progress < .48 ? 1 : progress < .78 ? 7 : 3)
         : id === 'bito' && fx === 'bito-greet' ? 3
         : id === 'bito' && caster === 'bito' ? Number(state.cast.at(-1)) === 0 ? 3 : Number(state.cast.at(-1)) === 1 ? 6 : 7
@@ -581,7 +586,7 @@ export async function createWorld(canvas, assetNames = ASSETS, actorScale=1) {
     } else if (fx === 'shield' || fx === 'guard') {
       if(trail && secret && fx==='shield' && party.includes('velaria') && !reducedMotion && assets['trio-actions']?.naturalWidth===960)return;
       const x = party.includes('nimbo') && fx === 'guard' ? companion('nimbo') : trail ? bloom : region && phase === 'explore' ? basin : hero + 28;
-      sprite('shield', 0, x, GROUND + 2, fx === 'shield' ? 65 : 49);
+      if(!party.includes('nimbo'))sprite('shield', 0, x, GROUND + 2, fx === 'shield' ? 65 : 49);
       sparks(x, party.includes('nimbo') && fx === 'guard' ? GROUND - 36 : 326, clock, CYAN);
     } else if (fx==='ice' && room==='ruins') {
       const seam=136-pan;

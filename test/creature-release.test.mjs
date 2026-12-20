@@ -55,7 +55,7 @@ for(const id of Object.keys(SKILLS)){
       const record=JSON.parse(read('docs/evidence/'+id+'/revision.json'));
       checkRecord(record,p=>inspectFile(id,p));
       assert.ok(read('docs/evidence/'+id+'/revision.md').toString().trim(),'Falta revisión visual');
-      assert.ok(!read('web/assets/'+id+'.png').equals(read('web/assets/nimbo.png')),'Nimbo descartado');
+      assert.ok(!read('web/assets/'+id+'.png').equals(read('docs/art/nimbo-original.png')),'Nimbo descartado');
       validate(frames,{ground:record.medio==='suelo'?record.base:null});
     }else{
       // Luma holds four distinct keys. Tizara has a one-pixel lift. Velaria flies.
@@ -111,4 +111,9 @@ test('only deliberate guard counters a heavy hit for one point',()=>{
   for(let i=0;i<120;i++)game.tick(.025);
   assert.equal(game.state.enemy,before.enemy-1);
   assert.equal(game.state.hp,5);
+});
+
+test('Nimbo has a grounded four-leg cycle and the rejected artwork remains archived',()=>{
+  assert.equal(validate(walk('nimbo'),{ground:79}),16);
+  assert.ok(!read('web/assets/nimbo.png').equals(read('docs/art/nimbo-original.png')));
 });

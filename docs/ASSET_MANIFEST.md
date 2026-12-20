@@ -8,8 +8,8 @@ Los assets de producción están en `web/assets/`. Las claves numéricas remiten
 
 | Archivo | Tamaño PNG | Fuente / tratamiento | Uso y estado |
 | --- | --- | --- | --- |
-| `nimbo.png` | 640×80 RGBA | Diseño original trazado en píxeles con Pillow; ocho celdas de 80×80 | Nimbo, nombre de trabajo. Reposo, parpadeo, curiosidad, defensa, saludo, sorpresa, exploración y alegría. Aún sin zona, misión, estadísticas ni alta en partida. |
-| `nimbo-walk.png` | 1280×80 RGBA | Dieciséis poses bípedas originales; muestreadas cada 3 px de suelo | Marcha de Nimbo por distancia, celdas de 80×80 y ancla (40,80). Contactos en F08 y F16, ciclo de suelo de 48 px. |
+| `nimbo.png` | 640×80 RGBA | art-source/characters/nimbo.png | Escarabajo mecánico, ocho estados de la coraza, mirada y saludo. |
+| `nimbo-walk.png` | 1280×80 RGBA | tools/animation/build-nimbo.cjs | 16 muestras cuadrúpedas, pares diagonales, ancla (40,80), avance 24 px. |
 | `trail.png` | 410×502 RGB | 04, placa conceptual reencuadrada | Fondo del Sendero de las Raíces; suelo anclado a `y=355`, puerta cerrada pintada en la placa. Exportado y revisado en composición. |
 | `ruins.png` | 410×502 RGB | 05, placa conceptual reencuadrada | Fondo de las Ruinas de la Cascada; suelo anclado a `y=355`. Exportado y revisado en composición. |
 | `hero.png` | 640×80 RGBA | 01 (identidad 00); poses recortadas, 76 px de alto | Avatar con capa terracota y farol; reposo, paso, inspección agachada y reacción. Revisado por cuadro. |
@@ -39,7 +39,7 @@ Los assets de producción están en `web/assets/`. Las claves numéricas remiten
 
 ### Nimbo
 
-`tools/animation/build-nimbo.py` regenera ambos PNG y las hojas de revisión bajo `docs/art/`. Usa dibujo entero en Pillow, sin suavizado ni recursos externos. `python3 tools/animation/build-nimbo.py --check` reconstruye en memoria y comprueba dimensiones, celdas únicas y coincidencia exacta de píxeles.
+[Nimbo](NIMBO.md) se exporta con tools/animation/build-nimbo.cjs a partir del maestro ilustrado. Las imágenes del bípedo son históricas.
 
 La vista real consume los dos PNG desde `web/world.mjs`; `web/nimbo-preview.html` expone controles temporales de caminar, explorar, proteger y saludar. La escena sirve solo para inspeccionar la criatura: no introduce una zona narrativa, una misión ni una persistencia nueva. La defensa del banco visual tampoco aplica daño ni concede progreso. El diseño anterior está rechazado y no se usa como referencia para Bito.
 
