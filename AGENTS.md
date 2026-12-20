@@ -51,3 +51,5 @@
 
 
 - Para criaturas cuadrúpedas, aplicar además la [guía de caminata cuadrúpeda](docs/PIXEL_NIGHT_CUADRUPEDO_4X4.md), que define el ciclo de cuatro tiempos usado como base, y adaptar el patrón a la especie antes de diseñar. Para cualquier criatura no cuadrúpeda, especificar su propia secuencia de apoyo y articulaciones; no extrapolar automáticamente el patrón mamífero.
+
+- Para crear o corregir una caminata, lee [.agents/skills/pixel-night-walk/SKILL.md](.agents/skills/pixel-night-walk/SKILL.md). En el explorador conserva los apoyos de docs/walk/feet.gif y redibuja el cuerpo según docs/walk/hero.png.
