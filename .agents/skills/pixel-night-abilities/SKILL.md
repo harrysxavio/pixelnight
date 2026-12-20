@@ -16,7 +16,7 @@ Registra una fila por capacidad en el documento del personaje. Usa esta ficha co
 | Campo | Decisión comprobable |
 |---|---|
 | Identidad | ID estable, nombre breve, dueño, acción, rango de desbloqueo y condición alcanzable |
-| Uso | Fase, objetivo permitido, posición o alcance, requisito, coste y recarga en segundos |
+| Uso | Fase, objetivo permitido, posición o alcance, requisito, coste y recarga individual en turnos |
 | Regla | Estado anterior, cambio esperado, tope, afinidad, prioridad y respuesta ante uso inválido |
 | Tiempo | Inicio, preparación, señal decisiva, instante lógico, contacto visible, duración, recuperación y cancelación |
 | Arte | Gesto, origen anatómico, trayectoria, material afectado, respuesta del blanco y modo reducido |
@@ -26,7 +26,7 @@ Registra una fila por capacidad en el documento del personaje. Usa esta ficha co
 ## 2. Verificar el motor antes de diseñar
 
 - web/skills.mjs contiene SKILLS para texto y MOVES para reglas. Conserva el orden de las ranuras guardadas. Comprueba que el texto explique la acción real, incluso si hay bonificaciones contextuales.
-- web/tactics.mjs decide daño, curación, demora, interrupción, postura y recarga compartida. La pausa táctica congela el reloj. Examina el orden entre resolución de turno, victoria y efecto. No apliques daño desde el dibujo. Si necesitas una mecánica nueva, implementa y prueba su regla antes de prometerla.
+- web/tactics.mjs usa createRounds en el reloj. Elegir y volver no consume turno. Tras una técnica cada aliado espera uno o dos turnos según cooldown. Probar doble toque, victoria antes de réplica y derrota. El modo temporizado createBattle es heredado.
 - web/adventure.mjs y web/quests.mjs gobiernan progreso y guardado. web/loadout.mjs y web/watch.mjs exponen preparación y uso. Comprueba que cada opción desbloqueada se pueda seleccionar y ejecutar desde el control real. No basta inyectar un ID.
 - web/world.mjs elige poses y anclas. web/trio.mjs contiene gestos del trío y web/effects.mjs dibuja el efecto por ID y ranura. Comprueba también web/scenery.mjs y web/habitat.mjs si la habilidad cambia el mundo.
 
@@ -42,9 +42,9 @@ Audio y vibración son opcionales según dispositivo y preferencias. Si existen,
 
 ## 4. Balance mediante comparación
 
-Usa el mismo rival, vida, turno y ventana de tiempo con y sin la capacidad. Mide por separado daño efectivo, vida recuperada sin exceder el máximo, daño evitado, segundos ganados y coste de ocupar la recarga del grupo. Una habilidad defensiva puede valer más que una ofensiva sin infligir daño. Contrasta afinidad favorable, neutral y resistente si existen, además de vida completa, vida baja, blanco derrotado y recarga activa.
+Compara rival, vida, turno y resultado. Comprueba daño, curación, respuesta evitada, recarga individual y demora acumulada. En la web la espera del usuario no altera la batalla.
 
-Ejemplo de referencia, no plantilla universal. En Ruinas, Rúmbar contra el lobo dispone de Latido (1 de daño y 0,45 s de demora), Eco (solo durante aviso, interrumpe y abre contraataque) y Sismo (3 de daño). Verifica los valores en código antes de cambiarlos. La alternativa táctica debe poder explicarse sin hablar de colores. Si una opción gana en todos los contextos, revisa sus costes, riesgo o condición. Conserva la dificultad y evita curación infinita, bloqueo permanente y recompensas repetibles.
+En Ruinas, Latido causa 1 y acumula 0,45 de demora. Al alcanzar 1 se evita una réplica. Eco interrumpe y Sismo causa 3. Solo la defensa explícita contra un golpe fuerte devuelve 1. Reflejo devuelve 2.
 
 ## 5. Evidencia antes de cerrar
 
@@ -52,7 +52,7 @@ Ejecuta desde la raíz:
 
 ```sh
 # Comprueba registro, acciones y efecto frente a un control.
-node --test test/companion-contract.test.mjs test/ability-matrix.test.mjs test/tactics.test.mjs
+node --test test/creature-release.test.mjs test/rounds.test.mjs test/companion-contract.test.mjs test/ability-matrix.test.mjs test/tactics.test.mjs
 # Confirma renderizado, regresiones e integración.
 node --test test/*.test.mjs
 ```

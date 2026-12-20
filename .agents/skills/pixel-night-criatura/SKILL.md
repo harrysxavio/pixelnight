@@ -5,6 +5,8 @@ description: "Trigger: crear, incorporar o adaptar cualquier criatura, compañer
 
 # De la idea al encuentro jugable
 
+Antes del piloto lee [aceptación](../pixel-night-aceptacion/SKILL.md) y [movimiento](../pixel-night-motion/SKILL.md). Para todo compañero nuevo sigue el registro de [GDD](../../../docs/GDD_CRIATURAS.md).
+
 Aplica desde AGENTS.md junto a pixel-night-estilo, guardianes-pixel-art y guardianes-gameplay. La instrucción expresa del usuario prevalece. Si solo solicita boceto, explicación o un ajuste puntual, respeta ese alcance. Para una creación completa ejecuta todos los pasos. No exijas al solicitante un formulario.
 
 Para poderes, patrones y capacidades de entorno aplica [pixel-night-abilities](../pixel-night-abilities/SKILL.md). Usa la matriz de combate para los compañeros registrados y pruebas del controlador correspondiente para NPC o enemigos. Comprueba también el gesto corporal, que la matriz no evalúa.
@@ -47,7 +49,7 @@ Diseña exactamente tres capacidades con funciones complementarias y resultados 
 2. Conecta imágenes y poses en web/world.mjs, desplazamiento en web/motion.mjs y respuesta del entorno en web/habitat.mjs o web/scenery.mjs según el caso. Integra mecánicas en web/tactics.mjs y efectos en web/effects.mjs. La animación no aplica daño ni recompensa por sí misma.
 3. Comprueba colección, retrato, textos, selección y límites en web/watch.mjs y web/loadout.mjs. Valida la composición a 410 × 502. Mantén recursos locales sin dependencia de IA en tiempo de juego.
 4. Ejecuta node --test test/companion-contract.test.mjs y la suite completa. La prueba común solo cubre compañeros registrados. Añade pruebas específicas para entrada al evento, tres resultados, acciones inválidas, pausa, reintento, interrupción, salida, reentrada y carga. En rivales y NPC usa sus controladores reales. Verifica que repetir el evento no duplique recompensa.
-5. Entrega una comparación visual, hoja de poses, GIF de locomoción, evidencia de las tres capacidades en acción y secuencia del encuentro con su consecuencia. Pueden reunirse en un solo video. Explica cómo reproducirlo y qué no se probó. No llames integrado a un prototipo aislado ni aprobado a un candidato.
+5. Entrega una comparación visual, hoja de poses, GIF de locomoción, evidencia de las tres capacidades en acción y secuencia del encuentro con su consecuencia. Para altas jugables conserva también los tres clips por separado según la GDD. Explica cómo reproducirlo y qué no se probó. No llames integrado a un prototipo aislado ni aprobado a un candidato.
 
 ## Ejemplo de interpretación
 

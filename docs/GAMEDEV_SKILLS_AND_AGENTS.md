@@ -6,6 +6,7 @@ Desde [AGENTS.md](../AGENTS.md), combina solo las filas necesarias. Una habilida
 |---|---|---|
 | Toda petición visual, antes de producir | [Estilo](../.agents/skills/pixel-night-estilo/SKILL.md) | Muestra comparada y corrección de discrepancias |
 | Nueva criatura, personaje o encuentro | [Criatura completa](../.agents/skills/pixel-night-criatura/SKILL.md) | Poses, tres capacidades funcionales, prueba del evento y guardado |
+| Aceptar una criatura o auditarla | [Aceptación](../.agents/skills/pixel-night-aceptacion/SKILL.md) y [GDD de criaturas](GDD_CRIATURAS.md) | Evidencia del candidato, física y turnos |
 | Poder, técnica, patrón rival o balance | [Habilidades](../.agents/skills/pixel-night-abilities/SKILL.md) | Tres opciones por alta, prueba con control y actuación diferenciada |
 | Objeto, mecanismo, misión o sistema | [Calidad por tipo](CALIDAD_DE_ELEMENTOS.md) y [estados](ESTADOS_DEL_MUNDO.md) | Caso válido, rechazo, limpieza y reentrada |
 | Acción automática condicionada a un aliado | [Cooperación](../.agents/skills/pixel-night-cooperacion/SKILL.md) | Requisito, consentimiento, efecto único y recuperación |

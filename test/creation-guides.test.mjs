@@ -54,3 +54,15 @@ test('companion interactions lead to the workshop contract',()=>{
   assert.ok(existsSync(target) && links(from).some(url=>url.href===target.href),from);
  }
 });
+
+// Keep short prompts routed to both the design contract and release checks.
+test('creature acceptance is discoverable from the root, catalogue and creation procedure',()=>{
+ const acceptance='.agents/skills/pixel-night-aceptacion/SKILL.md';
+ for(const src of ['AGENTS.md',registry,'.agents/skills/pixel-night-criatura/SKILL.md']){
+  for(const target of [acceptance,'docs/GDD_CRIATURAS.md']){
+   assert.ok(links(src).some(link=>link.href===new URL(target,root).href),src+' -> '+target);
+  }
+ }
+ for(const link of links(acceptance))assert.ok(existsSync(link),link.pathname);
+ assert.match(read(ability),/createRounds/);
+});

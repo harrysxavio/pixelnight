@@ -2,13 +2,14 @@
 
 **Integration policy: changes stay on `main`.**
 
-Trabaja en harrysxavio/pixelnight, rama `main`. Verifica el estado y conserva cambios ajenos. Objetivo: aventura nocturna continua de Nixon, con prólogo, siete zonas, rescates y combate táctico. Simulador web offline tras cargar, destino Waveshare AMOLED 410 × 502. Mantén separado Don Server Studio. El brief de una sola escena es histórico.
+Trabaja en harrysxavio/pixelnight, rama `main`. Verifica el estado y conserva cambios ajenos. Objetivo: aventura nocturna continua de Nixon, con prólogo, siete zonas, rescates y combate por turnos. Simulador web offline tras cargar, destino Waveshare AMOLED 410 × 502. Mantén separado Don Server Studio. El brief de una sola escena es histórico.
 
 ## Elegir el camino más corto
 
 Lee [arranque](docs/START_HERE.md). Usa solo las filas pertinentes del [índice](docs/GAMEDEV_SKILLS_AND_AGENTS.md). Si no hay descubrimiento automático, abre los SKILL.md enlazados. Lee cada guía una vez. Respeta el alcance explícito. Completa detalles menores con el canon sin exigir un prompt especial.
 
 - **Cualquier cambio visual** empieza por [estilo](.agents/skills/pixel-night-estilo/SKILL.md), [canon](docs/Canon.png) y [arte](docs/ARTE.md). Compara la muestra a 1× antes de animar. Conserva Brasa Ámbar, Rúmbar, Tizara y Velaria. El Nimbo original está rechazado. Solo el propietario aprueba nuevas referencias.
+- **Alta o revisión de criatura** abre [GDD de criaturas](docs/GDD_CRIATURAS.md) y [aceptación](.agents/skills/pixel-night-aceptacion/SKILL.md) aunque el encargo sea breve. Para cada compañero nuevo ejecuta node tools/animation/check-companion.mjs con su ID y revisa visualmente los archivos entregados.
 - **Personaje o criatura** aplica [creación completa](.agents/skills/pixel-night-criatura/SKILL.md) y [habilidades](.agents/skills/pixel-night-abilities/SKILL.md). Alta completa incluye repertorio por anatomía, interacción y tres capacidades reales. Si no se define evento ni lugar, prueba el encuentro aislado. Respeta pedidos parciales.
 - **Acción que requiere otro compañero** aplica [cooperación](.agents/skills/pixel-night-cooperacion/SKILL.md) junto con eventos. Para el droide consulta [taller y reparación](docs/TALLER_DROIDE.md).
 - **Lugar, misión o evento** aplica [eventos](.agents/skills/pixel-night-eventos/SKILL.md). Si se pide crear contenido en un lugar que falta, construye también el escenario necesario, acceso, pista, encuentro y regreso. Conserva la ruta base. Usa misión opcional para descubrimientos con varios pasos. Respeta encargos solo conceptuales.

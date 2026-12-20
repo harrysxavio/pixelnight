@@ -112,7 +112,7 @@ export function createRounds({room,party,equipped,hp,encounter}){
   const s={hp,enemy:maxEnemy,maxEnemy,round:1,mode:'choose',fx:'',cast:'',progress:0,
     outcome:'',message:'Elegí una acción',tactical:false,cooldown:0,attackWait:0};
   const ready={},pattern=()=>moves[(s.round-1)%moves.length];
-  let elapsed=0,blocked=false,reflect=false,delay=0;
+  let elapsed=0,blocked=false,guarding=false,reflect=false,delay=0;
   const phase=(mode,fx,message,cast='')=>{
     elapsed=0;
     Object.assign(s,{mode,fx,message,cast,progress:0});
@@ -125,6 +125,7 @@ export function createRounds({room,party,equipped,hp,encounter}){
     if(!move && !['attack','guard','dodge'].includes(id))return;
     if(move && ready[ally]>s.round)return;
     const guard=id==='guard'||id==='dodge';
+    guarding=guard;
     blocked=guard||!!move?.stance||!!move?.interrupt;
     reflect=move?.stance==='reflect';
     // Delays accumulate into a skipped enemy reply rather than seconds of waiting.
@@ -151,7 +152,7 @@ export function createRounds({room,party,equipped,hp,encounter}){
     }else if(s.mode==='wind'){
       // A heavy pattern costs two hearts. Guard counters only heavy attacks.
       const loss=blocked?0:pattern()[2]-1;
-      const counter=reflect?2:blocked&&pattern()[2]===3?1:0;
+      const counter=reflect?2:guarding&&pattern()[2]===3?1:0;
       s.enemy=Math.max(0,s.enemy-counter);
       s.hp=Math.max(0,s.hp-loss);
       phase('reply',blocked?'shield':'hurt',loss?pattern()[0]+' · −'+loss+' vida':counter?'Contraataque · −'+counter:'¡Sin daño!');

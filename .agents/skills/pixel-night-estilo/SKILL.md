@@ -49,3 +49,5 @@ Ante CORREGIR vuelve al maestro, cambia la causa y compara de nuevo sin pedir al
 ## 5. Entrega y continuidad
 
 Usa guardianes-pixel-art para exportar. Aplica docs/MOVIMIENTO_Y_ENTORNO.md y docs/ESTADOS_DEL_MUNDO.md según corresponda. Adjunta la muestra comparativa, referencias consultadas, decisión visual y límites de validación. Si hay movimiento entrega además la acción real. Diferencia propuesta, verificación técnica, aprobación del propietario e integración. Un agente no puede promover su propia propuesta a canon.
+
+Para criaturas conserva la comparación a 1× y aplica [aceptación](../pixel-night-aceptacion/SKILL.md). Nimbo falla por diseño aun cuando su atlas contiene 16 siluetas. No deduzcas el estilo a partir de recuentos. Revisa la pieza junto a los sprites aprobados y dentro del mundo.
