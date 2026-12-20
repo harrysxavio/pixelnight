@@ -3,6 +3,8 @@ import {describeMove} from './tactics.mjs';
 const shortNames = {
   'Latido subterráneo': 'Latido', 'Eco de piedra': 'Eco', 'Sismo de raíces': 'Sismo',
   'Estallido solar': 'Estallido', 'Reflejo de luna': 'Reflejo', 'Polvo de luna': 'Polvo lunar',
+  'Golpe de llave': 'Llave', 'Placa plegable': 'Placa', 'Carga de retorno': 'Retorno',
+  'Aliento de escarcha': 'Escarcha', 'Manto glacial': 'Manto', 'Agujas de hielo': 'Agujas',
 };
 
 export function createLoadout(skills, friends, sprite) {
@@ -39,7 +41,7 @@ export function createLoadout(skills, friends, sprite) {
 
   function journal(s) {
     return `<ol class="quests">${s.quests.map(({title, hint, done}, i) => `
-      <li class="${done ? 'done' : ''}"><small>${i === 2 ? 'Secundaria' : 'Principal'} · ${done ? 'Completada' : 'Pendiente'}</small>
+      <li class="${done ? 'done' : ''}"><small>${i >= 2 ? 'Secundaria' : 'Principal'} · ${done ? 'Completada' : 'Pendiente'}</small>
       <strong>${title}</strong>${done ? '' : `<p>${hint}</p>`}</li>`).join('')}</ol>`;
   }
   return {prepare, battle, journal};

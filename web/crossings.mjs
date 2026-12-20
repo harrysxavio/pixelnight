@@ -16,6 +16,7 @@ export const crossings = {
     result:'La sal se parte. El guardián deja pasar la voz de una niña: «Devolvenos el eco». '},
 };
 export const routes = {trail:'Sendero de las Raíces', ruins:'Ruinas de la Cascada',grove:'Bosque de los Hongos',shrine:'Santuario Inundado',
+  icecave:'Cueva del Aliento Azul', workshop:'Taller del Puente Viejo',
   ...Object.fromEntries(Object.entries(crossings).map(([k,v])=>[k,v.name]))};
 export const crossingFlags = Object.values(crossings).map(c=>c.flag);
 export function storyFor(c,retry=false){

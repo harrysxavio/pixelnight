@@ -29,8 +29,8 @@ async function mount(t, missing = []) {
   globalThis.Image = class {
     set src(url) {
       this.id = String(url).split('/').at(-1).replace('.png', '');
-      const backdrop = ['trail', 'ruins', 'grove', 'shrine'].includes(this.id);
-      this.naturalWidth = backdrop ? 410 : this.id === 'nimbo-walk' ? 1280 : ['hero', 'rumbar', 'tizara', 'velaria', 'wolf', 'nimbo'].includes(this.id) ? 640 : 80;
+      const backdrop = ['trail', 'ruins', 'grove', 'shrine', 'icecave', 'workshop'].includes(this.id);
+      this.naturalWidth = backdrop ? 410 : ['nimbo-walk', 'bito-walk', 'frost-walk'].includes(this.id) ? 1280 : ['hero', 'rumbar', 'tizara', 'velaria', 'wolf', 'nimbo', 'bito', 'frost-dragon'].includes(this.id) ? 640 : 80;
       this.naturalHeight = backdrop ? 502 : 80;
       queueMicrotask(() => (missing.includes(this.id) ? this.onerror() : this.onload()));
     }
@@ -110,6 +110,19 @@ test('ruins telegraph, brazier, skill and rescue each change the world render', 
   assert.equal(image(calm, 'velaria')[1], 480);
   assert.notDeepEqual(light, trust);
   assert.notDeepEqual(trust, calm);
+});
+
+test('the workshop renders Bito, its persistent lamp and Velaria’s copper charge sequence', async t => {
+  const { render } = await mount(t);
+  const dormant = render(scene({ room: 'workshop', x: 50, party: ['rumbar', 'tizara'], bitoRepaired: false }));
+  assert.ok(image(dormant, 'workshop'));
+  assert.ok(image(dormant, 'bito'));
+  const charging = render(scene({ room: 'workshop', x: 50, party: ['rumbar', 'tizara'], fx: 'bito-repair', progress: 0.65, cast: 'velaria' }));
+  assert.ok(image(charging, 'velaria'));
+  assert.ok(charging.some(call => call[0] === 'rect' && call[1] === '#ecf7ff'));
+  const repaired = render(scene({ room: 'workshop', x: 50, party: ['rumbar', 'tizara'], bitoRepaired: true, fx: 'bito-greet' }));
+  assert.ok(image(repaired, 'bito'));
+  assert.notDeepEqual(dormant, repaired);
 });
 
 test('travel left keeps both followers on screen and turns the avatar', async t => {

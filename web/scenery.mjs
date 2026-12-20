@@ -10,6 +10,7 @@ export function scenery(s,pan){
     captive:s.room==='ruins' && s.won && !s.rescued,
     brizna:s.room==='grove' && s.defeated && s.rescued && !s.groveDone,
     altar:s.room==='shrine' && s.defeated,
+    workshopGate:s.room==='grove' && s.groveDone,
     water:['ford','ruins','shrine'].includes(s.room),
     leaves:['trail','hollow','grove'].includes(s.room)
   };

@@ -179,7 +179,7 @@ test('two main quests and a Velaria return quest unlock three moves without farm
   inspect(game);
   right(game);inspect(game);finishGrove(game);
   assert.deepEqual(game.state.levels, { rumbar: 3, tizara: 1, velaria: 1 });
-  assert.deepEqual(game.state.quests.map(q => q.done), [true, false, false]);
+  assert.deepEqual(game.state.quests.map(q => q.done), [true, false, false, false]);
   inspect(game);crossCauseway(game);
   assert.equal(game.state.room, 'shrine');
   game.act('tizara');
@@ -193,7 +193,7 @@ test('two main quests and a Velaria return quest unlock three moves without farm
   game.act('tizara');
   finishShrine(game);
   assert.deepEqual(game.state.levels, { rumbar: 3, tizara: 3, velaria: 2 });
-  assert.deepEqual(game.state.quests.map(q => q.done), [true, true, false]);
+  assert.deepEqual(game.state.quests.map(q => q.done), [true, true, false, false]);
   assert.equal(game.state.canDuel, true);
   left(game);
   inspect(game);
@@ -226,7 +226,7 @@ test('two main quests and a Velaria return quest unlock three moves without farm
   assert.equal(reloaded.state.phase, 'explore');
   assert.equal(reloaded.state.cast, '');
   assert.equal(reloaded.state.canDuel, true);
-  assert.deepEqual(reloaded.state.quests.map(q => q.done), [true, true, true]);
+  assert.deepEqual(reloaded.state.quests.map(q => q.done), [true, true, true, false]);
   assert.deepEqual(reloaded.state.equipped, game.state.equipped);
   reloaded.act('duel');
   win(reloaded);

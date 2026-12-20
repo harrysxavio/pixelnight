@@ -4,7 +4,7 @@ Para el héroe actual prevalece [Brasa](BRASA.md). Las tiras originales de este 
 
 **Fuente y derechos:** paquete de referencias v1.2 [entregado para el proyecto](https://drive.google.com/file/d/1L798TiHhqwu9ydrYlmahvvnJR4p6x1by/view) y archivado en [`docs/references/Guardianes_del_Umbral_Arte_y_Prompt_v1.2_FINAL.zip`](references/Guardianes_del_Umbral_Arte_y_Prompt_v1.2_FINAL.zip). SHA-256 del archivo: `54c67640d59213c4e12596ef2ca9fc57cfcea65ca0e474a5966fe9ea74aae604`. La biblia visual identifica las imágenes como arte conceptual original generado para Guardianes del Umbral. No consta una licencia pública adicional: estos derivados se tratan como arte del proyecto, no como material de libre redistribución independiente. No se usaron franquicias externas, MCP ni créditos de generación. Se adoptó el flujo local del perfil `agents/guardianes-game-director.md` y de `docs/ART_PIPELINE_SPRITECOOK.md` (fijar la identidad, revisar poses, limpiar alfa, alinear y verificar exportaciones); no se importaron habilidades externas en este corte.
 
-Los 12 PNG de producción están en `web/assets/`. Las claves numéricas remiten a los PNG originales del paquete; `tools/prepare_art.py` contiene sus nombres exactos y los recortes editables. Los estados siguientes describen el arte exportado, no una aprobación en firmware ni una prueba de juego completa.
+Los assets de producción están en `web/assets/`. Las claves numéricas remiten a los PNG originales del paquete; `tools/prepare_art.py` contiene sus nombres exactos y los recortes editables. Los estados siguientes describen el arte exportado, no una aprobación en firmware ni una prueba de juego completa.
 
 | Archivo | Tamaño PNG | Fuente / tratamiento | Uso y estado |
 | --- | --- | --- | --- |
@@ -22,6 +22,13 @@ Los 12 PNG de producción están en `web/assets/`. Las claves numéricas remiten
 | `fire.png` | 80×80 RGBA | 06, llama superior derecha recortada; 70 px | Brasero y habilidad de Tizara. Alfa limpio, un cuadro. |
 | `shield.png` | 80×80 RGBA | 06, escudo de la segunda fila recortado y limpiado del halo verde del atlas; 70 px | Protección de Velaria/guardia. Alfa limpio, un cuadro. |
 | `pulse.png` | 80×80 RGBA | 06, segundo anillo de la segunda fila; 70 px | Latido de Rúmbar, separado de personaje y terreno. Alfa limpio, un cuadro. |
+| `frost.png` | 640×80 RGBA | Hoja de estados de Nival | Respaldo compacto para sus poses de vínculo, defensa y aliento. |
+| `frost-dragon.png` | 640×80 RGBA | Hoja principal de Nival, ocho cuadros | Dragón pequeño: miedo, calma, vínculo y práctica de habilidades. |
+| `frost-walk.png` | 1280×80 RGBA | Cuatro apoyos alternados remuestreados por distancia | Nival se desplaza con contacto alternado de patas y cola estable. |
+| `icecave.png` | 410×502 RGB | Placa de la cueva bajo las ruinas | Escenario opcional de hielo; cristales, dragón y efectos se dibujan en capas. |
+| `bito.png` | 640×80 RGBA | `art-source/characters/bito-poses-master.png`; 8 poses recortadas con nearest-neighbor | Bito (`bito`): apagado, despertar, atención, saludo, apoyos de marcha y contacto con bobina. Maestro alternativo conservado en `bito-master.png`. Propuesta, no canon aprobado. |
+| `bito-walk.png` | 1280×80 RGBA | Poses 4–6 del maestro organizadas como ciclo bípede | 16 celdas de 80×80; pie cercano → paso → pie lejano → paso. La secuencia se repite cuatro veces para muestreo por distancia. Ancla `(40,80)`, orientación derecha; el motor refleja para el otro sentido. |
+| `workshop.png` | 410×502 RGB | `art-source/scenes/workshop-master.png`, reencuadrado al canvas | Placa del Taller del Puente Viejo. Bito, bobina, cable, lámpara, efectos y HUD se dibujan por capas en runtime. |
 
 ## Celdas y reproducción
 
@@ -34,7 +41,11 @@ Los 12 PNG de producción están en `web/assets/`. Las claves numéricas remiten
 
 `tools/animation/build-nimbo.py` regenera ambos PNG y las hojas de revisión bajo `docs/art/`. Usa dibujo entero en Pillow, sin suavizado ni recursos externos. `python3 tools/animation/build-nimbo.py --check` reconstruye en memoria y comprueba dimensiones, celdas únicas y coincidencia exacta de píxeles.
 
-La vista real consume los dos PNG desde `web/world.mjs`; `web/nimbo-preview.html` expone controles temporales de caminar, explorar, proteger y saludar. La escena sirve solo para inspeccionar la criatura: no introduce una zona narrativa, una misión ni una persistencia nueva. La defensa del banco visual tampoco aplica daño ni concede progreso.
+La vista real consume los dos PNG desde `web/world.mjs`; `web/nimbo-preview.html` expone controles temporales de caminar, explorar, proteger y saludar. La escena sirve solo para inspeccionar la criatura: no introduce una zona narrativa, una misión ni una persistencia nueva. La defensa del banco visual tampoco aplica daño ni concede progreso. El diseño anterior está rechazado y no se usa como referencia para Bito.
+
+### Bito y el Taller del Puente Viejo
+
+`tools/animation/build-bito.sh` reconstruye las tiras y la placa desde maestros locales. `bito.png` conserva una pose por celda y el runtime elige la pose según apagado, reparación, combate, saludo o reposo. `bito-walk.png` es una marcha bípeda de cuatro apoyos con contacto alternado de las botas. La bobina es un objeto de mundo separado; el último cuadro se usa en la reparación. La puerta y su cable se muestran en el bosque como capas del mundo y no bloquean el paso principal.
 
 ## Regeneración y verificación
 

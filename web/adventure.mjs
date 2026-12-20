@@ -2,10 +2,11 @@ import {crossings, crossingFlags, routes, storyFor} from './crossings.mjs';
 import { ENCOUNTERS, MAX_ENEMY } from './encounter.mjs';
 import { CHALLENGE_X, ENCOUNTER_X, LANDMARK_X, ZONES, freshProgress, levelsFor, questsFor, validProgress } from './quests.mjs';
 import {createBattle,vitality} from './tactics.mjs';
+import {fieldProvider} from './cooperation.mjs';
 
 export const SAVE_KEY = 'guardianes-del-umbral:adventure:v1';
 
-const PARTY = ['rumbar', 'tizara', 'velaria','luma'];
+const PARTY = ['rumbar', 'tizara', 'velaria','luma','frost','bito'];
 const START = 20, FLOWER = 38, DOOR = 65, EXIT = 90;
 const ENTRY = 8, RETURN = 10, BRAZIER = CHALLENGE_X, RETREAT = 52, FRIEND = LANDMARK_X;
 const MAX_HP = 5, SPEED = 15;
@@ -52,13 +53,20 @@ function isCheckpoint(value) {
       value.complete && (!value.rescued || value.room !== 'ruins' || value.x < FRIEND)) return false;
   const progress = value.expansion === undefined ? freshProgress() : value.expansion;
   if (!validProgress(progress, value.rescued)) return false;
+  if (value.party.includes('frost') && !progress.iceBonded) return false;
+  if (value.party.includes('bito') && !progress.bitoRepaired) return false;
   const levels = levelsFor(progress);
   if (value.equipped !== undefined && (!value.equipped || !PARTY.slice(0,3).every(id =>
     Number.isInteger(value.equipped[id]) && value.equipped[id] >= 0 && value.equipped[id] < levels[id]))) return false;
+  if (progress.iceBonded && (!Number.isInteger(value.equipped?.frost) || value.equipped.frost < 0 || value.equipped.frost >= levels.frost) ||
+      !progress.iceBonded && value.equipped?.frost !== undefined) return false;
+  if (progress.bitoRepaired && (!Number.isInteger(value.equipped?.bito) || value.equipped.bito < 0 || value.equipped.bito >= levels.bito)) return false;
   if (value.befriended && !(Number.isInteger(value.equipped?.luma) && value.equipped.luma>=0 && value.equipped.luma<lumaLevel(value))) return false;
   if (value.room==='ford') return value.door && (value.befriended || value.x<=45);
   if (value.room==='hollow') return value.rescued && (value.soothed || value.x<=45);
   if (value.room==='causeway') return progress.groveDone && (value.wardenWon || value.x<ENCOUNTER_X);
+  if (value.room==='icecave') return progress.iceTrailFound;
+  if (value.room==='workshop') return progress.workshopFound && progress.groveDone;
   if (value.room === 'trail') return value.door || value.x <= DOOR;
   if (value.room === 'ruins') return value.won || value.x < ENCOUNTER_X && (value.lit || value.x <= BRAZIER);
   if (!value.rescued || value.room === 'shrine' && !progress.groveDone) return false;
@@ -81,6 +89,9 @@ export function createAdventure(storage) {
   const levels = ()=>({...levelsFor(expansion),...(s.befriended?{luma:lumaLevel(s)}:{})});
   const has = id => s.party.includes(id);
   const nearFlower = () => Math.abs(s.x - FLOWER) <= 5;
+  const nearIceGate = () => Math.abs(s.x - 18) <= 4;
+  const nearIceDragon = () => Math.abs(s.x - 45) <= 5;
+  const nearWorkshopGate = () => Math.abs(s.x - 78) <= 5;
   const nearBrazier = () => s.x >= BRAZIER - 4 && s.x <= BRAZIER;
   const nearChallenge = () => Math.abs(s.x - CHALLENGE_X) <= 4;
   const challenged = () => s.room==='causeway' || (s.room === 'ruins' ? s.lit : Boolean(expansion[ZONES[s.room]?.challenge]));
@@ -149,7 +160,10 @@ export function createAdventure(storage) {
     s = fresh();
     for (const flag of [...FLAGS,...crossingFlags]) s[flag] = data[flag] ?? false;
     expansion = freshProgress();
-    if (data.expansion) for (const flag of Object.keys(expansion)) expansion[flag] = data.expansion[flag];
+    if (data.expansion) for (const flag of Object.keys(expansion)) {
+      // New optional flags default to false when an older v1 checkpoint omits them.
+      if (typeof data.expansion[flag] === 'boolean') expansion[flag] = data.expansion[flag];
+    }
     if (data.equipped) for (const id of Object.keys(levels())) s.equipped[id] = data.equipped[id];
     Object.assign(s, {
       room: data.room, x: data.x, hp: data.hp, party: PARTY.filter(id => data.party.includes(id)),
@@ -191,7 +205,7 @@ export function createAdventure(storage) {
   function prepareAct(id) {
     if (id === 'fight') return beginBattle();
     if (id === 'flee') return flee();
-    const selection = /^equip:(rumbar|tizara|velaria|luma):([0-2])$/.exec(id);
+    const selection = /^equip:(rumbar|tizara|velaria|luma|frost|bito):([0-2])$/.exec(id);
     if (!selection) return;
     const [, ally, slot] = selection;
     const index = Number(slot);
@@ -266,8 +280,14 @@ export function createAdventure(storage) {
       else effect('', 0);
     }
     if (s.phase !== 'explore' || latido >= 0) return;
-    const limit = s.room === 'trail' ? (s.door ? 100 : DOOR) : defeated() ? 100 : crossings[s.room]?.options ? 45 : challenged() ? ENCOUNTER_X : CHALLENGE_X;
+    const limit = s.room === 'trail' ? (s.door ? 100 : DOOR) : ['icecave','workshop'].includes(s.room) ? 95 : defeated() ? 100 : crossings[s.room]?.options ? 45 : challenged() ? ENCOUNTER_X : CHALLENGE_X;
     s.x = clamp(s.x + SPEED * axis * dt, 0, limit);
+    // Discover the copper side path through play, including older saves returning to the grove.
+    if (s.room === 'grove' && expansion.groveDone && s.x >= 74 && !expansion.workshopFound) {
+      expansion.workshopFound = true;
+      s.message = 'Un cable de cobre late bajo los hongos. Seguilo hasta la puerta, cerca del final del bosque.';
+      save();
+    }
     if (s.room === 'trail' && !s.door && s.x >= DOOR && has('rumbar')) nextLatido();
     if (encounter() && !defeated() && s.x >= ENCOUNTER_X) prepareBattle();
   }
@@ -299,6 +319,72 @@ export function createAdventure(storage) {
   }
 
   function answer(id) {
+    if (s.room === 'workshop' && s.phase === 'story' && s.story?.kind === 'bito-repair') {
+      if (id === 'later') {
+        s.story = null;
+        s.phase = 'explore';
+        s.message = 'Dejás el núcleo quieto. Podés volver al banco cuando quieras.';
+        return;
+      }
+      if (id !== 'repair' || expansion.bitoRepaired || Math.abs(s.x - 50) > 14) return;
+      // Recheck the field provider at the moment of consent, not only when the offer appeared.
+      const provider = fieldProvider('energia', s);
+      if (!provider) {
+        s.story = null;
+        s.phase = 'explore';
+        s.message = 'No hay una criatura disponible con Pulso lunar. Rescatá a Velaria en las ruinas y volvé.';
+        return;
+      }
+      const previousParty = [...s.party];
+      expansion.bitoRepaired = true;
+      if (s.party.length < 3) s.party.push('bito');
+      s.equipped.bito = 0;
+      s.story = null;
+      s.phase = 'explore';
+      s.message = s.party.includes('bito')
+        ? `${provider.name} activa su Pulso lunar. Brasa ajusta el núcleo y Bito se suma al grupo.`
+        : `${provider.name} activa su Pulso lunar. Brasa ajusta el núcleo; el grupo está lleno y Bito queda en reserva. Sumalo desde Pausa → Criaturas.`;
+      effect('bito-repair', 1.9, provider.creature);
+      if (!save()) {
+        expansion.bitoRepaired = false;
+        s.party = previousParty;
+        s.phase = 'explore';
+        s.equipped.bito = 0;
+        effect('', 0);
+        s.message = 'No se pudo guardar la reparación. El núcleo sigue en reposo; podés volver a intentar.';
+      }
+      return;
+    }
+    if (s.room === 'icecave' && s.phase === 'story') {
+      if (id === 'iceRush') {
+        s.story.text = 'El dragón se esconde de nuevo y deja cristales vibrando. Dales tiempo; no hay que forzarlo.';
+        s.story.options = [{id:expansion.iceWaited ? 'iceOffer' : 'iceWait',label:expansion.iceWaited ? 'Esperar con el farol bajo' : 'Sentarte en silencio'}];
+        return;
+      }
+      if (id === 'iceLeave') {
+        s.story = null; s.phase = 'explore';
+        s.message = 'Lo dejás descansar. Las huellas siguen abiertas para volver.';
+        return;
+      }
+      if (id === 'iceWait' && !expansion.iceWaited) {
+        expansion.iceWaited = true;
+        s.message = 'Te sentás sin bloquear la salida. El dragón deja de temblar y te mira.';
+      } else if (id === 'iceOffer' && expansion.iceWaited && !expansion.iceOffered) {
+        expansion.iceOffered = true;
+        s.message = 'Bajás el farol. El dragón se acerca a la luz y apoya la frente en tu guante.';
+      } else if (id === 'iceInvite' && expansion.iceOffered && !expansion.iceBonded) {
+        expansion.iceBonded = true;
+        s.equipped.frost = 0;
+        if (s.party.length < 3) { s.party.push('frost'); s.equipped.frost = 0; }
+        s.message = s.party.includes('frost') ? 'El pequeño dragón acepta acompañarte. Sumalo o cambialo desde Pausa → Criaturas.' :
+          'El pequeño dragón acepta acompañarte. Tu grupo está lleno; podés sumarlo desde Pausa → Criaturas.';
+        effect('ice', 1.2);
+      } else return;
+      s.story = null;
+      s.phase = 'explore';
+      save();
+      return;
+    }
     const c=crossings[s.room];
     if(!s.story.options.some(o=>o.id===id)) return;
     if(id!=='offer' && id!=='two') {s.story=storyFor(c,true);return;}
@@ -322,6 +408,10 @@ export function createAdventure(storage) {
     const grove = s.room === 'grove';
     if (s.x <= RETURN) {
       enterCrossing(grove?'hollow':'causeway',true);
+    } else if (grove && nearWorkshopGate() && expansion.groveDone) {
+      enterZone('workshop', 12, expansion.bitoRepaired
+        ? 'Bajo el puente, Bito está de vuelta junto al banco.'
+        : 'Entrás al taller siguiendo el cable de cobre. Un ojo verde parpadea en el banco.');
     } else if (nearChallenge()) {
       if (!challenged()) {
         if (!has(zone.ally)) { s.message = zone.missing; return; }
@@ -369,6 +459,58 @@ export function createAdventure(storage) {
   function inspect() {
     effect('inspect');
     if(crossings[s.room]) return inspectCrossing(crossings[s.room]);
+    if (s.room === 'icecave') {
+      if (s.x <= RETURN) return enterZone('ruins', 18, 'Las huellas vuelven hacia las ruinas.');
+      if (!nearIceDragon()) {
+        s.message = s.x < 45 ? 'El pequeño dragón se refugia detrás de una columna de hielo.' : 'El cristal del fondo devuelve una luz azul.';
+        return;
+      }
+      if (!expansion.iceBonded) {
+        const first = !expansion.iceWaited, second = expansion.iceWaited && !expansion.iceOffered;
+        s.phase = 'story';
+        s.story = first ? {title:'Un guardián diminuto',text:'Un dragón de hielo se encoge tras una estalagmita. Sus alas tiemblan; el aliento empaña el suelo. No parece querer luchar.',
+          options:[{id:'iceWait',label:'Sentarte en silencio'},{id:'iceRush',label:'Acercarte de golpe'}]} : second ?
+          {title:'A una distancia segura',text:'El dragón asoma un ojo. Tu farol lo asusta; si lo bajás, podrá acercarse por voluntad propia.',
+            options:[{id:'iceOffer',label:'Bajar el farol y ofrecer calor'},{id:'iceRush',label:'Extender la mano'}]} :
+          {title:'Una decisión pequeña',text:'Ya no tiembla. Mira el sendero y después a vos. Puede quedarse en la cueva o acompañarte cuando esté listo.',
+            options:[{id:'iceInvite',label:'Invitarlo a viajar juntos'},{id:'iceLeave',label:'Dejarlo descansar'}]};
+        return;
+      }
+      if (!expansion.iceGuardLearned) {
+        expansion.iceGuardLearned = true;
+        s.message = 'El dragón despliega las alas y forma una cúpula de escarcha. Aprendió Manto glacial.';
+        effect('ice', 1.1);
+        save();
+      } else if (!expansion.iceBreathLearned) {
+        expansion.iceBreathLearned = true;
+        s.message = 'El dragón concentra el aliento y astilla el cristal sin romper la cueva. Aprendió Agujas de hielo.';
+        effect('ice', 1.1);
+        save();
+      } else s.message = 'El dragón practica su aliento sobre el cristal. Ya puede viajar y combatir con vos.';
+      return;
+    }
+    if (s.room === 'workshop') {
+      if (s.x <= RETURN || s.x >= EXIT) {
+        enterZone('grove', 78, 'Volviste al mismo lado del bosque. La entrada queda visible y no se activa sola.');
+        return;
+      }
+      if (Math.abs(s.x - 50) > 14) {
+        s.message = 'El banco está al fondo del taller. Una bobina de cobre rodea el núcleo apagado.';
+        return;
+      }
+      if (expansion.bitoRepaired) {
+        s.message = 'Bito responde con un giro tímido de antena. El banco quedó vacío y la lámpara sigue encendida.';
+        effect('bito-greet', .75);
+        return;
+      }
+      const provider = fieldProvider('energia', s);
+      s.phase = 'story';
+      s.story = {kind:'bito-repair',title:'Un latido de cobre',
+        text:provider ? '¿Dejás que Velaria cargue el núcleo de Bito con su Pulso lunar? Brasa puede terminar el ajuste cuando despierte.' :
+          'El núcleo necesita Pulso lunar. Rescatá a Velaria en las ruinas; después podés volver a este banco.',
+        options:provider ? [{id:'repair',label:'Reparar con Velaria'},{id:'later',label:'Ahora no'}] : [{id:'later',label:'Volver al bosque'}]};
+      return;
+    }
     if (s.room === 'trail') {
       if (s.x >= EXIT && s.door) {
         enterCrossing('ford');
@@ -395,6 +537,13 @@ export function createAdventure(storage) {
       inspectZone(ZONES[s.room]);
     } else if (s.x <= RETURN) {
       enterCrossing('ford',true);
+    } else if (s.room === 'ruins' && nearIceGate()) {
+      if (!expansion.iceTrailFound) {
+        expansion.iceTrailFound = true;
+        s.message = 'Bajo la cascada, unas huellas pequeñas cruzan una capa de escarcha. Una grieta azul respira aire frío.';
+        effect('ice', 0.8);
+        save();
+      } else enterZone('icecave', 8, 'La cueva respira escarcha. Algo pequeño se esconde en la penumbra.');
     } else if (s.x >= FRIEND && s.won) {
       if (s.rescued) {
         enterCrossing('hollow');
@@ -489,11 +638,21 @@ export function createAdventure(storage) {
       if (nearFlower()) return 'Inspeccionar flor';
     } else if (s.room === 'ruins') {
       if (s.x <= RETURN) return 'Volver al vado';
+      if (nearIceGate()) return expansion.iceTrailFound ? 'Entrar en la cueva' : 'Examinar huellas de escarcha';
       if (!s.lit && nearBrazier()) return 'Activar brasero';
       if (s.won && s.x >= FRIEND) return s.rescued ? 'Ir a la hondonada' : 'Ayudar a Velaria';
+    } else if (s.room === 'icecave') {
+      if (s.x <= RETURN) return 'Volver a las ruinas';
+      if (nearIceDragon()) return !expansion.iceBonded ? 'Acercarte al dragón' : !expansion.iceGuardLearned ? 'Practicar Manto glacial' : !expansion.iceBreathLearned ? 'Practicar Agujas de hielo' : 'Hablar con el dragón';
+      return 'Inspeccionar la cueva';
+    } else if (s.room === 'workshop') {
+      if (s.x <= RETURN || s.x >= EXIT) return 'Volver al bosque';
+      if (Math.abs(s.x - 50) <= 14) return expansion.bitoRepaired ? 'Saludar a Bito' : 'Inspeccionar el banco';
+      return 'Inspeccionar el taller';
     } else {
       const grove = s.room === 'grove';
       if (s.x <= RETURN) return grove ? 'Ir a la hondonada' : 'Ir a la calzada';
+      if (grove && expansion.groveDone && nearWorkshopGate()) return 'Entrar al taller';
       if (nearChallenge()) return grove ? 'Inspeccionar hongos' : 'Inspeccionar sello';
       if (s.x >= LANDMARK_X && defeated()) {
         return grove && expansion.groveDone ? 'Cruzar la calzada' : ZONES[s.room].objective;
@@ -507,7 +666,7 @@ export function createAdventure(storage) {
       const { groveDone, shrineDone, sideDone } = expansion;
       return {
         ...s, maxEnemy:vitality[s.room] ?? MAX_ENEMY, ...battle?.state, party: [...s.party], equipped: { ...s.equipped }, levels: levels(),
-        groveDone, shrineDone, sideDone, quests: questsFor(expansion, s.rescued),
+        ...expansion, groveDone, shrineDone, sideDone, quests: questsFor(expansion, s.rescued),
         encounter: encounter()?.name ?? '', challenge: challenged(), defeated: defeated(), canDuel: canDuel(),
         hasSave, action: action(),
       };

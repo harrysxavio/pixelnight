@@ -6,6 +6,9 @@ Para actualizar el simulador privado en Don Server, consulta [publicación, veri
 
 Consulta primero [AGENTS.md](../AGENTS.md). Para composición, abre [dirección visual](ARTE.md).
 
+La ruta opcional de Nival está descrita en [La cueva del Aliento Azul](ICE_CAVE.md), con arte animado y comandos de reproducción.
+La misión del taller, la reparación de Bito y sus criterios de aceptación están en [Un latido de cobre](TALLER_DROIDE.md).
+
 Para crear o corregir recursos elige la fila de [calidad por tipo](CALIDAD_DE_ELEMENTOS.md). Para poderes usa [habilidades](../.agents/skills/pixel-night-abilities/SKILL.md). Comprueba la navegación de guías con `node --test test/creation-guides.test.mjs`.
 
 ## Primeros cinco minutos

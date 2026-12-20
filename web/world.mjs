@@ -8,12 +8,12 @@ const WIDTH = 410;
 const HEIGHT = 502;
 const GROUND = 355;
 const CELL = 80;
-const ACTORS = ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'];
+const ACTORS = ['hero', 'rumbar', 'tizara', 'velaria', 'wolf', 'frost-dragon', 'bito'];
 const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['rivals','trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'nimbo','nimbo-walk', 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['rivals','trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma','frost'].map(id=>id+'-walk'), 'nimbo','nimbo-walk','bito-walk', 'trail', 'ruins', 'grove', 'shrine', 'icecave', 'workshop', ...ACTORS, 'frost-dragon', 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -78,6 +78,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
   }
 
   function actor(id, pose, x, y, flip, motion) {
+    const sheetId=id==='frost'?'frost-dragon':id;
     // Match the explorer's outfit during inspection and reaction.
     if(id==='hero' && (pose===6 || pose===7) && assets['ember-actions']?.naturalWidth===2*CELL){
       return sprite('ember-actions',pose-6,x,y,CELL,flip);
@@ -108,9 +109,9 @@ export async function createWorld(canvas, assetNames = ASSETS) {
       }
       if(id==='luma')return sprite(id,2+Math.floor(motion.cycle*4),x,y,CELL,flip);
       const walk = walkPose(id, motion.cycle);
-      sprite(id, walk.frame, x, y, CELL, flip, walk.bands);
+      sprite(sheetId, walk.frame, x, y, CELL, flip, walk.bands);
     } else {
-      sprite(id, pose ?? 0, x, y, CELL, flip);
+      sprite(sheetId, pose ?? 0, x, y, CELL, flip);
     }
   }
 
@@ -141,12 +142,13 @@ export async function createWorld(canvas, assetNames = ASSETS) {
 
   function ambience(room, offset, clock, scene) {
     const ruins = room === 'ruins';
+    const ice = room === 'icecave';
     const region = REGIONS[room];
     for (let i = 0; i < 18; i++) {
       const angle = clock * (0.55 + i % 4 * 0.12) + i * 2.4;
       const x = 22 + (i * 71) % 391 - offset * (0.4 + i % 3 * 0.25) + Math.cos(angle) * 10;
       const y = 107 + (i * 43) % 269 + Math.sin(angle) * 6;
-      const palette = region?.color ?? (ruins || i % 3 === 0 ? CYAN : AMBER);
+      const palette = region?.color ?? (ruins || ice || i % 3 === 0 ? CYAN : AMBER);
       rect(palette[i % 3], x, y, i % 4 === 0 ? 3 : 2, 2);
     }
     // Drift leaves at two depths and ripple the pool below the path.
@@ -252,7 +254,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     const scene=scenery(state,pan);
     const {bloom,basin,threat,warning}=scene;
     const strike=attackBeat(state,reducedMotion);
-    const hero = player + (reducedMotion ? 0 : Math.round(beat * (
+    const hero = player + (fx === 'bito-repair' ? -18 : reducedMotion ? 0 : Math.round(beat * (
       fx === 'dodge' ? -facing * 19 : fx === 'attack' ? facing * 15 : fx === 'hurt' ? -facing * 7 : 0)));
 
     backdrop(room, pan);
@@ -322,6 +324,19 @@ export async function createWorld(canvas, assetNames = ASSETS) {
         sprite('mushroom',0,basin,GROUND);
         if(!awake)for(let i=0;i<9;i++)rect('#734944',basin-20+i*5,GROUND-6-Math.sin(i)*4,6,5);
         if(state.shrineDone&&!state.sideDone)sparks(basin,312,clock*.45,CYAN);
+        if(scene.workshopGate){
+          const entry=point(78);
+          // A copper cable pulses between the freed mushroom path and the side door.
+          rect('#5b443e',basin+8,GROUND-8,Math.max(0,entry-basin-18),3);
+          rect('#bf8055',basin+8,GROUND-8,Math.max(0,entry-basin-18),1);
+          rect('#282238',entry-14,GROUND-44,28,43);
+          rect('#57404d',entry-11,GROUND-42,22,40);
+          rect('#b47751',entry-9,GROUND-38,2,33);
+          rect('#b47751',entry+7,GROUND-38,2,33);
+          rect('#172334',entry-7,GROUND-35,14,29);
+          rect('#65e3d4',entry-2,GROUND-24,4,5);
+          for(let i=0;i<3;i++)rect(i===1?'#ecf7ff':'#80dfee',basin+12+((clock*30+i*17)%Math.max(1,entry-basin-24)),GROUND-12,3,2);
+        }
       }else if(!awake){
         // The disposable seal is distinct from the permanent altar at the exit.
         for(let i=-4;i<=4;i++){
@@ -338,7 +353,75 @@ export async function createWorld(canvas, assetNames = ASSETS) {
         if(scene.altar)sprite('altar',0,passage,GROUND);
         if(scene.brizna||scene.altar&&!state.shrineDone)sparks(passage,GROUND-14,clock*.3,CYAN);
       }
+    } else if(room==='workshop') {
+      const bench = point(59);
+      const repaired = state.bitoRepaired;
+      const repairing = fx === 'bito-repair';
+      // The coil is a separate world object; the droid sprite remains transparent and movable.
+      shadow(bench,GROUND,34);
+      rect('#201a2c',bench-19,GROUND-6,38,5);
+      rect('#67506a',bench-16,GROUND-11,32,5);
+      rect('#3b2d48',bench-12,GROUND-27,24,17);
+      rect('#a46557',bench-10,GROUND-27,20,3);
+      rect('#5a8191',bench-6,GROUND-24,12,12);
+      const charge = repairing ? progress : 0;
+      if (repaired || repairing) {
+        for(let i=0;i<5;i++){
+          const t=(clock*.45+i/5)%1;
+          rect(i%2?'#69dec9':'#f4c66e',bench-30+t*58,GROUND-38-Math.sin(t*Math.PI)*19,3,3);
+        }
+      }
+      if (repairing && !reducedMotion) {
+        const luna = bench-34;
+        sprite('velaria', progress < .55 ? 6 : 7, luna, GROUND-8, 55, false);
+        // One travelling wave visibly connects Velaria's reserve slot to the bobbin.
+        for(let i=0;i<5;i++){
+          const t=Math.max(0,Math.min(1,progress*1.45-i*.075));
+          rect(i%2?'#80dfee':'#ecf7ff',luna+(bench-luna)*t,GROUND-21-Math.sin(t*Math.PI)*18+i%2*4,3,3);
+        }
+      }
+      if (!state.party.includes('bito') || !repaired) {
+        const pose = repairing ? progress < .22 ? 0 : progress < .48 ? 1 : progress < .78 ? 7 : 3 : repaired ? 3 : 0;
+        sprite('bito',pose,bench,GROUND,CELL,false);
+      }
+      // A warm work lamp is lit by the repaired core and persists on re-entry.
+      const lamp='#d5a265';
+      rect('#31263a',72,265,28,25);
+      rect(lamp,80,271,12,13);
+      rect(repaired||repairing?'#f7c66e':'#5c4b60',83,274,6,8);
+      if(repaired||repairing)sparks(86,283,clock*.4,AMBER,.55);
+    } else if(room==='icecave') {
+      const pool=235-pan;
+      rect('#203a52',pool-45,GROUND-4,90,7);
+      rect('#5d9fb4',pool-25,GROUND+1,50,2);
+      const frost=state.iceBonded?state.iceBreathLearned?6:state.iceGuardLearned?4:3:
+        state.iceWaited?3:Math.floor(clock*1.7)%2;
+      if(!state.iceBonded || !party.includes('frost')){
+        const dragon=235-pan;
+        shadow(dragon,GROUND,40);
+        sprite('frost-dragon',frost,dragon,GROUND,70,false);
+        if(fx==='ice'){
+          for(let i=0;i<8;i++)rect(i%2?CYAN[1]:CYAN[2],dragon+(i-4)*5,GROUND-30-Math.sin(progress*Math.PI)*13,3,3);
+        } else if(!state.iceWaited){
+          rect('#88e6ec',dragon+21,GROUND-39,4,4);
+          rect('#d9faff',dragon+22,GROUND-38,1,1);
+        }
+      }
+      // The deeper crystal is the practice target for the joined dragon.
+      if(state.iceBonded){
+        const crystal=350-pan;
+        for(let i=0;i<5;i++)rect(i%2?'#4f95b4':'#a7eaf0',crystal-7+i*3,GROUND-44+i*5,4,8);
+      }
     } else {
+      if(room==='ruins' && state.door && !state.iceBonded){
+        const seam=136-pan;
+        for(let i=0;i<6;i++){
+          const y=286+i*8,w=9+(i%3)*3;
+          rect('#18263a',seam-w,y,w*2,7);
+          rect('#4c91a8',seam-w+4,y+3,w*2-8,2);
+        }
+        for(let i=0;i<5;i++)rect(i%2?'#7bcbdc':'#d9f8ee',seam-13+i*7,308+(i%3)*4,3,3);
+      }
       const strikingBasin = fx === 'fire' && phase === 'explore';
       brazier(basin, lit && (!strikingBasin || reducedMotion || progress > 0.7), bob);
       if(scene.rival)foe('wolf');
@@ -359,13 +442,16 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     }
 
     for (const id of party) {
+      if (id === 'velaria' && room === 'workshop' && fx === 'bito-repair') continue;
       const cx = companion(id);
       const floats = id === 'velaria';
-      const strip=id+'-stride';
+      const strip=id==='frost'?'frost-walk':id+'-stride';
       const grounded=(id==='rumbar'||id==='tizara')&&assets[strip]?.naturalWidth===640;
       const nimboGrounded=id==='nimbo'&&assets['nimbo-walk']?.naturalWidth===16*CELL;
+      const frostGrounded=id==='frost'&&assets['frost-walk']?.naturalWidth===16*CELL;
+      const bitoGrounded=id==='bito'&&assets['bito-walk']?.naturalWidth===16*CELL;
       let foot=0;
-      if(grounded||nimboGrounded){
+      if(grounded||nimboGrounded||frostGrounded||bitoGrounded){
         const last=strides.get(id),here=cx+pan;
         if(last && last.room===room && time>=last.time && Math.abs(here-last.here)<16){
           foot=last.foot;
@@ -411,16 +497,29 @@ export async function createWorld(canvas, assetNames = ASSETS) {
         sprite('nimbo-walk',Math.floor(foot*16),cx,GROUND,CELL,facing<0);
         continue;
       }
+      if(frostGrounded && walking && !reacts && !listens){
+        sprite('frost-walk',Math.floor(foot*16),cx,GROUND,CELL,facing<0);
+        continue;
+      }
+      if(bitoGrounded && walking && !reacts && !listens){
+        sprite('bito-walk',Math.floor(foot*16),cx,GROUND,CELL,facing<0);
+        continue;
+      }
       // A hovering insect must keep beating its wings even at rest.
       if(floats&&!walking&&!reacts&&!listens&&!reducedMotion&&assets['velaria-walk']?.naturalWidth===16*CELL){
         sprite('velaria-walk',Math.floor(clock*32)%16,cx,GROUND-57-bob,CELL,phase==='complete'||facing<0);
         continue;
       }
       const nimboPose = id === 'nimbo' && fx === 'guard' ? 3 : id === 'nimbo' && fx === 'nimbo-look' ? 6 : id === 'nimbo' && fx === 'nimbo-greet' ? 7 : null;
-      actor(id, nimboPose ?? (listens ? 6 : reacts ? 7 : walking ? null : idle),
+      const bitoPose = id === 'bito' && fx === 'bito-repair' ? (progress < .22 ? 0 : progress < .48 ? 1 : progress < .78 ? 7 : 3)
+        : id === 'bito' && fx === 'bito-greet' ? 3
+        : id === 'bito' && caster === 'bito' ? Number(state.cast.at(-1)) === 0 ? 3 : Number(state.cast.at(-1)) === 1 ? 6 : 7
+        : id === 'bito' && fx === 'guard' ? 6 : null;
+      const frostPose=id==='frost'?(caster&&caster==='frost'?state.cast.endsWith(':1')?5:6:reacts?4:idle):null;
+      actor(id, bitoPose ?? frostPose ?? nimboPose ?? (id==='bito' ? 2 : listens ? 6 : reacts ? 7 : walking ? null : idle),
         cx, GROUND - (floats ? 57 + bob + lift : 0), floats && phase === 'complete' ? true : facing < 0, motion);
     }
-    const examining = ['inspect', 'guard', 'shield'].includes(fx) || phase === 'choice';
+    const examining = ['inspect', 'guard', 'shield','bito-repair'].includes(fx) || phase === 'choice';
     const reacting = ['attack', 'dodge', 'hurt', 'win', 'open'].includes(fx) || phase === 'complete';
     shadow(hero, GROUND, 45);
     actor('hero', examining ? 6 : reacting ? 7 : walking ? null : idle,
@@ -433,7 +532,11 @@ export async function createWorld(canvas, assetNames = ASSETS) {
       drawCast(rect, cast, companion(casterFor(cast)), hero, threat, GROUND, stage, reducedMotion);
     }
     if (caster) return;
-    if (fx === 'listen' || fx === 'charge') {
+    if (fx === 'bito-repair' && room === 'workshop') {
+      const bench=point(59), luna=bench-34;
+      if(!reducedMotion)impact(rect,bench,GROUND-31,progress, ['#5366a9','#80dfee','#ecf7ff']);
+      // Brasa's position shifts toward the bobbin above while the pulse resolves.
+    } else if (fx === 'listen' || fx === 'charge') {
       sparks(companion('rumbar'), GROUND - (fx === 'listen' ? 16 : 32), clock, AMBER);
       if (fx === 'charge') sprite('pulse', 0, companion('rumbar'), GROUND + 5, 44);
     } else if (fx === 'wave') {
@@ -468,6 +571,12 @@ export async function createWorld(canvas, assetNames = ASSETS) {
       const x = party.includes('nimbo') && fx === 'guard' ? companion('nimbo') : trail ? bloom : region && phase === 'explore' ? basin : hero + 28;
       sprite('shield', 0, x, GROUND + 2, fx === 'shield' ? 65 : 49);
       sparks(x, party.includes('nimbo') && fx === 'guard' ? GROUND - 36 : 326, clock, CYAN);
+    } else if (fx==='ice' && room==='ruins') {
+      const seam=136-pan;
+      for(let i=0;i<8;i++){
+        const y=302+(i%4)*8, x=seam+(i-4)*6;
+        rect(i%2?CYAN[1]:CYAN[2],x,y-Math.round(progress*7),3,3);
+      }
     } else if (fx === 'attack' || fx === 'hurt' || fx === 'dodge' || fx === 'win') {
       sparks(fx === 'attack' ? threat - 14 : hero, GROUND - 23, clock, fx === 'hurt' ? DANGER : fx === 'dodge' ? CYAN : AMBER, 1.6);
     }

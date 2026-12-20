@@ -45,7 +45,14 @@ export function habitat(rect,id,x,y,phase,calm,reduced){
 
 export function trailEffect(rect,id,x,y,cycle,dir,water){
   const t=(cycle*2)%1;
-  if(id==='nimbo'){
+  if(id==='frost'){
+    // Frost leaves one quiet, short-lived crystal trace on a grounded contact.
+    if(t<.16){
+      const spread=Math.round(3*t/.16);
+      rect('#4a8fb0',x-dir*(7+spread),y-1,4+spread,2);
+      rect('#b8eff1',x-dir*(9+spread),y-4,2,2);
+    }
+  }else if(id==='nimbo'){
     // Nimbo's feet echo a grounded biped cycle: a small cue lands on contact.
     // Stone/soil sheds two dim grains; shallow water spreads a quiet teal ring.
     if(t<.16){

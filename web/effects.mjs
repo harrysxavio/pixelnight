@@ -3,12 +3,16 @@ const EMBER = ['#ae4353', '#ff8a54', '#fff1ad'];
 const MINT = ['#327d92', '#67e0b6', '#d6ffce'];
 const MOON = ['#5366a9', '#80dfee', '#ecf7ff'];
 const LILAC = ['#7e509e', '#c2a3fe', '#fff0ff'];
+const FROST = ['#315e91', '#63c9e4', '#e4fbff'];
+const COPPER = ['#35436e', '#b8784f', '#87e8d3'];
 const mix = (a, b, t) => a + (b - a) * t;
 const CASTS = {
   luma:[MINT,MOON,LILAC],
   rumbar: [STONE, LILAC, MINT],
   tizara: [EMBER, MINT, EMBER],
   velaria: [MOON, LILAC, MOON],
+  frost: [FROST, [FROST[0], '#7ce7ed', '#ecffff'], ['#4775bd', '#9ceaff', '#ffffff']],
+  bito: [COPPER, COPPER, ['#315f72', '#74dfcf', '#f6d17a']],
 };
 
 export function casterFor(cast) {
@@ -25,7 +29,7 @@ export function drawCast(rect, cast, source, hero, enemy, ground, progress, redu
   const p = reduced ? 0.76 : progress;
   const charge = 0.20, contact = 0.58, release = 0.83;
   const casterY = ground - (id === 'velaria' ? 74 : 30);
-  const defensive = (id === 'velaria' || id === 'luma') && slot !== 1;
+  const defensive = (id === 'velaria' || id === 'luma' || id === 'frost') && (id === 'frost' ? slot === 1 : slot !== 1) || id === 'bito' && slot > 0;
   const target = defensive ? hero + 5 : enemy;
   const targetY = ground - (defensive ? 32 : 30);
   const dir = Math.sign(target - source) || 1;
@@ -96,6 +100,22 @@ export function drawCast(rect, cast, source, hero, enemy, ground, progress, redu
         diamond(front - dir * i * 6, y + i * (t - .5) * 4, 3 + slot - i % 3, palette[2 - i % 3]);
       }
       particles(front, y, 2, 9, .85, t * 4);
+    } else if (id === 'bito' && slot === 0) {
+      for (let i=0;i<5;i++) diamond(mix(source,front,(i+1)/5),mix(casterY,targetY,t)-i*3,5, palette[i%3]);
+      glint(front,targetY,7,light);
+    } else if (id === 'bito' && slot === 2) {
+      for (let i=0;i<7;i++) diamond(front-i*5,targetY+(i%2?5:-5),4, palette[i%3]);
+    } else if (id === 'frost' && slot === 0) {
+      for (let i = 0; i < 8; i++) {
+        const u = Math.max(0, t - i * .055);
+        const x = mix(source, front, u);
+        diamond(x, mix(casterY, targetY, u) + Math.sin(i + t * 8) * 5, 4 - i % 2, palette[i % 3]);
+      }
+    } else if (id === 'frost' && slot === 2) {
+      for (let i = 0; i < 5; i++) {
+        const u = Math.max(0, t - i * .045);
+        diamond(mix(source, front, u), mix(casterY, targetY, u) + (i - 2) * 5, 5 + i % 2, palette[i % 3]);
+      }
     } else {
       const y = mix(casterY, targetY, t);
       for (let i = 0; i < 6; i++) {
@@ -134,6 +154,23 @@ export function drawCast(rect, cast, source, hero, enemy, ground, progress, redu
       rect(mid, x - 2, ground - height + 2, 4, height - 2);
       glint(x, ground - height, 3);
     }
+  } else if (id === 'bito' && slot === 0) {
+    for(let i=0;i<4;i++)arc(enemy-dir*i*3,targetY,15+i*5,8+i*3,palette[i%3]);
+    glint(enemy,targetY,7,light);
+  } else if (id === 'bito' && slot === 1) {
+    shield(hero,ground-30,31,mid);arc(hero,ground-30,24,30,light,10,10);
+  } else if (id === 'bito' && slot === 2) {
+    shield(hero,ground-30,28,dark);arc(hero,ground-30,22,29,light,9,12);
+    for(let i=0;i<5;i++)diamond(enemy-dir*i*8,targetY+(i%2?6:-6),5,mid);
+  } else if (id === 'frost' && slot === 0) {
+    for(let i=0;i<9;i++)diamond(enemy-dir*i*6,targetY+Math.sin(i*1.3)*7,5-i%3,palette[i%3]);
+    glint(enemy,targetY,8,light);
+  } else if (id === 'frost' && slot === 1) {
+    shield(hero,ground-30,30,dark);arc(hero,ground-30,22,29,light,9,9);
+    for(let i=-3;i<=3;i++)diamond(hero+i*8,ground-24-Math.abs(i)*5,3,mid);
+  } else if (id === 'frost' && slot === 2) {
+    for(let i=-2;i<=2;i++){diamond(enemy+i*10,targetY-6,8,mid);rect(light,enemy+i*10-2,targetY+2,5,13);}
+    glint(enemy,targetY-2,6,light);
   } else if (id === 'tizara' && slot === 0) {
     for (let i = 0; i < 6; i++) diamond(enemy - dir * i * 7, targetY + 2 * i, 12 - i, palette[i % 3]);
     diamond(enemy, targetY, 6, light);

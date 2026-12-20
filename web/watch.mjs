@@ -20,6 +20,8 @@ const friends = {
   rumbar: ['Rúmbar', 'Oye raíces ocultas.', 'Su Latido abre la raíz sellada automáticamente. Caminá hacia el arco con Rúmbar en el grupo.'],
   tizara: ['Tizara', 'Enciende brasas.', 'Frente al brasero, tocá Inclinar o pulsá T para simular el giro del reloj.'],
   velaria: ['Velaria', 'Revela rastros.', 'Volvé con ella a la flor del sendero para descubrir un recuerdo.'],
+  frost: ['Nival', 'Dragón de hielo pequeño.', 'Tiene miedo de las voces fuertes. El aliento de escarcha demora ataques; el manto protege; las agujas golpean con fuerza.'],
+  bito: ['Bito', 'Autómata de taller.', 'Golpe de llave, Placa plegable y Carga de retorno. Acompaña a Brasa cuando hay un espacio libre.'],
 };
 const sprite = id => `<span class="sprite" style="background-image:url(./assets/${id}.png)"></span>`;
 const icons = {inspect:'lens',journal:'book',creatures:'paw'};
@@ -48,7 +50,7 @@ function menu(s, name) {
   const back = btn('back', '‹ Volver');
   const active = s.party.includes(focusFriend);
   const [title, , description] = friends[focusFriend];
-  const locked = focusFriend === 'velaria' && !s.rescued;
+  const locked = focusFriend === 'velaria' && !s.rescued || focusFriend === 'frost' && !s.iceBonded || focusFriend === 'bito' && !s.bitoRepaired;
   switch (name) {
     case 'intro': case 'whisper': return prologue(name,btn);
     case 'story':return modal(s.story.title,`<p>${s.story.text}</p>`+s.story.options.map(o=>btn(o.id,o.label)).join(''));
@@ -59,12 +61,12 @@ function menu(s, name) {
       '<p>Flechas o A/D para caminar. E para actuar, T para simular la inclinación. P para pausar.</p><p>En combate: 1 esquiva, 2 defensa, 3 ataque y 4–6 llaman a tus criaturas en orden. Q abre la pausa táctica. Comparten recarga.</p>' + back);
     case 'reset': return modal('¿Empezar de cero?', '<p>Se reemplazará el progreso de esta aventura en este navegador.</p>' + btn('new','Sí, nueva partida') + back);
     case 'creatures': {
-      const list = Object.entries(friends).filter(([id])=>id!=='luma'||s.befriended).map(([id,[label,hint]]) => btn(id, sprite(id) + `<span>${label}<small>${hint}</small></span>`, focusFriend === id ? 'selected' : '')).join('');
+      const list = Object.entries(friends).filter(([id])=>id!=='luma'||s.befriended).filter(([id])=>id!=='frost'||s.iceBonded).filter(([id])=>id!=='bito'||s.bitoRepaired).map(([id,[label,hint]]) => btn(id, sprite(id) + `<span>${label}<small>${hint}</small></span>`, focusFriend === id ? 'selected' : '')).join('');
       return modal('Criaturas', row(`<div class="list">${list}</div><div class="portrait">${sprite(focusFriend)}${title}<small>${locked ? 'Sin rescatar' : `Nv. ${s.levels[focusFriend]} · ${active ? 'En el grupo' : 'En reserva'}`}</small></div>`) + row(back + btn('details','Detalles')));
     }
     case 'details': return modal(title, `<div class="portrait">${sprite(focusFriend)}</div><p>${description}</p>` +
       (locked ? '' : `<div class="known">Nivel ${s.levels[focusFriend]} · ${SKILLS[focusFriend].slice(0,s.levels[focusFriend]).map(spell=>spell.name).join(' · ')}</div>`) +
-      (locked ? '<p>Encontrala en las ruinas.</p>' : s.phase === 'battle' ? '<p>Grupo fijo durante el combate.</p>' : active && s.party.length === 1 ? '<p>Necesitás al menos un compañero.</p>' : !active && s.party.length===3?'<p>Grupo lleno. Pasá a alguien a reserva.</p>': btn('toggle', active ? 'Dejar en reserva' : 'Sumar al grupo')) + btn('creatures','‹ Criaturas'));
+      (locked ? `<p>${focusFriend==='frost'?'Encontralo en la cueva bajo las ruinas.':focusFriend==='bito'?'Reparalo en el taller del puente viejo con el Pulso lunar de Velaria.':'Encontrala en las ruinas.'}</p>` : s.phase === 'battle' ? '<p>Grupo fijo durante el combate.</p>' : active && s.party.length === 1 ? '<p>Necesitás al menos un compañero.</p>' : !active && s.party.length===3?'<p>Grupo lleno. Pasá a alguien a reserva y después sumá a Bito.</p>': btn('toggle', active ? 'Dejar en reserva' : 'Sumar al grupo')) + btn('creatures','‹ Criaturas'));
     case 'journal': {
       const tabs = `<div class="book-tabs"><button data-id="page:trail" aria-pressed="${journalPage === 'trail'}">El Umbral</button><button data-id="page:quests" aria-pressed="${journalPage === 'quests'}">Nuevas misiones</button></div>`;
       if (journalPage === 'quests') return modal('Diario de misiones', tabs + loadout.journal(s) + back);
