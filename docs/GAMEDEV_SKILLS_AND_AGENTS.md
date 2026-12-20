@@ -12,3 +12,4 @@ Desde [AGENTS.md](../AGENTS.md), combina solo las filas necesarias. Una habilida
 | Recorrido integral y controles | [Navegador](../.agents/skills/guardianes-browser-acceptance/SKILL.md) | Teclado, táctil, pausa y reinicio aislado |
 
 El responsable combina diseño y ejecución. Para nuevas integraciones consulta [decisiones externas](SKILL_DECISION.md).
+[Dirección del juego](../agents/guardianes-game-director.md) · [Movimiento e interacción por anatomía](MOVIMIENTO_Y_ENTORNO.md)

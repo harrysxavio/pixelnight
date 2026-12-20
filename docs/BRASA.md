@@ -22,3 +22,6 @@ Referencias de construcción y pliegues: https://animation.monmouth.edu/instruct
 Se actualizan pelo, capa bordada, lino y bufanda. Se mantienen trackFootfall, cámara y amplitud de las piernas durante la marcha. Las dos acciones usan una tira separada. La [hoja de poses](Cobre-4x4.png) es de consulta.
 
 Se compararon las filas locales 68–79 de las 50 celdas RGBA contra el maestro anterior y coincidieron. Las filas superiores incluyen la nueva tela. Se renderizaron 240 muestras en Canvas de Node, con desplazamiento a ambos lados. Pendientes la evaluación visual de Cobre por el propietario, la interacción en navegador y el reloj físico.
+## Ámbar
+
+El generador ahora necesita art-source/brasa.png. Integra el perfil ilustrado y detalles de tela, bolso y latón. Las filas 65 a 79 de las 50 celdas coinciden con la versión bb240a4. Para revisar usa [movimiento y entorno](MOVIMIENTO_Y_ENTORNO.md).

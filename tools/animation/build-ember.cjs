@@ -1,6 +1,9 @@
 // Original 80px cel drawings. Coordinates are relative to the waist and floor.
 const {createCanvas,Path2D,loadImage}=require('@napi-rs/canvas'),fs=require('fs')
 // Draw close-ups directly from paths. The default export stays at native game size.
+;(async()=>{
+// One painted profile follows the original stabilized neck, including action cels.
+const portrait=await loadImage('art-source/brasa.png')
 const scale=process.argv.includes('--portrait')?3:1, cell=80*scale
 const N=48, sheet=createCanvas(cell*(N+2),cell),frames=[],{sin,cos,PI}=Math
 for(let i=0;i<N+4;i++){
@@ -61,6 +64,9 @@ shape(`M-10 -38 Q-17 -26 -29 ${-23+f} L-26 ${-19+f} L-22 ${-22+f} L-22 ${-17+f} 
 shape(`M-11 -36 Q-18 -26 -29 ${-24+f} Q-19 -25 -11 -36`,'#ffba6d')
 line(-23,-23+f,-19,-26+f*.55,1,'#cc815d')
 dot(-24,-23+f,.86,'#ffdc90')
+// Narrow seam follows the hem, with cooler recessed folds.
+shape(`M-28 ${-26+f} Q-21 -28 -14 -35 Q-18 -29 -28 ${-26+f}`,'#e78454')
+for(let j=0;j<4;j++)dot(-25+j*2,-24-j*1.1+f*(1-j*.15),.53,'#ffdb92')
 // Far sleeve, fingers and hanging lantern.
 let L=inspect?20:16+1.9*sw,H=inspect?-28:react?-37:-32+(idle?0:.8*sin(2*p-1))
 line(4,-41,L-5,H-2,7,ink);line(4,-41,L-5,H-2,5,'#925841');line(L-5,H-2,L,H,5,ink);dot(L,H,2.4,skin)
@@ -70,6 +76,8 @@ shape('M-4 6 L4 6 L3 12 L-3 12Z','#ff921f');dot(0,9,2.6,shine);dot(.4,9,1.5,'#ff
 line(-3,7,-2.6,12,.85,'#83432a');line(3,7,2.6,12,.85,'#83432a')
 line(-3,5,1,4,.85,'#ffd37c');dot(-1,9,.9,'#fffceb')
 line(-4,6,4,6,1,ink);line(-4,13,4,13,1.5,ink);line(-2,4,2,4,1,gold)
+shape('M-4 5 L0 2 L4 5Z',ramp(-4,4,4,5,'#914135','#fbb05e','#633244'),.6)
+line(0,7,2,10,.65,'#fff3bd');dot(-3,5,.7,shine)
 line(-3,14,3,14,.85,'#d78e46');g.restore();g.restore()
 leg(true)
 g.translate(sway,lift)
@@ -86,12 +94,16 @@ g.save();g.translate(-12,-44+(idle?0:sin(2*p-1.7)*.9))
 shape('M-6 -3 Q-10 12 -3 13 L4 11 L5 -3Z','#733c35',1.5)
 for(let [r,col] of [[7,ink],[5.8,'#ab6947'],[4.5,'#683c36'],[3.4,'#d18b52'],[2.1,'#844832'],[1,'#f3b46b']])dot(-1,0,r,col)
 g.restore()
+// Leather straps, cloth folds and buckle highlights.
+line(-16,-43,-17,-35,2,'#3e2534');line(-15,-43,-16,-35,.8,'#d99154')
+for(let j=0;j<3;j++)dot(-13+j*2,-26+.4*j,.5,'#df985c')
+shape('M3 -41 L7 -39 L7 -34 L5 -37 L3 -35Z','#d39158')
 // Sleeve silhouette bends at a soft elbow.
 let ex=-2-4*sw,ey=-36+.6*sw,wx=-1-9*sw,wy=-27-3*sw*sw
 // Inspection reaches forward, reaction raises the free hand.
 if(inspect){ex=4;ey=-35;wx=10;wy=-29}
 if(react){ex=-5;ey=-36;wx=5;wy=-41}
-line(-2,-43,ex,ey,9,ink);line(-2,-43,ex,ey,7,'#cda68b');line(ex,ey,wx,wy,7,ink);line(ex,ey,wx,wy,5,'#433045')
+line(-2,-43,ex,ey,9,ink);line(-2,-43,ex,ey,7,ramp(ex-4,ey,ex+4,ey,'#78404a','#ddb184','#ffe4aa'));line(ex,ey,wx,wy,7,ink);line(ex,ey,wx,wy,5,'#433045')
 line(ex+.8,ey,wx+.8,wy,3,'#814137')
 line(ex+1.6,ey,wx+1.6,wy,1,'#c97643')
 line(ex-2,ey,ex+2,ey-1,2,'#ffdfa1');dot(wx,wy,3.4,ink);dot(wx,wy,2.5,skin);dot(wx+.7,wy-.6,1.5,'#ffdfac')
@@ -105,27 +117,10 @@ line(-9,-45,-4,-44,.9,'#f27b42')
 line(-10,-39,0,-44,1.2,'#ffc678')
 dot(-6,-41,1.45,'#f9b55d')
 g.translate(1-sway*.5,idle?0:-.53*cos(2*p-.5))
-// Night-lit hair silhouette with loose strands, ear and warm bounce light.
-shape('M-9 -50 L-15 -53 L-12 -55 Q-17 -56 -17 -61 L-13 -60 L-15 -66 L-10 -65 Q-9 -70 -14 -71 Q-8 -73 -5 -70 L-3 -74 L1 -71 Q6 -74 12 -70 L10 -69 Q16 -67 16 -61 L13 -62 L12 -55 L3 -49 L-4 -47Z',ramp(-4,-72,1,-50,'#65485a','#39263c','#251929'),1.4)
-shape('M-14 -65 Q-7 -62 -5 -69 L-3 -72 L0 -69 Q6 -73 11 -70 Q1 -70 -2 -64 Q-6 -60 -14 -65Z','#745065')
-shape('M-14 -59 Q-9 -56 -3 -62 Q-3 -55 -10 -55Z','#613342')
-shape('M-11 -71 L-6 -70 L-3 -73 L0 -71 Q5 -74 11 -70 Q4 -72 0 -70 L-3 -71 L-5 -68Z','#e6b3a0')
-shape('M-3 -53 L0 -59 L8 -65 L12 -62 L12 -56 L14 -54 L12 -53 Q12 -47 5 -48 L1 -50 L0 -47 L-5 -48Z','#d88059',1.25)
-shape('M2 -57 L8 -63 L12 -60 L12 -55 L14 -54 L12 -53 Q12 -47 5 -49 L3 -51Z',skin)
-shape('M-5 -58 Q1 -63 0 -67 Q12 -72 15 -62 L10 -64 L6 -58 L6 -61 L2 -57 L1 -53 L-1 -57 L-5 -54Z','#312033')
-shape('M1 -66 Q7 -71 13 -65 L9 -66 L6 -63 L7 -66 L1 -62Z','#69414a')
-// Loose curls pick up cool sky light above the copper reflections.
-shape('M-15 -63 Q-7 -64 -4 -70 Q-6 -63 -11 -62 L-8 -62 Q-12 -59 -15 -63','#50304c')
-shape('M-12 -66 Q-6 -64 -3 -71 Q-3 -65 -12 -66 M-7 -63 Q-1 -65 1 -70 Q1 -65 -7 -63','#aa7480')
-shape('M-13 -58 Q-7 -57 -3 -63 Q-5 -57 -13 -58 M-10 -54 Q-6 -54 -3 -58 L-5 -53Z','#814338')
-shape('M-2 -64 Q3 -73 11 -68 Q4 -69 -2 -64 M7 -67 Q12 -68 14 -63 L10 -66Z','#9d5940')
-line(-12,-68,-9,-67,.85,'#db9981');line(-4,-71,-2,-72,.75,'#d2adbb')
-shape('M-4 -57 Q1 -58 4 -64 L3 -59 L0 -55Z','#402033')
-dot(-.6,-54,2.35,'#ad5444');dot(0,-54,1.65,skin)
-dot(6,-54,1.5,'#ee8d69');shape('M6 -58 Q9 -60 11 -58 L11 -54 L7 -54Z','#fff3d4')
-line(9.5,-58,9.5,-55,2.65,'#382032');dot(9.6,-55,1,'#925035')
-line(6.7,-58.4,10.6,-59,1.2,ink);dot(9,-58,.82,'#fffddd');dot(12,-54.2,.6,'#ffe6b5')
-line(7,-60,10,-60.5,1.1,'#5b2f36');line(9,-51.9,11,-51.3,.9,'#873e36')
+g.imageSmoothingQuality='high'
+shape('M-5 -54 L4 -53 L4 -47 L-5 -46Z','#b96244',1.3)
+g.drawImage(portrait,-21,-76,37,32)
+shape('M-11 -48 Q-5 -46 4 -48 L7 -46 Q-5 -43 -11 -48Z','#c85439',.75)
 dot(5,-46,2.3,ink);dot(5,-46,1.8,gold);dot(5,-46,1.15,'#68cfcf');dot(4.7,-46.4,.55,shine)
 frames.push(c)
 if(i<50)sheet.getContext('2d').drawImage(c,i*cell,0)
@@ -144,3 +139,5 @@ fs.writeFileSync('ember-actions.png',actions.toBuffer('image/png'))
 fs.writeFileSync('hero-ember.png',sheet.toBuffer('image/png'))
 
 }
+
+})()

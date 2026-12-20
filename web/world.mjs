@@ -20,8 +20,7 @@ const DANGER = ['#742840', '#e9624e', '#ffbb73'];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const between = (a, b, amount) => a + (b - a) * amount;
 
-// Encounter poses indexed from zero. Keep warning and hit states available.
-const gestures = {luma:[0,0,0,1,6,6,1,0,0,1,7,7,1,0],mora:[0,1,2,3,4,5],warden:[0,0,0,1,2,2,3,1,0,0]};
+import { encounterPose, habitat, trailEffect } from './habitat.mjs';
 function loadAsset(name) {
   return new Promise(resolve => {
     const image = new Image();
@@ -234,7 +233,10 @@ export async function createWorld(canvas) {
     trackFootfall(room,x,time,player+pan,canWalk && !reducedMotion);
     const companion = id => id === 'velaria' && phase === 'complete'
       ? clamp(player + 56, 0, 379)
-      : id==='luma' ? (party.includes('rumbar')&&party.includes('tizara')?Math.max(23,motion.follow('rumbar')-47):motion.follow(party.includes('rumbar')?'tizara':'rumbar')) : motion.follow(id);
+      : party.includes('luma')&&party.includes('rumbar')&&party.includes('tizara')
+        ? player-Math.min((player-19)/3,49)*({tizara:1,rumbar:2,luma:3}[id])
+      : id==='luma' ? motion.follow(party.includes('rumbar')?'tizara':'rumbar')
+      : id==='tizara' && !party.includes('rumbar') && !party.includes('luma') ? motion.follow('velaria') : motion.follow(id);
     const idle = Math.floor(clock * 2) % 2;
     const beat = Math.sin(progress * Math.PI);
     const bob = Math.round(Math.sin(clock * 4) * 3);
@@ -265,14 +267,14 @@ export async function createWorld(canvas) {
       const calm=state[flag];
       const bx=beast==='warden'?threat:point(59);
       if(warning)dangerZone(bx);
-      const lift=beast==='mora'?(calm?106:34)+bob:0;
+      const lift=beast==='mora'?(calm?106:34):0;
       if(!(beast==='luma' && calm)){
         shadow(bx,GROUND,40);
-        const seq=gestures[beast] || [0,1];
-        const pose=warning?6:fx==='hurt'?7:reducedMotion?0:seq[Math.floor(clock*(beast==='mora'?9:5))%seq.length];
-        sprite(beast,pose,bx,GROUND-lift,calm?62:CELL,beast==='luma');
+        const {pose,phase:step}=encounterPose(beast,clock,calm,warning,fx==='hurt',reducedMotion);
+        habitat(rect,beast,bx,GROUND-lift,step,calm,reducedMotion||warning||fx==='hurt');
+        sprite(beast,pose,bx,GROUND-lift,calm?62:CELL,beast!=='warden');
       }
-      sparks(bx,GROUND-26-lift,clock*.45,calm?CYAN:warning?DANGER:AMBER);
+      if(!calm||beast!=='luma') sparks(bx,GROUND-26-lift,clock*.45,calm?CYAN:warning?DANGER:AMBER);
     } else if (region) {
       const strikingMarker = !caster && phase === 'explore' && ['wave', 'fire'].includes(fx);
       const awake = state.challenge && (!strikingMarker || reducedMotion || progress >= .7);
@@ -328,8 +330,17 @@ export async function createWorld(canvas) {
           || floats && (fx === 'shield' || phase === 'complete' && fx === 'fire') || fx === 'win';
       const lift = floats && phase === 'complete' && fx === 'win' && !reducedMotion ? Math.round(beat * 10) : 0;
       shadow(cx, GROUND, floats ? 24 : 43);
+      if(walking&&!reacts&&!listens){
+        const offset={rumbar:4,tizara:9,velaria:13,luma:6}[id];
+        trailEffect(rect,id,cx,GROUND-(floats?57+bob:0),motion.cycle+offset/16,facing,room==='ford');
+      }
+      // A hovering insect must keep beating its wings even at rest.
+      if(floats&&!walking&&!reacts&&!listens&&!reducedMotion&&assets['velaria-walk']?.naturalWidth===16*CELL){
+        sprite('velaria-walk',Math.floor(clock*32)%16,cx,GROUND-57-bob,CELL,phase==='complete'||facing<0);
+        continue;
+      }
       actor(id, listens ? 6 : reacts ? 7 : walking ? null : idle,
-        cx, GROUND - (floats ? 57 + bob + lift : id==='luma' && party.includes('rumbar') && party.includes('tizara') && player<180 ? Math.round((180-player)*.19):0), floats && phase === 'complete' ? true : facing < 0, motion);
+        cx, GROUND - (floats ? 57 + bob + lift : 0), floats && phase === 'complete' ? true : facing < 0, motion);
     }
     const examining = ['inspect', 'guard', 'shield'].includes(fx) || phase === 'choice';
     const reacting = ['attack', 'dodge', 'hurt', 'win', 'open'].includes(fx) || phase === 'complete';

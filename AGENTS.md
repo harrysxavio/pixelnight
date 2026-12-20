@@ -8,6 +8,8 @@ Lee primero este archivo. Objetivo: que Nixon explore, descubra y rescate criatu
 
 Abre [los tres modelos aprobados](docs/Canon.png) y [la guía](docs/ARTE.md) antes de dibujar. Conserva Rúmbar, Tizara y Velaria. El [elenco](docs/Elenco.png) muestra también candidatos en revisión. Usa sombra violeta, contorno fino de color, volumen por grupos de píxeles, luz lunar superior y acentos cálidos localizados. Evita iconos planos, filtros de relieve y halos que borren el perfil. En fondos y controles reduce el contraste detrás de las caras.
  
+Antes de animar consulta [movimiento por anatomía y entorno](docs/MOVIMIENTO_Y_ENTORNO.md). Define los apoyos, la señal física y la consecuencia visible. Conserva las poses ilustradas y sincroniza los efectos con el reloj de juego o la distancia recorrida.
+
 Produce primero una pose a escala real junto al trío. Comprueba silueta, mirada, material y gesto. Después anima con poses completas, conserva los apoyos aprobados y revisa tres ciclos con el cierre, el espejo y el modo de movimiento reducido. Entrega imagen y movimiento desde las texturas reales. Declara las comprobaciones pendientes. Una propuesta solo pasa a referencia tras aprobación expresa.
 
 ## Antes de editar
