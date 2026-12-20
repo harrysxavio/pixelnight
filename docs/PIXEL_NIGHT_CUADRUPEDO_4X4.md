@@ -1,5 +1,5 @@
 # Pixel Night — guía maestra de caminata cuadrúpeda lateral 4×4
-**Versión 1.0 · 19-12-2026 · Referencia para bestias terrestres de cuatro patas**
+**Versión 1.1 · 19-12-2026 · Referencia para bestias terrestres de cuatro patas**
 
 ## 1. Uso y alcance
 Guía de planificación para crear una caminata lateral en un plano de juego para un cuadrúpedo de anatomía mamífera. Define una secuencia genérica de cuatro apoyos y 16 dibujos que pueden organizarse en atlas 4 columnas × 4 filas. La lámina asociada es un **diagrama de bloqueado**, no arte final ni modelo de anatomía específico.
@@ -38,22 +38,22 @@ En la tabla: PD/AD/PI/AI son posteriores derecha, anterior derecha, posterior iz
 
 | F | PD | AD | PI | AI | Regla visual del cuadro |
 |---|---|---|---|---|---|
-| 01 | C/A | A | A | O | Contacta PD; recibe peso sin mover el pie tras el contacto. |
-| 02 | A | A | A | O | Carga PD, cuerpo comienza a pasar sobre la base de apoyo. |
-| 03 | A | A | O | O | PI libera apoyo y recoge; hombro/pelvis estabilizan el tronco. |
-| 04 | A | A | O | O | AD prepara el contacto siguiente; no elevar el cuerpo como salto. |
-| 05 | A | C/A | O | O | Contacta AD; apoyar sin golpe rígido y transferir peso gradualmente. |
-| 06 | A | A | O | O | El cuerpo avanza; patas oscilantes despejan el suelo. |
-| 07 | A | A | O | O | PI sigue avanzando; PD aún anclada. Evitar arrastre de PD. |
-| 08 | A | A | O | O | Oscilación de PI/AI diferenciada; no sincronizar patas del mismo lado por error. |
-| 09 | O | A | C/A | A | Contacta PI; iniciar transferencia posterior sin colapsar la cadera. |
-| 10 | O | A | A | A | PI recibe carga; AD sigue sosteniendo durante el traspaso. |
-| 11 | O | O | A | A | AD despega en secuencia; respetar despeje de dedos/pezuña. |
-| 12 | O | O | A | A | PD/AD oscilan; conservar apoyos PI/AI. |
-| 13 | O | O | A | C/A | Contacta AI; cierra el cuarto contacto del ciclo. |
-| 14 | O | O | A | A | El tronco avanza sobre apoyos PI/AI; sin deriva de pies plantados. |
-| 15 | O | O | A | A | PI/AI aún sostienen; hind legs no deben parecer espejo de forelegs. |
-| 16 | O | O | A | A | Preparar retorno a F01: no duplicar contacto ni introducir pausa. |
+| 01 | C/A | O | A | A | PD aterriza. AD ya está oscilando y debe llegar delante de PD sin cruzar su carril. |
+| 02 | A | O | A | A | PD sostiene; AD continúa su arco hacia delante. Mantener el tronco estable. |
+| 03 | A | O | O | A | PI despega mientras AD avanza; separar ambos arcos en el perfil. |
+| 04 | A | O | O | A | AD se acerca a plantar; no extender la pata a través de PD. |
+| 05 | A | C/A | O | A | AD contacta. Mantener PD plantada y transferir carga gradualmente. |
+| 06 | A | A | O | A | AD soporta. PI oscila hacia su próxima huella sin tocar otra pata. |
+| 07 | A | A | O | O | PI y AI oscilan en fases distintas; no sincronizarlas. |
+| 08 | A | A | O | O | AD continúa en apoyo; preparar PI para contacto, despejar el suelo. |
+| 09 | A | A | C/A | O | PI contacta; sus apoyos no deben cortar visualmente la pata delantera. |
+| 10 | A | A | A | O | Transferencia a PI; AI termina su arco hacia delante. |
+| 11 | O | A | A | O | PD inicia oscilación. Conservar apoyo AD y PI. |
+| 12 | O | A | A | O | PD/AI oscilan en carriles distintos; no colisionan ni se fusionan. |
+| 13 | O | A | A | C/A | AI contacta; se completa la secuencia de cuatro apoyos. |
+| 14 | O | A | A | A | Transferir el peso a AI; mantener PI en su huella. |
+| 15 | O | O | A | A | AD inicia oscilación; piernas cercanas/lejos usan oclusión estable. |
+| 16 | O | O | A | A | PI/AI sostienen. F16→F01: AD avanza a su contacto próximo; no cruza PD. |
 
 **Reglas que deben cumplirse en cada cuadro:** (1) mostrar estado A/O de cada pata conforme a la tabla; (2) ningún pie marcado A se desplaza en coordenadas de mundo; (3) ninguna pata O atraviesa el suelo ni se vuelve rígida; (4) al menos una pata sostiene peso, aquí varias, por lo que no hay suspensión accidental; (5) articulaciones y longitudes se mantienen reconocibles; (6) cuerpo responde a la distribución de apoyos; (7) lado cercano/lejos y oclusión permanecen constantes; (8) accesorios y silueta no parpadean; (9) F16→F01 cierra con cadencia continua; (10) revisar el GIF a velocidad real y además dentro del juego. La marca C describe el inicio de apoyo: el siguiente cuadro es ya apoyo con transferencia de carga.
 
@@ -116,7 +116,22 @@ La terminología y las relaciones de fase se describen en análisis de gaits cua
 - [ ] Ambos sentidos de desplazamiento se revisan dentro del juego; simetrías/elementos laterales tienen variante adecuada.
 - [ ] El GIF/preview no reemplaza la validación del ciclo en runtime y a tamaño real.
 
-## 12. Fuentes consultadas
+## 12. Evaluación del primer prototipo y corrección de carriles
+
+La primera previsualización del esqueleto se rechaza como referencia anatómica: los pies se acercaban demasiado y las cadenas de patas se cruzaban en cuadros como F16. La causa era el mismo rango de avance aplicado a patas delanteras y traseras, más rodillas/corvejones puestos sin resolver el espacio que ocupan las cadenas. El orden de los contactos por sí solo no garantiza una pose legible.
+
+En esta revisión se separan las huellas por función: las patas traseras tienen su propia zona de alcance detrás de la pelvis; las delanteras se desplazan en torno a los hombros. Cada pie mantiene su punto de apoyo durante stance, y durante swing avanza en arco hacia **su** próxima huella, sin atravesar la otra extremidad. En perfil, las patas del lado lejano se dibujan detrás y pueden ocluirse parcialmente, pero no deben parecer que chocan: mantener color/valor y orden de capas consistentes. Revisar todos los pares potencialmente cercanos (PD↔AD, PI↔AI y patas diagonales) tanto en el cuadro actual como en sus vecinos inmediato anterior y siguiente.
+
+**Control temporal obligatorio:** para cada pata, anotar su huella de contacto, los cuadros de apoyo y despegue, trayectoria de swing y siguiente huella. Comparar F(n−1), Fn y F(n+1) en tira u onion-skin. Aprobar el loop solo si los puntos del pie, rodilla/stifle, corvejón/carpus, hombro/cadera y torso describen arcos continuos; no aceptar 16 poses aisladas que solo se vean bien individualmente. No asumir que “misma pata adelante” equivale a la misma pose si cambió el peso o fase del cuerpo.
+
+## 13. Comparación con prácticas de videojuegos
+
+Esto no copia sprites ni personajes concretos. Toma decisiones de producción que se pueden observar en el medio:
+- En *Ori and the Blind Forest*, los materiales de GDC describen una producción de animación dibujada a mano con muchos cuadros y una tubería enfocada en expresión y lectura. Aplicación aquí: priorizar silueta y arcos legibles a escala de juego, y probar el ciclo en contexto. [GDC 2015: The Animation Process of Ori & The Blind Forest](https://www.youtube.com/watch?v=m8lOwrWNbEY).
+- En *Rain World*, el método de patas procedurales descrito por “So you wanna gamedev” conserva la huella hasta que el cuerpo se desplaza lo suficiente para iniciar un paso. Aplicación aquí: durante apoyo, bloquear el pie en mundo; al despegar, darle un arco deliberado a su próxima huella. No es el mismo método técnico: Pixel Night mantiene un atlas de 16 cuadros. [So you wanna gamedev: Procedural legs](https://soyouwannagame.dev/watch/procedural-legs).
+- La guía de producción de Game Developer propone estudiar referencias cuadro por cuadro, fijar patrón de apoyos y relacionar separación de huellas con longitud de zancada. Aplicación aquí: una tabla de contactos primero, dibujos después. [Game Developer: Animating Four-Legged Beasts](https://www.gamedeveloper.com/art/animating-four-legged-beasts).
+
+## 14. Fuentes consultadas
 - Animation Mentor, Don Kim, [Tutorial: How to Animate a Quadruped Walk Cycle](https://www.animationmentor.com/blog/tutorial-how-to-animate-a-quadruped-walk-cycle/), 2025. Anatomía, peso, bloqueo y acción secundaria.
 - Toon Boom Learn Portal, [Four-legged Walk Basics](https://learn.toonboom.com/modules/four-legged-walk-cycle-animation/topic/four-legged-walk-basics). Coordinación por pares, fases de contacto y paso, acción de cabeza/cola.
 - Wilson et al., [Linking Gait Dynamics to Mechanical Cost of Legged Locomotion](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805771/). Revisión de secuencias de apoyo y distintos gaits de cuadrúpedos.
