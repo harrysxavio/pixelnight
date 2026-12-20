@@ -1,5 +1,7 @@
 # Guardianes del Umbral — manifiesto de arte Waveshare
 
+Para el héroe actual prevalece [Brasa](BRASA.md). Las tiras originales de este documento sirven de respaldo.
+
 **Fuente y derechos:** paquete de referencias v1.2 [entregado para el proyecto](https://drive.google.com/file/d/1L798TiHhqwu9ydrYlmahvvnJR4p6x1by/view) y archivado en [`docs/references/Guardianes_del_Umbral_Arte_y_Prompt_v1.2_FINAL.zip`](references/Guardianes_del_Umbral_Arte_y_Prompt_v1.2_FINAL.zip). SHA-256 del archivo: `54c67640d59213c4e12596ef2ca9fc57cfcea65ca0e474a5966fe9ea74aae604`. La biblia visual identifica las imágenes como arte conceptual original generado para Guardianes del Umbral. No consta una licencia pública adicional: estos derivados se tratan como arte del proyecto, no como material de libre redistribución independiente. No se usaron franquicias externas, MCP ni créditos de generación. Se adoptó el flujo local del perfil `agents/guardianes-game-director.md` y de `docs/ART_PIPELINE_SPRITECOOK.md` (fijar la identidad, revisar poses, limpiar alfa, alinear y verificar exportaciones); no se importaron habilidades externas en este corte.
 
 Los 12 PNG de producción están en `web/assets/`. Las claves numéricas remiten a los PNG originales del paquete; `tools/prepare_art.py` contiene sus nombres exactos y los recortes editables. Los estados siguientes describen el arte exportado, no una aprobación en firmware ni una prueba de juego completa.

@@ -9,9 +9,11 @@ Lee AGENTS.md y la guía de anatomía en docs/PIXEL_NIGHT_MARCHA_4X4.md o docs/P
 
 ## Antes de dibujar
 
-Registra en el manifiesto del clip el personaje, sprite maestro, anatomía, perfil, ritmo, carga, mano ocupada, qué ya aprobó el usuario y qué se puede modificar. Identifica qué recurso carga web/world.mjs y cómo web/motion.mjs calcula la fase. Distingue celda fuente y tamaño en pantalla.
+Registra en el manifiesto del clip el personaje, sprite maestro, anatomía, perfil, ritmo, carga, mano ocupada, qué ya aprobó el usuario y qué se puede modificar. Identifica qué recurso carga web/world.mjs y qué módulo calcula la fase de ese actor. Distingue celda fuente y tamaño en pantalla.
 
-Para el explorador Brasa lee docs/BRASA.md. El sprite original fija la identidad y docs/walk/feet.gif muestra la alternancia histórica. El nuevo diseño usa sus propias botas, 48 muestras y dos reposos. Para otros personajes elige su anatomía, longitud de zancada y capa de suelo antes de dibujar.
+Para el explorador Brasa lee docs/BRASA.md. El maestro Cobre en web/assets/hero-ember.png fija la identidad y docs/walk/feet.gif muestra la alternancia histórica. El nuevo diseño usa sus propias botas, 48 muestras y dos reposos. Para otros personajes elige su anatomía, longitud de zancada y capa de suelo antes de dibujar.
+
+Para Brasa sigue docs/BRASA.md y pixel-night-motion antes de aplicar las fases genéricas. El generador procedural aprobado admite cambios de dibujo sin modificar la física.
 
 ## Construcción
 

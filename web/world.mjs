@@ -11,7 +11,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -73,6 +73,10 @@ export async function createWorld(canvas) {
   }
 
   function actor(id, pose, x, y, flip, motion) {
+    // Match the explorer's outfit during inspection and reaction.
+    if(id==='hero' && (pose===6 || pose===7) && assets['ember-actions']?.naturalWidth===2*CELL){
+      return sprite('ember-actions',pose-6,x,y,CELL,flip);
+    }
     // Full painted cels. Preserve the legacy sheet as a loading fallback.
     if (id==='hero' && assets['hero-ember']?.naturalWidth===50*CELL && (pose===null || pose===0 || pose===1)) {
       const frame=pose===null ? footPhase : 48+pose;

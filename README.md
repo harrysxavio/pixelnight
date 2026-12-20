@@ -1,6 +1,6 @@
 # Guardianes del Umbral · El eco del Umbral
 
-**Para continuar el desarrollo:** [guía breve para agentes y personas](docs/START_HERE.md) · [última prueba jugable](docs/NIXON.md).
+**Empieza por [AGENTS.md](AGENTS.md)** · [guía breve para agentes y personas](docs/START_HERE.md) · [última prueba jugable](docs/NIXON.md).
 
 Aventura de pixel art para navegador, con encuadre vertical de 410 × 502. [Jugar en la red privada de Tailscale](https://don-server.tail33bdb5.ts.net:8443/).
 
@@ -50,6 +50,6 @@ En partidas anteriores podés ver el prólogo desde **Pausa → Volver a oír la
 
 Versiones anteriores y fuentes:
 
-`node --test test/*.test.mjs` ejecuta las pruebas de lógica sin navegador. Consultá el [informe de pruebas](docs/PLAYTEST_REPORT.md) y el [manifiesto de arte](docs/ASSET_MANIFEST.md). `docs/PLAYTEST.md` corresponde a la versión anterior.
+`node --test test/*.test.mjs` ejecuta las pruebas de lógica sin navegador. Consultá el [informe de pruebas](docs/PLAYTEST_REPORT.md) y el [manifiesto de arte](docs/ASSET_MANIFEST.md).
 
 [Expansión: guía, pruebas y grabación de habilidades](docs/ECHOES.md)

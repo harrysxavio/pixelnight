@@ -32,3 +32,16 @@
 
 #game[data-phase=battle] #actions button[data-id=attack]:disabled{color:#ddcdb9;background:linear-gradient(90deg,#623226 var(--wait),#241c2c var(--wait));opacity:1}
 #game[data-panel=intro] button[data-id=enter]{background:#161930;border-color:#79647c;color:#ebd6c6}
+
+/* Moonlit enamel. Keep existing touch targets, battle indicators and focus rings. */
+#health,#team .tag,#notice,#compass,#pause{
+  background:linear-gradient(165deg,#242441f5,#0e122cf5);
+  color:#fff0cd;border-color:#d5a265;
+  box-shadow:inset 0 0 0 2px #10152f,0 2px 5px #07091999
+}
+#health i.full{background:linear-gradient(#ff9980,#fa6559 48%,#c93446)}
+#game[data-phase=explore] #actions button:not(:active):not(:focus-visible):not(:disabled){
+  background:linear-gradient(#342542,#151732);color:#ffe3aa;border-color:#d5a265;
+  box-shadow:inset 0 0 0 2px #171126,inset 0 0 0 3px #75506a,0 2px 5px #08081bc9
+}
+#game[data-panel=creatures] button.selected{outline:2px solid #65e3d4;outline-offset:-3px}
