@@ -20,12 +20,14 @@ const DANGER = ['#742840', '#e9624e', '#ffbb73'];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const between = (a, b, amount) => a + (b - a) * amount;
 
-function loadAsset(name) {
+// Prefer baked relief for low-colour sprites; retain original sheets as fallback.
+const reliefSheets = new Set(['luma','luma-walk','mora','warden']);
+function loadAsset(name, lit = reliefSheets.has(name)) {
   return new Promise(resolve => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = new URL(`./assets/${name}.png`, import.meta.url).href;
+    image.onerror = () => resolve(lit ? loadAsset(name,false) : null);
+    image.src = new URL(`./assets/${name}${lit ? '-lit' : ''}.png`, import.meta.url).href;
   });
 }
 

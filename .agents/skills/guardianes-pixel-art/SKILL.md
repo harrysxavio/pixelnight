@@ -32,3 +32,7 @@ Read `AGENTS.md`, `docs/START_HERE.md`, `docs/ASSET_MANIFEST.md`, `docs/EXPANSIO
 ## SpriteCook exception
 
 The vendored SpriteCook skills are reference material, not permission to authenticate or generate. Use the pilot/estimate/review gate in `docs/ART_PIPELINE_SPRITECOOK.md`. A human must explicitly authorize account access and any paid batch. Keep MCP hidden unless the owner separately requests a change.
+
+
+## Control de detalle del elenco
+Antes de aprobar un actor, aplica docs/ARTE.md y genera la comparación de elenco. Compara al personaje a escala del juego y ampliado, tanto quieto como en movimiento. Conserva la fase, el ancla y los contactos aprobados. Si el material se confunde, corrige la iluminación por zonas antes de añadir textura. Evita aplicar dos veces el relieve a sprites ya sombreados.
