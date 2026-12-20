@@ -96,7 +96,9 @@ test('ruins telegraph, brazier, skill and rescue each change the world render', 
   const strike = render({ ...atBattle, progress: 1, fx: 'wave' });
   assert.equal(image(strike, 'pulse')[5] + 31, image(strike, 'wolf')[5] + 40);
   const rescue = render({ ...atBattle, x: 90, phase: 'choice', won: true });
-  assert.ok(image(rescue, 'friend'));
+  assert.ok(image(rescue, 'velaria'));
+  assert.equal(image(rescue,'friend'),undefined);
+  assert.ok(rescue.some(c=>c[1]==='#9882af'));
   assert.equal(image(rescue, 'wolf'), undefined);
   const complete = { ...atBattle, x: 90, phase: 'complete', won: true, rescued: true, party: ['rumbar', 'tizara', 'velaria'] };
   const light = render({ ...complete, fx: 'fire' });
@@ -161,7 +163,15 @@ test('expansion rooms show their own obstacle, enemy and completion hints', asyn
     const frame = render(atFight);
     assert.deepEqual(image(frame, room).slice(2), [-28, 442, 542]);
     assert.equal(image(frame, rival)[5] - image(frame, 'hero')[5], 62);
-    assert.equal(image(frame, 'hero')[5] - image(frame, marker)[5], 120);
+    if(room==='grove')assert.equal(image(frame,'hero')[5]-image(frame,marker)[5],17);
+    else {
+      // A consumed seal cannot remain as a duplicate of the exit altar.
+      assert.equal(image(frame,'altar'),undefined);
+      assert.equal(frame.some(c=>c[1]==='#284262'),false);
+      const closed=render({...atFight,challenge:false});
+      const seal=closed.find(c=>c[1]==='#284262');
+      assert.equal(image(frame,'hero')[5]+40-(seal[2]+seal[4]/2),17);
+    }
     assert.equal(image(frame, 'wolf'), undefined);
     assert.equal(image(frame, 'fire'), undefined);
     const cleared = render({ ...atFight, challenge: false });
@@ -237,4 +247,34 @@ test('walk sampling never stretches the boots wider than 115 percent of their so
     const boots = calls.filter(call => call[0] === 'hero').at(-1);
     assert.ok(boots[7] <= 92, `phase ${i} stretches the foot layer to ${boots[7]} px`);
   }
+});
+
+// Check the actual render commands, including particles and room changes.
+test('used objects disappear and the one permanent altar stays',async t=>{
+ const {render}=await mount(t);
+ for(const [room,id,flags] of [['ford','luma',{befriended:true}],['causeway','warden',{wardenWon:true}],['ruins','wolf',{won:true}],['grove','moth',{defeated:true}],['shrine','bell',{defeated:true}]]){
+   assert.ok(image(render(scene({room})),id));
+   const cleared=render(scene({room,...flags,warning:true,enemy:0}));
+   assert.equal(image(cleared,id),undefined);
+   assert.equal(cleared.some(c=>c[1]==='#742840'),false);
+ }
+ const altar=render(scene({room:'shrine',defeated:true,challenge:true,shrineDone:true,enemy:0}));
+ assert.equal(altar.filter(c=>c[0]==='altar').length,1);
+ const free=render(scene({room:'ruins',won:true,rescued:true}));
+ assert.equal(image(free,'friend'),undefined);
+ assert.equal(image(free,'velaria'),undefined);
+ assert.equal(free.some(c=>c[1]==='#9882af'),false);
+});
+test('fixed objects stay registered to their scenery through movement',async t=>{
+ const {render}=await mount(t);
+ for(const [room,id,extra] of [['trail','flower',{}],['ruins','velaria',{won:true}],['causeway','warden',{}],['hollow','mora',{}],['grove','friend',{defeated:true,rescued:true,enemy:0}]]){
+   const anchors=[15,45,75,97].map(x=>{
+     const frame=render(scene({room,x,...extra}));
+     return image(frame,id)[5]-image(frame,room)[1];
+   });
+   assert.equal(new Set(anchors).size,1,id);
+ }
+ for(const room of ['trail','causeway','hollow','grove']){
+   assert.equal(render(scene({room})).some(c=>c[1]==='#96cfc96e'),false);
+ }
 });

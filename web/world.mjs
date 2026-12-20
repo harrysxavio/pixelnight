@@ -1,3 +1,4 @@
+import { scenery, attackBeat } from './scenery.mjs';
 import { trioPose, pollination, impact } from './trio.mjs';
 import {crossings} from './crossings.mjs';
 import { casterFor, drawCast } from './effects.mjs';
@@ -12,7 +13,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['rivals','trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -136,7 +137,7 @@ export async function createWorld(canvas) {
     }
   }
 
-  function ambience(room, offset, clock) {
+  function ambience(room, offset, clock, scene) {
     const ruins = room === 'ruins';
     const region = REGIONS[room];
     for (let i = 0; i < 18; i++) {
@@ -151,13 +152,14 @@ export async function createWorld(canvas) {
       const k = (clock * .075 + i * .17) % 1;
       const x = 35 + i * 71 + Math.sin(16 * k) * 17 - offset;
       const y = 60 + k * 285;
-      if (room !== 'shrine') {
+      if (scene.leaves) {
         rect(region?.color[0] ?? '#bb6038', x, y, 4, 2);
         rect(region?.color[1] ?? '#f4b557', x + 3, y - 1, 2, 2);
       }
+      if(!scene.water) continue;
       const wave = Math.sin(clock * 2 + i);
-      rect('#96cfc96e', 172 + i * 13 + wave * 6, 382 + i * 7, 6 + wave * 4, 1);
-      rect('#79bad217', 45 + i * 48 + wave * 14, 182 + i * 6, 64, 3);
+      rect('#96cfc96e', 172 - offset + i * 13 + wave * 6, 382 + i * 7, 6 + wave * 4, 1);
+      rect('#79bad217', 45 - offset + i * 48 + wave * 14, 182 + i * 6, 64, 3);
     }
     // Pixel highlights move down the distant waterfall, not across the actors.
     if (ruins && assets.ruins) {
@@ -213,7 +215,7 @@ export async function createWorld(canvas) {
   }
 
   function draw(state, reducedMotion = false, movingAxis = 0) {
-    const { room, x, party, time, phase, fx, warning, enemy, flower, door, lit, won, rescued, secret } = state;
+    const { room, x, party, time, phase, fx, flower, door, lit, rescued, secret } = state;
     const progress = clamp(state.progress, 0, 1);
     const trail = room === 'trail';
     const region = REGIONS[room];
@@ -230,7 +232,8 @@ export async function createWorld(canvas) {
     const camera = clamp((x - 20) * 2.15, 0, 145);
     const pan = Math.round(camera * 0.2);
     const point = p => Math.round(80 + 4 * p - camera);
-    const player = point(x);
+    // Approach the last interaction without walking through its occupant.
+    const player = x<=65 ? point(x) : Math.round(243+(x-65)*1.52);
     const motion = sampleMotion(state, player, movingAxis, canWalk, reducedMotion);
     const { facing, walking } = motion;
     trackFootfall(room,x,time,player+pan,canWalk && !reducedMotion);
@@ -244,10 +247,9 @@ export async function createWorld(canvas) {
     const beat = Math.sin(progress * Math.PI);
     const bob = Math.round(Math.sin(clock * 4) * 3);
     const portal = 324 - pan;
-    const bloom = point(38)+(rescued?66:0);
-    const basin = point(35)+(room==='ruins'?48:0);
-    // Combat starts at 65, but the enemy stands a step ahead of the hero.
-    const threat = region || room==='causeway' ? Math.min(372, Math.max(point(65), player) + 62) : point(83);
+    const scene=scenery(state,pan);
+    const {bloom,basin,threat,warning}=scene;
+    const strike=attackBeat(state,reducedMotion);
     const hero = player + (reducedMotion ? 0 : Math.round(beat * (
       fx === 'dodge' ? -facing * 19 : fx === 'attack' ? facing * 15 : fx === 'hurt' ? -facing * 7 : 0)));
 
@@ -260,7 +262,27 @@ export async function createWorld(canvas) {
       backdrop(x<22?bridge.left:bridge.right,pan);
       ctx.restore();
     }
-    ambience(room, pan, clock);
+    ambience(room, pan, clock,scene);
+    // One source for the warning, footprint and attack. Never resize an enemy to signal danger.
+    function foe(id){
+      if(!scene.rival)return;
+      const x=threat-strike.shift;
+      const wing=[8,9,10,11,10,9][Math.floor(clock*14)%6];
+      const lift=id==='moth'?16+bob-Math.round(14*strike.force):id==='bell'?6+bob:0;
+      const hit=fx==='attack'&&progress<.36;
+      const cel=id==='wolf'?(strike.force>.2?2:warning?strike.intent==='Aullido'?3:1:hit?3:0)
+        :id==='moth'?(warning&&strike.force<.1?8:wing)
+        :strike.force>.15?6:warning?5:hit?7:4;
+      if(warning)dangerZone(threat);
+      shadow(x,GROUND,54);
+      if(assets.rivals?.naturalWidth===12*CELL)sprite('rivals',cel,x,GROUND-lift);
+      else sprite(id,id==='wolf'?(warning?6:hit?7:idle):0,x,GROUND-lift);
+    }
+    if(scene.rival && strike.ranged && !strike.hit && strike.travel>0){
+      // Projectiles travel only in the last part of the announced turn.
+      const front=between(threat,player,strike.travel);
+      for(let i=-3;i<=3;i++)rect(DANGER[Math.abs(i)%3],front+Math.abs(i)*2,GROUND-28+i*5,3,3);
+    }
     if (trail) {
       if (door || fx === 'open') doorway(portal, fx === 'open' && !reducedMotion ? Math.max(0.06, progress) : 1, clock);
       sprite('flower', 0, bloom, GROUND - 1);
@@ -272,59 +294,64 @@ export async function createWorld(canvas) {
         }
         rect(AMBER[2],bloom-2,323,5,5);
       }
-      if ((secret && (fx!=='shield'||progress>=.44)) || !flower || fx === 'inspect') sparks(bloom, 326, clock / 4, secret ? CYAN : AMBER, 0.8);
+      if (!flower || (rescued && !secret && party.includes('velaria'))) sparks(bloom, 326, clock / 4, secret ? CYAN : AMBER, 0.8);
     } else if(crossings[room]) {
       const {beast,flag}=crossings[room];
       const calm=state[flag];
-      const bx=beast==='warden'?threat:point(59);
+      const bx=beast==='warden'?threat-strike.shift:scene.crossing;
+      const visible=beast==='warden'?scene.rival:beast!=='luma'||!calm;
       if(warning)dangerZone(bx);
-      const lift=beast==='mora'?(calm?106:34):0;
-      if(!(beast==='luma' && calm)){
+      const lift=beast==='mora'?34:0;
+      if(visible){
         shadow(bx,GROUND,40);
         const {pose,phase:step}=encounterPose(beast,clock,calm,warning,fx==='hurt',reducedMotion);
-        habitat(rect,beast,bx,GROUND-lift,step,calm,reducedMotion||warning||fx==='hurt');
-        sprite(beast,pose,bx,GROUND-lift,calm?62:CELL,beast!=='warden');
+        habitat(rect,beast,bx,GROUND-lift,beast==='warden'?(strike.hit?7:0):step,calm,reducedMotion||warning||fx==='hurt');
+        // The crab snaps only on an actual strike. The owl stays on its perch.
+        const frame=beast==='warden'?(strike.force>.35?3:warning?6:fx==='attack'?7:0):pose;
+        sprite(beast,frame,bx,GROUND-lift,CELL,beast!=='warden');
       }
-      if(!calm||beast!=='luma') sparks(bx,GROUND-26-lift,clock*.45,calm?CYAN:warning?DANGER:AMBER);
+      if(visible&&!calm&&beast!=='warden') sparks(bx,GROUND-26-lift,clock*.45,calm?CYAN:warning?DANGER:AMBER);
     } else if (region) {
       const strikingMarker = !caster && phase === 'explore' && ['wave', 'fire'].includes(fx);
       const awake = state.challenge && (!strikingMarker || reducedMotion || progress >= .7);
-      shadow(basin, GROUND, 48);
-      sprite(region.marker, 0, basin, GROUND);
-      const height = awake ? 43 : 35;
-      rect(region.color[0], basin - 2, GROUND - height - 2, 5, 5);
-      rect(region.color[awake ? 2 : 1], basin - 1, GROUND - height - 1, 3, 3);
-      if (awake) sparks(basin, GROUND - 34, clock * .45, region.color, 1.15);
-      if (enemy > 0 && (!state.defeated || phase === 'prepare' || phase === 'battle')) {
-        if (warning) dangerZone(threat);
-        shadow(threat, GROUND, 56);
-        const lift = room === 'grove' && !warning ? 7 + bob : 0;
-        sprite(region.enemy, 0, threat, GROUND - lift, warning ? 74 : CELL);
-        if (warning) sparks(threat, GROUND - 40, clock, DANGER);
-      } else if (state.defeated) {
-        const passage = Math.min(377, Math.max(point(90), player + 48));
-        if (room === 'grove' && rescued && !state.groveDone) {
-          sprite('friend', idle, passage, GROUND);
-        } else if (room === 'shrine') {
-          sprite('altar', 0, passage, GROUND);
+      if(room==='grove'){
+        // The mushroom remains for the later echo quest, roots clear once.
+        shadow(basin,GROUND,42);
+        sprite('mushroom',0,basin,GROUND);
+        if(!awake)for(let i=0;i<9;i++)rect('#734944',basin-20+i*5,GROUND-6-Math.sin(i)*4,6,5);
+        if(state.shrineDone&&!state.sideDone)sparks(basin,312,clock*.45,CYAN);
+      }else if(!awake){
+        // The disposable seal is distinct from the permanent altar at the exit.
+        for(let i=-4;i<=4;i++){
+          const d=(4-Math.abs(i))*4;
+          rect('#284262',basin-d-2,GROUND-23+i*5,d*2+4,5);
+          rect(CYAN[1],basin-d,GROUND-23+i*5,3,4);
+          rect(CYAN[1],basin+d,GROUND-23+i*5,3,4);
         }
-        sparks(passage, GROUND - 14, clock * .3, region.color, 1.35);
-        rect(region.color[1], passage - 8, GROUND - 2, 16, 2);
+      }
+      if(scene.rival)foe(region.enemy);
+      else if(state.defeated){
+        const passage=scene.rescue;
+        if(scene.brizna)sprite('friend',idle,passage,GROUND);
+        if(scene.altar)sprite('altar',0,passage,GROUND);
+        if(scene.brizna||scene.altar&&!state.shrineDone)sparks(passage,GROUND-14,clock*.3,CYAN);
       }
     } else {
       const strikingBasin = fx === 'fire' && phase === 'explore';
       brazier(basin, lit && (!strikingBasin || reducedMotion || progress > 0.7), bob);
-      if (warning && !won) dangerZone(threat);
-      if (!won && enemy > 0) {
-        shadow(threat, GROUND, 57);
-        sprite('wolf', warning ? 6 : fx === 'attack' || fx === 'hurt' ? 7 : idle, threat, GROUND);
-      } else if (!rescued) {
-        const friend = Math.max(point(90), player + 48);
-        sprite('velaria', idle, friend, GROUND - 52 + bob, 68, true);
+      if(scene.rival)foe('wolf');
+      else if(scene.captive){
+        const friend=scene.rescue;
+        // Only Velaria is trapped here. Brizna belongs to the grove.
         shadow(friend, GROUND, 34);
-        sprite('friend', 0, friend, GROUND);
-        rect('#3b254c', friend - 13, GROUND - 9, 31, 3);
-        rect('#78609a', friend + 10, GROUND - 11, 3, 6);
+        sprite('velaria', idle, friend, GROUND - 17, 68, true);
+        for(let i=0;i<15;i++){
+          const dx=10+Math.sin(i*.66)*6;
+          for(const side of [-1,1]){
+            rect('#3b254c',friend+side*dx-2,GROUND-4-i*2,6,4);
+            rect('#9882af',friend+side*dx,GROUND-4-i*2,2,2);
+          }
+        }
         sparks(friend, GROUND - 14, clock * 0.4, CYAN);
       }
     }
@@ -389,6 +416,7 @@ export async function createWorld(canvas) {
     actor('hero', examining ? 6 : reacting ? 7 : walking ? null : idle,
       hero, GROUND, phase !== 'complete' && facing < 0, motion);
 
+    if(scene.rival && strike.hit && !reducedMotion)impact(rect,hero+13,GROUND-15,1-strike.force,DANGER);
     if (caster || afterglow) {
       const cast = caster ? state.cast : afterglow.cast;
       const stage = caster ? progress : (time - afterglow.start) / .9;
@@ -401,11 +429,11 @@ export async function createWorld(canvas) {
     } else if (fx === 'wave') {
       const origin = companion('rumbar');
       const target = trail ? portal : region && phase === 'explore' ? basin : threat;
-      const travel = reducedMotion ? 1 : progress;
+      const travel = reducedMotion ? 1 : region&&phase==='explore'?Math.min(1,progress/.7):progress;
       sprite('pulse', 0, between(origin, target, travel), GROUND + 5, 62);
       if (!reducedMotion && travel > 0.2) sprite('pulse', 0, between(origin, target, travel - 0.18), GROUND + 3, 39);
     } else if (fx === 'fire') {
-      if(room==='ruins'&&phase==='explore' && !reducedMotion && assets['trio-actions']?.naturalWidth===960){
+      if((room==='ruins'||room==='shrine')&&phase==='explore' && !reducedMotion && assets['trio-actions']?.naturalWidth===960){
         // Breath travels from the muzzle to the bowl, above the hero.
         const t=(progress-.4)/.30;
         if(t>=0 && t<=1)for(let i=0;i<6;i++){

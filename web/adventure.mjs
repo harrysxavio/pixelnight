@@ -27,7 +27,7 @@ const choiceFor = id => Object.hasOwn(CHOICES, id) ? CHOICES[id] : undefined;
 
 function fresh() {
   return {
-    room: 'trail', x: START, party: PARTY.slice(0, 2), time: 0, hp: MAX_HP, enemy: MAX_ENEMY,
+    room: 'trail', x: START, party: PARTY.slice(0, 2), time: 0, hp: MAX_HP, enemy: 0,
     phase: 'explore', fx: '', cast: '', progress: 0, warning: false,
     equipped: equipDefaults(), befriended:false, soothed:false, wardenWon:false,
     message: 'Seguí el sendero. Inspeccioná lo que brilla.', cooldown: 0,
@@ -157,7 +157,7 @@ export function createAdventure(storage) {
       phase: data.complete ? 'complete' : 'explore', bond: result?.bond ?? '',
       message: data.complete ? result.message : 'Volviste al último punto guardado.',
     });
-    s.enemy = defeated() || s.room === 'trail' && s.won ? 0 : vitality[s.room] ?? MAX_ENEMY;
+    s.enemy = encounter() && !defeated() ? vitality[s.room] : 0;
   }
 
   function nextLatido() {
@@ -284,7 +284,10 @@ export function createAdventure(storage) {
   function enterZone(room, x, message) {
     s.room = room;
     s.x = x;
-    if (encounter()) s.enemy = defeated() ? 0 : vitality[s.room] ?? MAX_ENEMY;
+    // Leaving a room expires its inspection, spell, warning and target.
+    effect('',0);
+    s.warning=false;
+    s.enemy=encounter() && !defeated()?vitality[room]:0;
     s.message = message;
     save();
   }
@@ -449,6 +452,7 @@ export function createAdventure(storage) {
     if (s.phase === 'complete') {
       if (id !== 'continue') return;
       s.phase = 'explore';
+      effect('',0);
       s.message = 'Velaria está a salvo. Seguí hacia el bosque o volvé a la flor.';
       save();
       return;

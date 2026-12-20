@@ -12,6 +12,10 @@ Antes de animar consulta [movimiento por anatomía y entorno](docs/MOVIMIENTO_Y_
 
 Produce primero una pose a escala real junto al trío. Comprueba silueta, mirada, material y gesto. Después anima con poses completas, conserva los apoyos aprobados y revisa tres ciclos con el cierre, el espejo y el modo de movimiento reducido. Entrega imagen y movimiento desde las texturas reales. Declara las comprobaciones pendientes. Una propuesta solo pasa a referencia tras aprobación expresa.
 
+## Objetos, enemigos y efectos
+
+Antes de crear o modificar un elemento lee [Estados del mundo](docs/ESTADOS_DEL_MUNDO.md). Define ancla, requisito, contacto, resultado, persistencia y limpieza. Comprueba doble uso, pausa, salida, reentrada y carga. Un objeto consumido pierde también su bloqueo y sus avisos. Un elemento transformado conserva la consecuencia visible.
+
 ## Antes de editar
 
 1. Identifica la acción del jugador, respuesta visible, estado que persiste y criterio de éxito. Reproduce el problema con almacenamiento aislado. Lee [arranque](docs/START_HERE.md) y solo las filas pertinentes de [especialidades](docs/GAMEDEV_SKILLS_AND_AGENTS.md). Si el agente no descubre skills, abre directamente el SKILL.md indicado.

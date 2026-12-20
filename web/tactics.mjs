@@ -53,9 +53,9 @@ export function createBattle({room,party,equipped,hp,encounter}){
     }
     return {...s,warning,intent,damage:safe?0:Math.max(0,damage-Number(stance==='guard')),recommendation,advice};
   }
-  function next(){turn++;s.duration=s.remaining=[4,4.25,3.75][turn%3];stance='';}
+  function next(){s.resolvedIntent='';turn++;s.duration=s.remaining=[4,4.25,3.75][turn%3];stance='';}
   function resolve(){
-    const [,response,damage]=pattern();
+    const [resolved,response,damage]=pattern();
     if(stance===response||stance==='reflect'||stance==='shield'){
       opening=1.6;
       if(stance==='reflect')hit(2);
@@ -66,6 +66,7 @@ export function createBattle({room,party,equipped,hp,encounter}){
       if(!s.hp)s.outcome='loss';
     }
     next();
+    s.resolvedIntent=resolved;
   }
   function tick(dt){
     if(s.tactical||s.outcome)return;
