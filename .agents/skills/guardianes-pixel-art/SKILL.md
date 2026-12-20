@@ -7,6 +7,8 @@ description: Create, animate, integrate, or document original pixel-art actors, 
 
 ## Read first
 
+For every visual request, first apply [.agents/skills/pixel-night-estilo/SKILL.md](../pixel-night-estilo/SKILL.md), even when no style is specified. The approved references define the standard. A successful build cannot clear a visual discrepancy.
+
 Read `AGENTS.md`, `docs/START_HERE.md`, `docs/ASSET_MANIFEST.md`, `docs/EXPANSION_ART.md`, and `docs/CROSSINGS_ART.md`. Check the live loader in `web/world.mjs`, the canvas contract in `web/world.mjs` (410 × 502, ground y=355, 80 × 80 sprite cells), and `docs/SKILL_DECISION.md` before considering an external tool. Treat supplied project artwork as the style source, not a flattened scene to embed.
 
 ## Asset rules
@@ -25,7 +27,7 @@ Read `AGENTS.md`, `docs/START_HERE.md`, `docs/ASSET_MANIFEST.md`, `docs/EXPANSIO
 
 1. Reproduce the exact export command and inspect source imagery available in this checkout. Don't claim unavailable references were seen.
 2. Make a single actor/plate pilot and verify it in the running game before expanding a batch. If artistic direction or licensing is unclear, stop and ask rather than use a substitute.
-3. Build deterministically. Run the generator's `--check`; verify image format, dimensions, alpha, frame count, all frame differences and loop seam. Keep original art untouched.
+3. Export deterministically from the saved illustrated master. Do not require a procedural drawing. Run the export check where available; verify image format, dimensions, alpha, frame count, all frame differences and loop seam. Keep original art untouched.
 4. Observe the asset at native 410 × 502 and at a mobile browser size, record screenshots and limitations. A script check is not a visual match, FPS result or hardware run.
 5. Update the manifest and the project's art guide alongside the asset. Record file names, source and evidence.
 

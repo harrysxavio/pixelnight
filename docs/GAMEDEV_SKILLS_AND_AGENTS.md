@@ -4,6 +4,7 @@ Desde [AGENTS.md](../AGENTS.md), combina solo las filas necesarias. Una habilida
 
 | Trabajo | Procedimiento | Evidencia |
 |---|---|---|
+| Toda petición visual, antes de producir | [Estilo](../.agents/skills/pixel-night-estilo/SKILL.md) | Muestra comparada y corrección de discrepancias |
 | Historia, combate, rescate o guardado | [Juego](../.agents/skills/guardianes-gameplay/SKILL.md) | Acción, consecuencia y recarga |
 | Sprites, mapas y efectos | [Arte](../.agents/skills/guardianes-pixel-art/SKILL.md) | Fuente, exportación y escena a tamaño real |
 | Marcha y poses | [Animación](../.agents/skills/pixel-night-walk/SKILL.md) | Identidad, contactos, cruce y cierre |

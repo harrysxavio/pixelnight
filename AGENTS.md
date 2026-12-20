@@ -6,6 +6,8 @@ Lee primero este archivo. Objetivo: que Nixon explore, descubra y rescate criatu
 
 ## Dirección de arte obligatoria para cualquier elemento visual
 
+**Primero abre [pixel-night-estilo](.agents/skills/pixel-night-estilo/SKILL.md) aunque el pedido sea informal, omita el estilo o solo describa una función.** Si el entorno no carga habilidades automáticamente, lee ese archivo directamente. El agente completa el encargo visual. No exijas una fórmula al usuario. Aplica también a objetos, efectos, escenarios e interfaz. Antes de producir una serie, abre el montaje a tamaño de juego, identifica discrepancias y corrige la muestra maestra. El Nimbo original está rechazado y excluido de las referencias positivas.
+
 Abre [los tres modelos aprobados](docs/Canon.png) y [la guía](docs/ARTE.md) antes de dibujar. Conserva Rúmbar, Tizara y Velaria. El [elenco](docs/Elenco.png) muestra también candidatos en revisión. Usa sombra violeta, contorno fino de color, volumen por grupos de píxeles, luz lunar superior y acentos cálidos localizados. Evita iconos planos, filtros de relieve y halos que borren el perfil. En fondos y controles reduce el contraste detrás de las caras.
  
 Antes de animar consulta [movimiento por anatomía y entorno](docs/MOVIMIENTO_Y_ENTORNO.md). Define los apoyos, la señal física y la consecuencia visible. Conserva las poses ilustradas y sincroniza los efectos con el reloj de juego o la distancia recorrida.

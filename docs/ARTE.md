@@ -12,6 +12,22 @@ Las cinco referencias del propietario del 20 de diciembre inspiran estos criteri
 
 La referencia visual del personaje y [contrato de movimiento](BRASA.md) son específicos. El resto orienta nuevas escenas. No sustituyas fondos ni cambies estadísticas para imitar un mockup.
 
+## Comparación previa al lote
+
+Aplica [Estilo](../.agents/skills/pixel-night-estilo/SKILL.md) a toda petición visual. Rúmbar, Tizara, Velaria y el Brasa Ámbar aprobado son referencias positivas. El resto del elenco aporta contexto y escala. Los objetos y los escenarios tienen sus propios criterios en la misma guía.
+
+Desde la raíz, con Node y @napi-rs/canvas disponible, elige el modo apropiado. Cada ejecución requiere un nombre de salida nuevo para evitar sobrescrituras.
+
+```sh
+# Actor u objeto en tira horizontal de celdas 80 × 80. Índice desde cero.
+node tools/animation/style-review.cjs actor web/assets/rumbar.png revision-actor.png 0
+node tools/animation/style-review.cjs object web/assets/flower.png revision-objeto.png 0
+# Fondo de 410 × 502. Comprueba composición con los mismos actores.
+node tools/animation/style-review.cjs scene web/assets/ruins.png revision-fondo.png
+```
+
+Sustituye la entrada por la propuesta. Si falta la herramienta, crea el mismo montaje con un editor disponible conservando escala y transparencia. Abre y evalúa la imagen. El comando comprueba dimensiones y transparencia básicas, no gusto ni integración. Para interfaz y efectos usa el lienzo y los controles reales. Guarda en la ficha del recurso referencias, diferencia observada, corrección y resultado a escala de juego.
+
 ## Acabado de personajes y criaturas
 
 ![Muestra de personajes](Elenco.png)
