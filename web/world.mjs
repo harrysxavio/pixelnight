@@ -1,3 +1,4 @@
+import { trioPose, pollination, impact } from './trio.mjs';
 import {crossings} from './crossings.mjs';
 import { casterFor, drawCast } from './effects.mjs';
 import { createMotion, walkPose } from './motion.mjs';
@@ -11,7 +12,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -37,6 +38,8 @@ export async function createWorld(canvas) {
   ctx.imageSmoothingEnabled = false;
   const assets = Object.fromEntries(await Promise.all(ASSETS.map(async name => [name, await loadAsset(name)])));
   const sampleMotion = createMotion();
+  // Track each animal against the foreground independently of the hero.
+  const strides = new Map();
   let afterglow;
   // Hero stride is measured against the painted ground, including its parallax.
   let lastHero, footPhase = 0;
@@ -241,8 +244,8 @@ export async function createWorld(canvas) {
     const beat = Math.sin(progress * Math.PI);
     const bob = Math.round(Math.sin(clock * 4) * 3);
     const portal = 324 - pan;
-    const bloom = point(38);
-    const basin = point(35);
+    const bloom = point(38)+(rescued?66:0);
+    const basin = point(35)+(room==='ruins'?48:0);
     // Combat starts at 65, but the enemy stands a step ahead of the hero.
     const threat = region || room==='causeway' ? Math.min(372, Math.max(point(65), player) + 62) : point(83);
     const hero = player + (reducedMotion ? 0 : Math.round(beat * (
@@ -261,7 +264,15 @@ export async function createWorld(canvas) {
     if (trail) {
       if (door || fx === 'open') doorway(portal, fx === 'open' && !reducedMotion ? Math.max(0.06, progress) : 1, clock);
       sprite('flower', 0, bloom, GROUND - 1);
-      if (secret || !flower || fx === 'inspect') sparks(bloom, 326, clock / 4, secret ? CYAN : AMBER, 0.8);
+      if (secret && (fx!=='shield'||progress>=.44||reducedMotion)){
+        // Open the petals only after the visitor reaches the flower.
+        for(let i=0;i<6;i++){
+          const a=i*Math.PI/3;
+          rect(CYAN[1],bloom+8*Math.cos(a)-2,323+7*Math.sin(a),5,4);
+        }
+        rect(AMBER[2],bloom-2,323,5,5);
+      }
+      if ((secret && (fx!=='shield'||progress>=.44)) || !flower || fx === 'inspect') sparks(bloom, 326, clock / 4, secret ? CYAN : AMBER, 0.8);
     } else if(crossings[room]) {
       const {beast,flag}=crossings[room];
       const calm=state[flag];
@@ -321,6 +332,17 @@ export async function createWorld(canvas) {
     for (const id of party) {
       const cx = companion(id);
       const floats = id === 'velaria';
+      const strip=id+'-stride';
+      const grounded=(id==='rumbar'||id==='tizara')&&assets[strip]?.naturalWidth===640;
+      let foot=0;
+      if(grounded){
+        const last=strides.get(id),here=cx+pan;
+        if(last && last.room===room && time>=last.time && Math.abs(here-last.here)<16){
+          foot=last.foot;
+          if(walking)foot=(foot+Math.abs(here-last.here)/(id==='rumbar'?48:64))%1;
+        }
+        strides.set(id,{room,time,here,foot});
+      }
       const listens = caster ? id === caster && !reducedMotion && progress < .2
         : id === 'rumbar' && (fx === 'listen' || fx === 'charge')
           || floats && phase === 'complete' && fx === 'inspect';
@@ -329,10 +351,29 @@ export async function createWorld(canvas) {
           || id === 'tizara' && fx === 'fire' && phase !== 'complete'
           || floats && (fx === 'shield' || phase === 'complete' && fx === 'fire') || fx === 'win';
       const lift = floats && phase === 'complete' && fx === 'win' && !reducedMotion ? Math.round(beat * 10) : 0;
-      shadow(cx, GROUND, floats ? 24 : 43);
+      const visiting=floats && trail && fx==='shield' && secret && !caster && !reducedMotion && assets['trio-actions']?.naturalWidth===960;
+      const flight=visiting?pollination(cx,bloom,progress):null;
+      shadow(flight?.x??cx, GROUND, floats ? 24 : 43);
       if(walking&&!reacts&&!listens){
         const offset={rumbar:4,tizara:9,velaria:13,luma:6}[id];
-        trailEffect(rect,id,cx,GROUND-(floats?57+bob:0),motion.cycle+offset/16,facing,room==='ford');
+        trailEffect(rect,id,cx,GROUND-(floats?57+bob:0),grounded?foot:motion.cycle+offset/16,facing,room==='ford');
+      }
+      // Preserve original sheets if the optional action atlas is unavailable.
+      if(!reducedMotion && assets['trio-actions']?.naturalWidth===960 && ['rumbar','tizara','velaria'].includes(id)){
+        const visit=visiting;
+        const v=flight;
+        const action=trioPose(id,caster||phase==='complete'?'':fx,progress,clock,id===caster,walking);
+        if(action && !(floats && phase==='complete')){
+          const facingLeft=visit||listens||reacts?false:facing<0;
+          sprite('trio-actions',action.cel,v?.x??cx,GROUND-(v?.lift??(floats?57:0))+(action.dy??0),CELL,facingLeft);
+          if(id==='rumbar'&&fx==='wave'&&!caster)impact(rect,cx+15,GROUND,progress*1.9,AMBER);
+          if(visit)impact(rect,bloom,326,(progress-.44)*2,CYAN);
+          continue;
+        }
+      }
+      if(grounded && walking && !reacts && !listens){
+        sprite(strip,Math.floor(foot*8),cx,GROUND,CELL,facing<0);
+        continue;
       }
       // A hovering insect must keep beating its wings even at rest.
       if(floats&&!walking&&!reacts&&!listens&&!reducedMotion&&assets['velaria-walk']?.naturalWidth===16*CELL){
@@ -364,6 +405,20 @@ export async function createWorld(canvas) {
       sprite('pulse', 0, between(origin, target, travel), GROUND + 5, 62);
       if (!reducedMotion && travel > 0.2) sprite('pulse', 0, between(origin, target, travel - 0.18), GROUND + 3, 39);
     } else if (fx === 'fire') {
+      if(room==='ruins'&&phase==='explore' && !reducedMotion && assets['trio-actions']?.naturalWidth===960){
+        // Breath travels from the muzzle to the bowl, above the hero.
+        const t=(progress-.4)/.30;
+        if(t>=0 && t<=1)for(let i=0;i<6;i++){
+          const u=t-i*.035;
+          if(u<0)continue;
+          const x=between(companion('tizara')+33,basin,u);
+          const y=between(GROUND-19,321,u)-Math.sin(Math.PI*u)*90;
+          if(i===0)sprite('fire',0,x,y+13,34);
+          else rect(AMBER[i%3],x-2,y+i%2,7-i,5-i*.5);
+        }
+        impact(rect,basin,324,(progress-.7)/.3,AMBER);
+        return;
+      }
       const offering = phase === 'complete';
       const source = offering ? hero + 18 : companion('tizara');
       const target = offering ? companion('velaria') : phase === 'battle' ? threat : basin;
@@ -371,6 +426,7 @@ export async function createWorld(canvas) {
       sprite('fire', 0, flame, GROUND - (offering ? 24 : 6), offering ? 40 : 62);
       sparks(flame, offering ? 303 : 320, clock, AMBER);
     } else if (fx === 'shield' || fx === 'guard') {
+      if(trail && secret && fx==='shield' && party.includes('velaria') && !reducedMotion && assets['trio-actions']?.naturalWidth===960)return;
       const x = trail ? bloom : region && phase === 'explore' ? basin : hero + 28;
       sprite('shield', 0, x, GROUND + 2, fx === 'shield' ? 65 : 49);
       sparks(x, 326, clock, CYAN);
