@@ -2,6 +2,8 @@
 
 **Estado:** aventura web jugable, capítulo «El nombre del río». Siete zonas. No es firmware. La rama activa de desarrollo e integración es `main` en `harrysxavio/pixelnight`; mantené el simulador y las pruebas en esa rama, como pidió el propietario.
 
+Para actualizar el simulador privado en Don Server, consulta [publicación, verificación y reversión](PRIVATE_PREVIEW_DEPLOY.md).
+
 Consulta primero [AGENTS.md](../AGENTS.md). Para composición, abre [dirección visual](ARTE.md).
 
 Para crear o corregir recursos elige la fila de [calidad por tipo](CALIDAD_DE_ELEMENTOS.md). Para poderes usa [habilidades](../.agents/skills/pixel-night-abilities/SKILL.md). Comprueba la navegación de guías con `node --test test/creation-guides.test.mjs`.

@@ -30,6 +30,7 @@ const loadout = createLoadout(SKILLS, friends, sprite);
 const casts = el('casts');
 let selected = '', lastCasts = '', journalPage = 'trail';
 let savedNotice = false;
+let deploymentLabel = 'Versión local';
 let screen = game.state.hasSave?'':'intro', focusFriend = 'rumbar', lastPanel = '', lastActions = '', lastTeam = '';
 const keys = new Set();
 const pointers = new Map();
@@ -53,7 +54,7 @@ function menu(s, name) {
     case 'story':return modal(s.story.title,`<p>${s.story.text}</p>`+s.story.options.map(o=>btn(o.id,o.label)).join(''));
     case 'tactics':return modal('Pausa táctica',tacticalChoices(s,friends,SKILLS,describeMove));
     case 'prepare': return modal('Prepará tu equipo', loadout.prepare(s, selected));
-    case 'pause': return modal('Pausa', btn('resume','Continuar','selected') + btn('creatures','Criaturas') + btn('journal','Diario') + btn('settings','Ajustes') + btn('checkpoint',savedNotice ? (s.saved ? 'Guardado ✓' : 'Sin almacenamiento') : 'Guardar punto') + btn('introReplay','Volver a oír la voz') + btn('reset','Nueva partida'), true);
+    case 'pause': return modal('Pausa', btn('resume','Continuar','selected') + btn('creatures','Criaturas') + btn('journal','Diario') + btn('settings','Ajustes') + btn('checkpoint',savedNotice ? (s.saved ? 'Guardado ✓' : 'Sin almacenamiento') : 'Guardar punto') + btn('introReplay','Volver a oír la voz') + btn('reset','Nueva partida') + '<small id="build-info" class="build-info" aria-label="Versión publicada"></small>', true);
     case 'settings': return modal('Ajustes', btn('motion', `Movimiento reducido: ${reduced ? 'sí' : 'no'}`) +
       '<p>Flechas o A/D para caminar. E para actuar, T para simular la inclinación. P para pausar.</p><p>En combate: 1 esquiva, 2 defensa, 3 ataque y 4–6 llaman a tus criaturas en orden. Q abre la pausa táctica. Comparten recarga.</p>' + back);
     case 'reset': return modal('¿Empezar de cero?', '<p>Se reemplazará el progreso de esta aventura en este navegador.</p>' + btn('new','Sí, nueva partida') + back);
@@ -121,6 +122,8 @@ function update(s) {
       (buttons.find(b => b.dataset.id === previous) || buttons.find(b=>b.dataset.id==='listen') || buttons[0])?.focus({preventScroll:true});
     }
   }
+  const buildInfo = el('build-info');
+  if (buildInfo && buildInfo.textContent !== deploymentLabel) buildInfo.textContent = deploymentLabel;
   if(battle && !name){
     el('actions').dataset.best=s.recommendation;
     el('game').dataset.recommendation=s.recommendation;
@@ -208,6 +211,15 @@ window.addEventListener('deviceorientation', ({gamma}) => {
   if (Math.abs(gamma - neutral) >= 22) action('tilt');
 });
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) pause(); });
+fetch('./deploy-meta.json', {cache:'no-store'})
+  .then(response => response.ok ? response.json() : null)
+  .then(meta => {
+    if (!meta || !/^[0-9a-f]{40}$/.test(meta.sha || '') || typeof meta.deployedAtChile !== 'string') return;
+    deploymentLabel = `${meta.sha.slice(0,7)} · ${meta.deployedAtChile} Chile`;
+    const buildInfo = el('build-info');
+    if (buildInfo) buildInfo.textContent = deploymentLabel;
+  })
+  .catch(() => {});
 try {
   const draw = await createWorld(canvas);
   let last = performance.now();

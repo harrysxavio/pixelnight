@@ -47,6 +47,7 @@ ul{list-style:none;text-align:left;padding:0;margin:0}li{padding:.8cqw 0}li.done
 #game[data-panel=choice] article{gap:1cqw;padding:2.4cqw}
 #game[data-panel=choice] button{min-height:max(40px,10.5cqw)}
 #game[data-panel=pause] article{gap:1.6cqw}
+#game[data-panel=pause] .build-info{margin-top:.4cqw;color:#c4a77d;font-size:2.8cqw;letter-spacing:.02em}
 #game[data-phase=battle] #pause{margin-left:auto}
 #game[data-phase=battle] #actions button{font:700 3.4cqw system-ui;padding:0;letter-spacing:-.035em}
 #game[data-phase=battle] #actions{gap:1cqw}
