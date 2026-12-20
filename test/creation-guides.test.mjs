@@ -45,3 +45,12 @@ test('creation routes reach event and interaction guidance',()=>{
   for(const url of links('.agents/skills/'+skill+'/SKILL.md'))assert.ok(existsSync(url),url.pathname);
  }
 });
+
+// Keep both manual routing and the concrete example reachable.
+test('companion interactions lead to the workshop contract',()=>{
+ const skill='.agents/skills/pixel-night-cooperacion/SKILL.md';
+ for(const [from,to] of [['AGENTS.md',skill],[registry,skill],['.agents/skills/pixel-night-eventos/SKILL.md',skill],[skill,'docs/TALLER_DROIDE.md'],['AGENTS.md','docs/TALLER_DROIDE.md']]){
+  const target=new URL(to,root);
+  assert.ok(existsSync(target) && links(from).some(url=>url.href===target.href),from);
+ }
+});
