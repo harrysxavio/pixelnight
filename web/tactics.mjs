@@ -18,7 +18,7 @@ export function describeMove(room,id,index){
   if(!affinities[room])return '';
   const move=MOVES[id][index];
   if(move.stance)return 'Frena cualquier patrón.';
-  if(move.interrupt)return 'Usalo durante el aviso.';
+  if(move.interrupt)return 'Cancela el ataque rival.';
   return ['Resiste: −1.','', 'Debilidad: +1.'][1+bonus(room,id,move)];
 }
 
@@ -103,4 +103,67 @@ export function createBattle({room,party,equipped,hp,encounter}){
     s.tactical=false;
   }
   return {act,tick,get state(){return decide();}};
+}
+
+// Watch combat advances only after a legal command. Reuse the move catalogue,
+// affinities and animation events without running the real-time encounter clock.
+export function createRounds({room,party,equipped,hp,encounter}){
+  const moves=patterns[room],maxEnemy=Math.ceil(vitality[room]/3);
+  const s={hp,enemy:maxEnemy,maxEnemy,round:1,mode:'choose',fx:'',cast:'',progress:0,
+    outcome:'',message:'Elegí una acción',tactical:false,cooldown:0,attackWait:0};
+  const ready={},pattern=()=>moves[(s.round-1)%moves.length];
+  let elapsed=0,blocked=false,reflect=false,delay=0;
+  const phase=(mode,fx,message,cast='')=>{
+    elapsed=0;
+    Object.assign(s,{mode,fx,message,cast,progress:0});
+  };
+  function act(id){
+    if(s.mode!=='choose'||s.outcome)return;
+    const ally=id.startsWith('skill:')?id.slice(6):'';
+    const index=equipped[ally];
+    const move=party.includes(ally)?MOVES[ally]?.[index]:null;
+    if(!move && !['attack','guard','dodge'].includes(id))return;
+    if(move && ready[ally]>s.round)return;
+    const guard=id==='guard'||id==='dodge';
+    blocked=guard||!!move?.stance||!!move?.interrupt;
+    reflect=move?.stance==='reflect';
+    // Delays accumulate into a skipped enemy reply rather than seconds of waiting.
+    delay+=move?.delay||0;
+    if(delay>=1&&!blocked){blocked=true;delay-=1;}
+    const damage=move?Math.max(0,(move.damage||0)+bonus(room,ally,move)):guard?0:2;
+    const healing=Math.min(5-s.hp,move?.heal||0);
+    s.enemy=Math.max(0,s.enemy-damage);
+    s.hp+=healing;
+    if(move)ready[ally]=s.round+(move.cooldown>=5?3:2);
+    const title=move?SKILLS[ally][index].name:guard?'Guardia':'Golpe de Brasa';
+    phase('player',move?.fx||id,title+(damage?' · −'+damage:'')+(healing?' · +'+healing+' vida':''),move?ally+':'+index:'');
+  }
+  function tick(dt){
+    if(s.mode==='choose'||s.outcome)return;
+    elapsed+=dt;
+    const duration={player:.9,wind:.48,reply:.72}[s.mode];
+    s.progress=Math.min(1,elapsed/duration);
+    if(elapsed<duration)return;
+    if(!s.enemy){s.outcome='win';return;}
+    if(!s.hp){s.outcome='loss';return;}
+    if(s.mode==='player'){
+      phase('wind','',pattern()[0]);
+    }else if(s.mode==='wind'){
+      // A heavy pattern costs two hearts. Guard counters only heavy attacks.
+      const loss=blocked?0:pattern()[2]-1;
+      const counter=reflect?2:blocked&&pattern()[2]===3?1:0;
+      s.enemy=Math.max(0,s.enemy-counter);
+      s.hp=Math.max(0,s.hp-loss);
+      phase('reply',blocked?'shield':'hurt',loss?pattern()[0]+' · −'+loss+' vida':counter?'Contraataque · −'+counter:'¡Sin daño!');
+    }else{
+      s.round++;
+      phase('choose','','Elegí una acción');
+    }
+  }
+  return {act,tick,get state(){
+    const [intent,,power]=pattern();
+    return {...s,opponent:encounter,intent,damage:power-1,ready:{...ready},warning:s.mode==='wind',
+      duration:.48,remaining:['wind','reply'].includes(s.mode) ? .48-elapsed : .48,
+      resolvedIntent:s.mode==='reply'?intent:''};
+  }};
 }

@@ -14,4 +14,4 @@ bash tools/animation/build-bito.sh
 node tools/animation/proof-workshop.mjs
 ```
 
-El script imprime el estado final de la partida: misión completada, Bito en el grupo y Velaria usada desde la reserva. Las animaciones GIF incluidas se generan desde esos cuadros PNG con FFmpeg.
+El script imprime el estado final de la partida: misión completada, Bito en el grupo y Velaria usada desde la reserva. Las animaciones GIF incluidas se generan desde esos cuadros PNG con ImageMagick y recorte del área de movimiento.

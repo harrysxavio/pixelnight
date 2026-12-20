@@ -336,3 +336,14 @@ test('Nival remains readable across the interaction zone and never doubles durin
     }
   }
 });
+
+test('Bito has one body during repair and leaves the bench once recruited',async t=>{
+  const {render}=await mount(t);
+  const base={room:'workshop',x:50,bitoRepaired:true,party:['rumbar','bito']};
+  for(const fx of ['bito-repair','']){
+    const frame=render(scene({...base,fx,progress:.65}));
+    assert.equal(frame.filter(c=>c[0]==='bito').length,1);
+    assert.equal(image(frame,'bito')[5]>image(frame,'hero')[5],fx==='bito-repair');
+  }
+  assert.equal(image(render(scene({...base,party:['rumbar']})),'bito'),undefined);
+});

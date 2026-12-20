@@ -18,14 +18,16 @@ Abrí <http://127.0.0.1:8765/>. No hace falta instalar paquetes para jugar. Una 
 
 - Tocá o mantené las flechas para caminar. En teclado, usá ←/→ o A/D. El botón central o E inspecciona lo que tenés cerca.
 - Acercate a la flor, avanzá hacia las raíces con Rúmbar y cruzá el arco. En el vado, acercate a Luma y escuchá al río. En las ruinas, usá **Inclinar** o T frente al brasero con Tizara. Es una simulación del giro; también se admiten eventos de orientación si el navegador ya los proporciona.
-- En combate, tocá **Táctica** o pulsá Q para parar el tiempo. Leé la intención, el daño y los segundos restantes. Esquivá golpes directos y defendé ataques de área durante el aviso. Si acertás, el siguiente golpe puede hacer daño doble. Usá los botones o 1 para esquivar, 2 para defender, 3 para atacar y 4, 5 o 6 para llamar a las criaturas en el orden del grupo. Huir permite reintentar.
+- En combate el rival siempre espera. Elegí Atacar (3), Defender (2), Habilidades (Q, luego tocar al compañero o usar 4–6) o Retirarse. Volver desde Habilidades no gasta turno. El golpe de Brasa quita dos puntos. Defender bloquea y devuelve un punto contra ataques fuertes.
 - Tocá la brújula para consultar el diario. En **Pausa** (P o Esc) podés cambiar el grupo, reducir el movimiento o iniciar otra partida. Volvé al sendero con Velaria para descubrir algo nuevo.
 
 El progreso se guarda en este navegador y origen. La URL local y la privada no comparten partidas. Si el almacenamiento está bloqueado, podés jugar pero no recuperar el progreso después de recargar.
 
 ## Preparar el combate
 
-El enemigo espera mientras elegís. Tocá el retrato de cada criatura activa, seleccioná una técnica disponible y confirmá con **Combatir**. La marca ✓ indica lo equipado. Durante la pelea, abrí **Táctica** y tocá la técnica para ejecutarla. La estrella destaca la afinidad útil en ese momento. **Reanudar** vuelve a la acción sin gastar la habilidad. Las habilidades comparten recarga; mientras vuelve la energía podés atacar o defenderte. Si preferís cambiar el grupo, retirate y abrí **Pausa → Criaturas**.
+[Ver controles en 410 × 502](docs/evidence/combate-turnos.png)
+
+Tocá cada retrato, elegí una técnica y confirmá con **Combatir**. Cada criatura descansa uno o dos turnos tras usar su técnica. La demora se acumula hasta cancelar una respuesta del enemigo. Podés retirarte y cambiar de grupo desde **Pausa → Criaturas**.
 
 | Criatura | Nivel 1 | Nivel 2 | Nivel 3 |
 |---|---|---|---|

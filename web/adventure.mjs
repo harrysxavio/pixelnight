@@ -1,3 +1,4 @@
+import { createRounds } from './tactics.mjs';
 import {crossings, crossingFlags, routes, storyFor} from './crossings.mjs';
 import { ENCOUNTERS, MAX_ENEMY } from './encounter.mjs';
 import { CHALLENGE_X, ENCOUNTER_X, LANDMARK_X, ZONES, freshProgress, levelsFor, questsFor, validProgress } from './quests.mjs';
@@ -74,7 +75,7 @@ function isCheckpoint(value) {
   return progress[zone.defeated] || value.x < ENCOUNTER_X && (progress[zone.challenge] || value.x <= CHALLENGE_X);
 }
 
-export function createAdventure(storage) {
+export function createAdventure(storage, {turns=false,speed=SPEED}={}) {
   function readCheckpoint() {
     try {
       const value = JSON.parse(storage?.getItem(SAVE_KEY));
@@ -216,7 +217,7 @@ export function createAdventure(storage) {
 
   function beginBattle() {
     s.phase = 'battle';
-    battle=createBattle({...s,encounter:encounter().name});
+    battle=(turns?createRounds:createBattle)({...s,encounter:encounter().name});
     syncBattle();
   }
 
@@ -279,9 +280,9 @@ export function createAdventure(storage) {
       else if (latido >= 0) nextLatido();
       else effect('', 0);
     }
-    if (s.phase !== 'explore' || latido >= 0) return;
+    if (s.phase !== 'explore' || latido >= 0 || s.fx==='bito-repair') return;
     const limit = s.room === 'trail' ? (s.door ? 100 : DOOR) : s.room==='icecave' && !expansion.iceBonded ? 50 : ['icecave','workshop'].includes(s.room) ? 95 : defeated() ? 100 : crossings[s.room]?.options ? 45 : challenged() ? ENCOUNTER_X : CHALLENGE_X;
-    s.x = clamp(s.x + SPEED * axis * dt, 0, limit);
+    s.x = clamp(s.x + speed * axis * dt, 0, limit);
     // Discover the copper side path through play, including older saves returning to the grove.
     if (s.room === 'grove' && expansion.groveDone && s.x >= 74 && !expansion.workshopFound) {
       expansion.workshopFound = true;
@@ -461,6 +462,7 @@ export function createAdventure(storage) {
   }
 
   function inspect() {
+    if(s.fx==='bito-repair') return;
     effect('inspect');
     if(crossings[s.room]) return inspectCrossing(crossings[s.room]);
     if (s.room === 'icecave') {
@@ -592,7 +594,7 @@ export function createAdventure(storage) {
     }
     if (s.phase === 'prepare') return prepareAct(id);
     if (battle) {
-      if(id==='flee') return flee();
+      if(id==='flee' && (!turns || battle.state.mode==='choose')) return flee();
       battle.act(id);syncBattle();return;
     }
     if (s.phase === 'choice') {

@@ -38,10 +38,10 @@ Lee [AGENTS.md](../AGENTS.md) y el [índice de procedimientos](GAMEDEV_SKILLS_AN
 ## Reglas que evitan regresiones
 
 - El motor no conoce el DOM. `createAdventure(storage)` expone `state`, `act(id)` y `tick(segundos, eje)` con eje −1, 0 o 1. Para una prueba, usá almacenamiento aislado. No escribas directamente en `state`. La vista presenta las decisiones, no calcula el daño.
-- `explore` → `story` → `explore` para los cruces; `prepare` → `battle` → `explore` para encuentros. `tactical` congela el tiempo **dentro** de `battle`. El rescate usa `choice` → `complete` → `continue`. `screen` es el menú local, no otra fase del motor.
+- `explore` → `story` → `explore` para los cruces; `prepare` → `battle` → `explore` para encuentros. En la web, createRounds espera en choose y luego resuelve player → wind → reply. El rescate usa `choice` → `complete` → `continue`. `screen` es el menú local, no otra fase del motor.
 - Ruta: `trail → ford → ruins → hollow → grove → causeway → shrine`. Derecha hasta x ≥ 90 e inspeccionar; izquierda hasta x ≤ 10 para volver. En vado y hondonada se decide cerca de x = 45; en zonas de combate suele haber un obstáculo en 35 y preparación en 65. [Recorrido comprobado con capturas](NIXON.md).
 - `guardianes-del-umbral:adventure:v1` en localStorage por origen. No renombres la clave. Validá al cargar, mantené opcionales los campos nuevos para partidas anteriores y guardá un punto seguro, no un reloj a medio combate. `test/expansion.test.mjs` contiene un ejemplo anterior al capítulo.
-- Límite de tres activos; cada uno equipa una técnica antes de pelear. Una recarga compartida. El rol de cada movimiento está en `MOVES`; su texto, en `SKILLS`. Actualizá los dos y comprobá que el aviso recomiende una acción utilizable.
+- Tres activos como máximo. Cada uno equipa una técnica y descansa por separado. En la web usar createAdventure con turns:true y speed:20. El motor temporizado permanece para compatibilidad. Verificar la UI real y la espera indefinida.
 - El lienzo mide 410×502 y el suelo está en y=355. Consulta [Brasa](BRASA.md) para el héroe y [travesías](CROSSINGS_ART.md) para otras tiras.
 - Los PNG listos para jugar y el paquete conceptual original están en Git, en `web/assets/` y `docs/references/Guardianes_del_Umbral_Arte_y_Prompt_v1.2_FINAL.zip`. Para regenerar solo las nuevas travesías y marchas usá los PNG del repo, Pillow 13.0.0, NumPy 2.5.5 y OpenCV 5.1.0 en un entorno temporal. No actives OAuth, MCP ni generación de pago. No hace falta tocar Tailscale ni Don Server Studio.
 

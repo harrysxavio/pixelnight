@@ -1,5 +1,7 @@
 # El nombre del río · verificación de la versión jugable
 
+> Historial de la versión temporizada. Para el combate actual por turnos ver [manual](../README.md) y test/rounds.test.mjs.
+
 [Volver a la guía de continuidad](START_HERE.md)
 
 [Prólogo](evidence/nixon/n-intro.png) · [Marcha actual en Canvas de Node](evidence/nixon/brasa-rumbar.webp) · [Marcha histórica](https://github.com/harrysxavio/pixelnight/blob/bb240a4a5bae0a22fbff1a2cc5dd3d504f4e2529/docs/evidence/nixon/walk.webp) · [Aviso de ataque](evidence/nixon/n-danger.png) · [Comparación de técnicas](evidence/nixon/n-wolf-pause.png) · [Respuesta defensiva](evidence/nixon/n-reaction.png) · [Pantalla angosta](evidence/nixon/n-small.png)

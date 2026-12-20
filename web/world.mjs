@@ -32,7 +32,7 @@ function loadAsset(name) {
   });
 }
 
-export async function createWorld(canvas, assetNames = ASSETS) {
+export async function createWorld(canvas, assetNames = ASSETS, actorScale=1) {
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext('2d');
@@ -56,6 +56,9 @@ export async function createWorld(canvas, assetNames = ASSETS) {
   }
 
   function sprite(name, frame, x, y, size = CELL, flip = false, bands) {
+    // Scale around the ground pivot, preserving scenery and collision coordinates.
+    if (['hero-ember','ember-actions','trio-actions','rivals','luma','mora','warden','nimbo',...ACTORS].includes(name)||name.endsWith('-walk')||name.endsWith('-stride')) size=Math.round(size*actorScale);
+    if(name==='bito') y+=Math.round(([14,10,9,9,9,9,9,15][frame]||0)*actorScale);
     const img = assets[name];
     if (!img) return;
     const column = Math.min(frame, Math.floor(img.naturalWidth / CELL) - 1);
@@ -69,7 +72,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     if (bands) {
       for (const [start, end, upper, lower, width] of bands) {
         ctx.drawImage(img, column * CELL, start, CELL, end - start,
-          Math.round(x - width / 2), top + upper, width, lower - upper);
+          Math.round(x-width*size/160), top+Math.round(upper*size/80), Math.round(width*size/80), Math.round(lower*size/80)-Math.round(upper*size/80));
       }
     } else {
       ctx.drawImage(img, column * CELL, 0, CELL, CELL, left, top, size, size);
@@ -243,8 +246,8 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     trackFootfall(room,x,time,player+pan,canWalk && !reducedMotion);
     // Separate grounded companions when Nival joins an already crowded formation.
     const feet=party.filter(id=>id!=='velaria');
-    const companion = id => party.includes('frost') && feet.includes(id)
-      ? player-Math.min(60,(player-28)/feet.length)*(1+feet.indexOf(id))
+    const companion = id => (party.includes('frost')||party.includes('bito')||actorScale>1) && feet.includes(id)
+      ? player-Math.min(61*actorScale,(player-33)/feet.length)*(feet.length-feet.indexOf(id))
       : id === 'velaria' && phase === 'complete'
       ? clamp(player + 56, 0, 379)
       : party.includes('luma')&&party.includes('rumbar')&&party.includes('tizara')
@@ -257,7 +260,8 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     const bob = Math.round(Math.sin(clock * 4) * 3);
     const portal = 324 - pan;
     const scene=scenery(state,pan);
-    const {bloom,basin,threat,warning}=scene;
+    const {bloom,basin,warning}=scene;
+    const threat=scene.threat+(actorScale>1?26:0);
     const strike=attackBeat(state,reducedMotion);
     const hero = player + (fx === 'bito-repair' ? -18 : reducedMotion ? 0 : Math.round(beat * (
       fx === 'dodge' ? -facing * 19 : fx === 'attack' ? facing * 15 : fx === 'hurt' ? -facing * 7 : 0)));
@@ -359,7 +363,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
         if(scene.brizna||scene.altar&&!state.shrineDone)sparks(passage,GROUND-14,clock*.3,CYAN);
       }
     } else if(room==='workshop') {
-      const bench = point(59);
+      const bench = point(70);
       const repaired = state.bitoRepaired;
       const repairing = fx === 'bito-repair';
       // The coil is a separate world object; the droid sprite remains transparent and movable.
@@ -376,16 +380,16 @@ export async function createWorld(canvas, assetNames = ASSETS) {
           rect(i%2?'#69dec9':'#f4c66e',bench-30+t*58,GROUND-38-Math.sin(t*Math.PI)*19,3,3);
         }
       }
-      if (repairing && !reducedMotion) {
+      if (repairing) {
         const luna = bench-34;
-        sprite('velaria', progress < .55 ? 6 : 7, luna, GROUND-8, 55, false);
+        sprite('velaria', progress < .55 ? 6 : 7, luna, GROUND-65, 55, false);
         // One travelling wave visibly connects Velaria's reserve slot to the bobbin.
         for(let i=0;i<5;i++){
           const t=Math.max(0,Math.min(1,progress*1.45-i*.075));
-          rect(i%2?'#80dfee':'#ecf7ff',luna+(bench-luna)*t,GROUND-21-Math.sin(t*Math.PI)*18+i%2*4,3,3);
+          rect(i%2?'#80dfee':'#ecf7ff',luna+(bench-luna)*t,GROUND-82+t*58-Math.sin(t*Math.PI)*10+i%2*4,3,3);
         }
       }
-      if (!state.party.includes('bito') || !repaired) {
+      if (!repaired || repairing || fx==='bito-greet' && !party.includes('bito')) {
         const pose = repairing ? progress < .22 ? 0 : progress < .48 ? 1 : progress < .78 ? 7 : 3 : repaired ? 3 : 0;
         sprite('bito',pose,bench,GROUND,CELL,false);
       }
@@ -449,7 +453,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     }
 
     for (const id of party) {
-      if (id==='frost' && practice) continue;
+      if (id==='frost' && practice || id==='bito' && room==='workshop' && fx==='bito-repair') continue;
       if (id === 'velaria' && room === 'workshop' && fx === 'bito-repair') continue;
       const cx = companion(id);
       const floats = id === 'velaria';
@@ -463,7 +467,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
         const last=strides.get(id),here=cx+pan;
         if(last && last.room===room && time>=last.time && Math.abs(here-last.here)<16){
           foot=last.foot;
-          if(walking)foot=(foot+Math.abs(here-last.here)/(id==='tizara'?64:48))%1;
+          if(walking)foot=(foot+Math.abs(here-last.here)/(id==='tizara'?64:id==='bito'?32*actorScale:48))%1;
         }
         strides.set(id,{room,time,here,foot});
       }
@@ -541,7 +545,7 @@ export async function createWorld(canvas, assetNames = ASSETS) {
     }
     if (caster) return;
     if (fx === 'bito-repair' && room === 'workshop') {
-      const bench=point(59), luna=bench-34;
+      const bench=point(70), luna=bench-34;
       if(!reducedMotion)impact(rect,bench,GROUND-31,progress, ['#5366a9','#80dfee','#ecf7ff']);
       // Brasa's position shifts toward the bobbin above while the pulse resolves.
     } else if (fx === 'listen' || fx === 'charge') {

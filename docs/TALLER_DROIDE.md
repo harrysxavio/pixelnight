@@ -35,3 +35,6 @@ Los maestros ilustrados quedan en `art-source/characters/bito-master.webp`, `art
 - **Combate y colección:** `web/skills.mjs`, `web/effects.mjs`, `web/watch.mjs` y `web/loadout.mjs` conectan el repertorio a la matriz y controles existentes.
 - **Pruebas:** se agregan casos de llegada desde el bosque, proveedor activo/en reserva, consentimiento, cancelación, doble activación, equipo lleno, regreso, recarga y uso de las tres técnicas. La suite completa también protege el capítulo y la cueva de hielo.
 - **Evidencia visual:** `docs/evidence/workshop/` se genera llamando el motor de aventura y el renderer del juego con los assets de producción; no es una maqueta separada. La evidencia automatizada no reemplaza una revisión manual del color y la lectura en el dispositivo.
+
+### Marcha vigente
+Usar tools/animation/bito-step.cjs con sharp. Exporta 16 celdas desde la postura atenta, con pistones, flexión y pies alternos. La zancada completa mide 32 píxeles antes del aumento visual. El movimiento se mide contra el suelo, nunca por reloj. Verificar suelas al cambiar de reposo a marcha, límites de pantalla, giro y una sola instancia durante reparación y regreso. El antiguo ciclo de cuatro poses queda retirado.

@@ -32,10 +32,10 @@ const initial = {
 };
 const memory = new Map([[SAVE_KEY, JSON.stringify(initial)]]);
 const game = createAdventure({getItem: key => memory.get(key) ?? null,
-  setItem: (key, value) => memory.set(key, value), removeItem: key => memory.delete(key)});
+  setItem: (key, value) => memory.set(key, value), removeItem: key => memory.delete(key)},{turns:true,speed:20});
 game.act('load');
 const canvas = createCanvas(410, 502);
-const draw = await createWorld(canvas);
+const draw = await createWorld(canvas,undefined,1.16);
 await fs.mkdir(output, {recursive: true});
 const frames = [];
 
@@ -63,9 +63,9 @@ game.act('inspect');
 game.act('repair');
 for (let i = 0; i < 20; i++) await capture('03-lunar-repair', 1);
 await capture('04-companion-greeting', 4);
-walkTo(85);
-for (let i = 0; i < 12; i++) {
-  game.tick(.1, 1);
+// Capture immediately after recruiting, before reaching the edge.
+for (let i = 0; i < 32; i++) {
+  game.tick(.0625, 1);
   draw(game.state, false, 1);
   const file = new URL(`05-following-${String(i + 1).padStart(2, '0')}.png`, output);
   await fs.writeFile(fileURLToPath(file), canvas.toBuffer('image/png'));

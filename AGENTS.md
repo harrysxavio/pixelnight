@@ -19,6 +19,8 @@ Lee [arranque](docs/START_HERE.md). Usa solo las filas pertinentes del [índice]
 
 ## Ejecutar y comprobar
 
+En la web de reloj usa el modo por turnos de web/watch.mjs. El rival espera la orden sin límite y solo responde una vez. Para vistas previas reproduce escala 1,16 y velocidad 20. Valida comandos y cambios de equipo en 410 × 502, incluyendo Bito con tres compañeros activos.
+
 Para cualquier encuentro con criatura aplica la [revisión de encuentros](docs/REVISION_ENCUENTROS.md) antes de cerrar. Exige evidencia del juego con interfaz y comprueba el reclutamiento desde los controles.
 
 1. Identifica acción, resultado y prueba. Reproduce fallos con almacenamiento aislado. Entrada real `web/index.html → web/watch.mjs`. Aventura en adventure.mjs, combate en tactics.mjs, dibujo en world.mjs. Protege guardados, teclado, tacto y movimiento reducido.

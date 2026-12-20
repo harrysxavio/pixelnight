@@ -45,3 +45,16 @@
   box-shadow:inset 0 0 0 2px #171126,inset 0 0 0 3px #75506a,0 2px 5px #08081bc9
 }
 #game[data-panel=creatures] button.selected{outline:2px solid #65e3d4;outline-offset:-3px}
+/* Two rows leave the whole path visible while a turn resolves. */
+#game[data-phase=battle] #actions{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw;bottom:2.5cqw}
+#game[data-phase=battle] #actions button{min-height:13.6cqw;font:700 4.25cqw Georgia;letter-spacing:0;display:grid;place-content:center}
+#game[data-phase=battle] #actions button small{font:3.25cqw system-ui;color:#f9dfb8}
+#game[data-phase=battle] #actions [data-id=moves]{background:#184345;border-color:#72dcc7}
+#game[data-phase=battle] #team{width:78%;top:13cqw}
+.rounds{padding:2.4cqw 3cqw;background:#110f23ef;border:1px solid #d6a164;border-radius:3cqw;display:grid;gap:1.25cqw;font-size:4.1cqw}
+.rounds strong{color:#ffe5a7}
+.rounds small{color:#abdeda;font-size:3.65cqw}
+/* Two bars remain visible even on devices without the pause glyph. */
+#game #pause{font-size:0;display:grid;place-items:center}
+#game #pause::after{content:'';width:1.5cqw;height:4.1cqw;border-inline:1cqw solid #ffdfa4}
+#game #pause[hidden]{display:none}

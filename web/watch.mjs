@@ -1,5 +1,4 @@
-import {battleReadout, tacticalChoices, prologue} from './guidance.mjs';
-import {describeMove} from './tactics.mjs';
+import {prologue} from './guidance.mjs';
 import {routes as titles} from './crossings.mjs';
 import { SKILLS } from './skills.mjs';
 import { createLoadout } from './loadout.mjs';
@@ -11,7 +10,7 @@ const canvas = document.querySelector('canvas');
 const panel = el('panel');
 let storage;
 try { storage = localStorage; } catch { /* Memory-only play. */ }
-const game = createAdventure(storage);
+const game = createAdventure(storage,{turns:true,speed:20});
 if (game.state.hasSave) game.act('load');
 let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 try { reduced = JSON.parse(storage?.getItem('umbral:motion') ?? 'null') ?? reduced; } catch { /* Use system preference. */ }
@@ -29,8 +28,8 @@ const icon = id => icons[id] ? `<img src="./ui/${icons[id]}.png" alt="">` : '';
 const btn = (id, label, cls = '', disabled = false) => `<button data-id="${id}" class="${cls}" ${disabled ? 'disabled' : ''}>${icon(id)}${label}</button>`;
 const row = content => `<div class="row">${content}</div>`;
 const loadout = createLoadout(SKILLS, friends, sprite);
-const casts = el('casts');
-let selected = '', lastCasts = '', journalPage = 'trail';
+
+let selected = '', journalPage = 'trail';
 let savedNotice = false;
 let deploymentLabel = 'Versión local';
 let screen = game.state.hasSave?'':'intro', focusFriend = 'rumbar', lastPanel = '', lastActions = '', lastTeam = '';
@@ -54,11 +53,10 @@ function menu(s, name) {
   switch (name) {
     case 'intro': case 'whisper': return prologue(name,btn);
     case 'story':return modal(s.story.title,`<p>${s.story.text}</p>`+s.story.options.map(o=>btn(o.id,o.label)).join(''));
-    case 'tactics':return modal('Pausa táctica',tacticalChoices(s,friends,SKILLS,describeMove));
     case 'prepare': return modal('Prepará tu equipo', loadout.prepare(s, selected));
     case 'pause': return modal('Pausa', btn('resume','Continuar','selected') + btn('creatures','Criaturas') + btn('journal','Diario') + btn('settings','Ajustes') + btn('checkpoint',savedNotice ? (s.saved ? 'Guardado ✓' : 'Sin almacenamiento') : 'Guardar punto') + btn('introReplay','Volver a oír la voz') + btn('reset','Nueva partida') + '<small id="build-info" class="build-info" aria-label="Versión publicada"></small>', true);
     case 'settings': return modal('Ajustes', btn('motion', `Movimiento reducido: ${reduced ? 'sí' : 'no'}`) +
-      '<p>Flechas o A/D para caminar. E para actuar, T para simular la inclinación. P para pausar.</p><p>En combate: 1 esquiva, 2 defensa, 3 ataque y 4–6 llaman a tus criaturas en orden. Q abre la pausa táctica. Comparten recarga.</p>' + back);
+      '<p>Flechas o A/D para caminar. E para actuar, T para simular la inclinación. P para pausar.</p><p>En combate: 1 o 2 defensa, 3 ataque y 4–6 llaman a tus criaturas en orden. Q abre Habilidades. Cada criatura descansa uno o dos turnos. El rival espera tu elección.</p>' + back);
     case 'reset': return modal('¿Empezar de cero?', '<p>Se reemplazará el progreso de esta aventura en este navegador.</p>' + btn('new','Sí, nueva partida') + back);
     case 'creatures': {
       const list = Object.entries(friends).filter(([id])=>id!=='luma'||s.befriended).filter(([id])=>id!=='frost'||s.iceBonded).filter(([id])=>id!=='bito'||s.bitoRepaired).map(([id,[label,hint]]) => btn(id, sprite(id) + `<span>${label}<small>${hint}</small></span>`, focusFriend === id ? 'selected' : '')).join('');
@@ -80,7 +78,19 @@ function menu(s, name) {
   }
 }
 const atBrazier = s => s.room === 'ruins' && !s.lit && /brasero|inclin/i.test(s.action);
+// Keep every combat choice in the lower thumb zone.
+let picking=false;
+function commands(s){
+  const busy=s.mode!=='choose';
+  if(picking)return s.party.map(id=>{
+    const wait=(s.ready[id]||0)-s.round;
+    return btn('skill:'+id, friends[id][0]+'<small>'+(wait>0?'Espera '+wait+' turno(s)':SKILLS[id][s.equipped[id]].name)+'</small>','',wait>0);
+  }).join('')+btn('returnMoves','‹ Volver');
+  return btn('attack','Atacar','',busy)+btn('moves','Habilidades','',busy||!s.party.length)+
+    btn('guard','Defender','',busy)+btn('flee','Retirarse','',busy);
+}
 function update(s) {
+  if(s.phase!=='battle'||s.mode!=='choose')picking=false;
   if (el('game').dataset.room !== s.room) canvas.setAttribute('aria-label',titles[s.room]);
   if (el('game').dataset.phase !== s.phase) selected = s.party[0];
   const data=el('game').dataset;
@@ -101,17 +111,11 @@ function update(s) {
   }
   el('compass').style.setProperty('--where', `${s.x}%`);
   el('compass').hidden = battle;
-  const team = battle ? battleReadout(s) :
+  const team = battle ? '<div class="rounds"><b>'+s.encounter+' · '+s.enemy+'/'+s.maxEnemy+'</b><div class="track"><i style="width:'+100*s.enemy/s.maxEnemy+'%"></i></div><small>Turno '+s.round+' · '+s.intent+' (−'+s.damage+')</small><strong>'+(picking?'Elegí un compañero':s.message)+'</strong></div>' :
     s.party.map(id => `<span class="tag">${sprite(id)}${friends[id][0]}</span>`).join('');
   if (team !== lastTeam) { el('team').innerHTML = lastTeam = team; }
   const name = screen || (s.tactical?'tactics':'') || (['story','choice','complete','prepare'].includes(s.phase) ? s.phase : '');
   el('duel').hidden = !!name || !s.canDuel || battle;
-  const options = battle && !name ? btn('tactics','Táctica · Ⅱ','tactic') : '';
-  if (options !== lastCasts) casts.innerHTML = lastCasts = options;
-  if (options) {
-    const text=s.cooldown>0?`Táctica · ${Math.ceil(s.cooldown)} s`:'Táctica · Ⅱ';
-    if(casts.firstChild.textContent!==text)casts.firstChild.textContent=text;
-  }
   panel.classList.toggle('ice-dialog', name==='story' && s.room==='icecave');
   const html = name ? menu(s, name) : '';
   if (html !== lastPanel) {
@@ -127,27 +131,23 @@ function update(s) {
   }
   const buildInfo = el('build-info');
   if (buildInfo && buildInfo.textContent !== deploymentLabel) buildInfo.textContent = deploymentLabel;
-  if(battle && !name){
-    el('actions').dataset.best=s.recommendation;
-    el('game').dataset.recommendation=s.recommendation;
-  }
   const notice = el('notice');
   const message = s.message;
   if (notice.textContent !== message) notice.textContent = message;
-  notice.hidden = !!name || !message;
-  const actions = name || (!battle && !s.action) ? '' : battle ? btn('dodge','Esquivar') + btn('guard','Defender') + btn('attack','Atacar') + btn('flee','Huir') :
+  notice.hidden = battle || !!name || !message;
+  const actions = name || (!battle && !s.action) ? '' : battle ? commands(s) :
     btn('left','‹') + (atBrazier(s) ? btn('tilt','Inclinar · simular') : btn('inspect',s.action || 'Inspeccionar')) + btn('right','›');
   if (actions !== lastActions) {
     el('actions').innerHTML = lastActions = actions;
     for (const [id,label] of [['left','Izquierda'],['right','Derecha']]) document.querySelector(`[data-id=${id}]`)?.setAttribute('aria-label',label);
   }
-  if(battle&&!name){
-    const attack=el('actions').querySelector('[data-id=attack]');
-    attack.disabled=s.attackWait>0;
-    attack.style.setProperty('--wait',`${Math.max(0,1-s.attackWait/1.15)*100}%`);
-  }
 }
 function action(id) {
+  if(id==='moves'||id==='returnMoves'){
+    picking=id==='moves' && game.state.mode==='choose';
+    return update(game.state);
+  }
+  if(id.startsWith('skill:')||id==='pause')picking=false;
   savedNotice = ['save','checkpoint'].includes(id);
   if (id === 'journal') journalPage = game.state.rescued ? 'quests' : 'trail';
   if(id==='introReplay')screen='intro';
@@ -201,7 +201,7 @@ document.addEventListener('keydown',e=>{
   if (direction[k]) { e.preventDefault(); keys.add(direction[k]); }
   if (e.repeat) return;
   const caller = game.state.party[Number(k)-4];
-  const id = game.state.phase === 'battle' ? (caller ? `skill:${caller}` : ({q:'tactics',1:'dodge',2:'guard',3:'attack'})[k]) : ({e:'inspect',t:'tilt'})[k];
+  const id = game.state.phase === 'battle' ? (caller ? `skill:${caller}` : ({q:'moves',1:'dodge',2:'guard',3:'attack'})[k]) : ({e:'inspect',t:'tilt'})[k];
   if (id) action(id === 'inspect' && atBrazier(game.state) ? 'tilt' : id);
 });
 document.addEventListener('keyup',e=>keys.delete(direction[e.key.toLowerCase()]));
@@ -225,11 +225,11 @@ fetch('./deploy-meta.json', {cache:'no-store'})
   })
   .catch(() => {});
 try {
-  const draw = await createWorld(canvas);
+  const draw = await createWorld(canvas,undefined,1.16);
   let last = performance.now();
   let introClock=0;
   function frame(now) {
-    const dt = Math.max(0,Math.min(.08,(now-last)/1000));
+    const dt = Math.max(0,Math.min(.16,(now-last)/1000));
     last = now;
     const movement = screen || game.state.phase !== 'explore' ? 0 : axis();
     if (!screen) game.tick(dt,movement);
