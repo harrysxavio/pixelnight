@@ -11,7 +11,7 @@ Lee AGENTS.md y la guía de anatomía en docs/PIXEL_NIGHT_MARCHA_4X4.md o docs/P
 
 Registra en el manifiesto del clip el personaje, sprite maestro, anatomía, perfil, ritmo, carga, mano ocupada, qué ya aprobó el usuario y qué se puede modificar. Identifica qué recurso carga web/world.mjs y cómo web/motion.mjs calcula la fase. Distingue celda fuente y tamaño en pantalla.
 
-Para el explorador, docs/walk/hero.png fija el diseño. docs/walk/feet.gif fija únicamente las botas y sus tiempos. El torso de ese GIF es el contraejemplo de rigidez. 350×350, 16 cuadros de 70 ms, perfil derecho. D cercana clara, I lejana oscura, farol en I. Conserva exactamente las botas por cuadro en una capa protegida. Usa el alfa de la hoja original cuando exista. No incluyas el fondo gris del GIF en el atlas. Para otros personajes usa su propio maestro y sus apoyos.
+Para el explorador Brasa lee docs/BRASA.md. El sprite original fija la identidad y docs/walk/feet.gif muestra la alternancia histórica. El nuevo diseño usa sus propias botas, 48 muestras y dos reposos. Para otros personajes elige su anatomía, longitud de zancada y capa de suelo antes de dibujar.
 
 ## Construcción
 
@@ -22,7 +22,7 @@ Para el explorador, docs/walk/hero.png fija el diseño. docs/walk/feet.gif fija 
 
 ## Revisión y entrega
 
-Exporta PNG RGBA 4×4 limpio, lámina F01–F16 y GIF real a velocidad normal y lenta. Izquierda por espejo sin invertir tiempo cuando lo permita la asimetría. Reproduce tres vueltas a cada velocidad. Examina también la escena 410×502 en ambos sentidos. Para cada apoyo mide x del punto de contacto en pantalla más desplazamiento de cámara, distinguiendo talón, planta y punta. Si deriva, sincroniza zancada y distancia. Compara la máscara de cada bota con la referencia en la misma escala antes de exportar.
+Exporta PNG RGBA 4×4 limpio, lámina F01–F16 y GIF real a velocidad normal y lenta. Izquierda por espejo sin invertir tiempo cuando lo permita la asimetría. Reproduce tres vueltas a cada velocidad. Examina también la escena 410×502 en ambos sentidos. Para cada apoyo mide x del punto de contacto en pantalla más desplazamiento de cámara, distinguiendo talón, planta y punta. Si deriva, sincroniza zancada y distancia. Compara máscaras solo si se exige preservar píxeles. En rediseños verifica el recorrido del apoyo y la alternancia.
 
 Registra por separado PASS, FAIL o NOT_VERIFIED con evidencia para identidad, alternancia, apoyo en mundo, contrafase, peso del torso, tela, accesorios, pivote, cierre y reproducción. No codifiques PASS constante en el exportador. Una tira estática repetida no acredita reproducción. Corrige cada FAIL antes de sustituir un activo del juego.
 
