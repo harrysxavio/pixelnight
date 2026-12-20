@@ -321,7 +321,8 @@ def write_outputs(check: bool = False) -> None:
     gif_frames = []
     for index in range(16):
         frame = walk.crop((index * CELL, 0, (index + 1) * CELL, CELL))
-        backdrop = Image.new("RGBA", (CELL, CELL), (18, 22, 39, 255))
+        frame = frame.resize((4 * CELL, 4 * CELL), Image.Resampling.NEAREST)
+        backdrop = Image.new("RGBA", (4 * CELL, 4 * CELL), (18, 22, 39, 255))
         backdrop.alpha_composite(frame)
         gif_frames.append(backdrop.convert("RGB").quantize(colors=64, method=Image.Quantize.FASTOCTREE))
     gif_path = art / "nimbo-walk.gif"
