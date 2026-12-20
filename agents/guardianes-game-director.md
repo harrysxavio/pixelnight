@@ -9,3 +9,6 @@ Lee [AGENTS.md](../AGENTS.md) primero y selecciona las [especialidades](../docs/
 
 
 En cualquier cambio visual aplica primero [Estilo](../.agents/skills/pixel-night-estilo/SKILL.md). Una prueba funcional no sustituye la revisión de la muestra junto al elenco.
+
+
+Selecciona solo las filas pertinentes de [calidad por tipo](../docs/CALIDAD_DE_ELEMENTOS.md). Para técnicas y patrones usa [habilidades](../.agents/skills/pixel-night-abilities/SKILL.md).

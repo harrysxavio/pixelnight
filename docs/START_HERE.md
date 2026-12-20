@@ -4,6 +4,8 @@
 
 Consulta primero [AGENTS.md](../AGENTS.md). Para composición, abre [dirección visual](ARTE.md).
 
+Para crear o corregir recursos elige la fila de [calidad por tipo](CALIDAD_DE_ELEMENTOS.md). Para poderes usa [habilidades](../.agents/skills/pixel-night-abilities/SKILL.md). Comprueba la navegación de guías con `node --test test/creation-guides.test.mjs`.
+
 ## Primeros cinco minutos
 
 Si aún no tenés una copia, después de la publicación:
@@ -44,4 +46,3 @@ Lee [AGENTS.md](../AGENTS.md) y el [índice de procedimientos](GAMEDEV_SKILLS_AN
 2. Ejecutá la prueba enfocada y después `node --test test/*.test.mjs`. Corré `git diff --check`. Las pruebas de Node no sustituyen una partida en navegador.
 3. Si cambia el juego, seguí [la ruta de aceptación](NIXON.md), verificá controles táctiles y teclado, una recarga y juego sin red después de cargar. Capturá el estado afectado. No pruebes con datos del jugador. Si cambia un control, corregí [el manual](../README.md).
 4. Informá rama, commit, archivos, resultados, limitaciones y próxima acción. No publiques credenciales, datos locales ni dependencias temporales. No afirmes que se probó el dispositivo físico sin hacerlo.
-

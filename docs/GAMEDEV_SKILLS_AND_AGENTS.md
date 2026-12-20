@@ -6,6 +6,8 @@ Desde [AGENTS.md](../AGENTS.md), combina solo las filas necesarias. Una habilida
 |---|---|---|
 | Toda petición visual, antes de producir | [Estilo](../.agents/skills/pixel-night-estilo/SKILL.md) | Muestra comparada y corrección de discrepancias |
 | Nueva criatura, personaje o encuentro | [Criatura completa](../.agents/skills/pixel-night-criatura/SKILL.md) | Poses, tres capacidades funcionales, prueba del evento y guardado |
+| Poder, técnica, patrón rival o balance | [Habilidades](../.agents/skills/pixel-night-abilities/SKILL.md) | Tres opciones por alta, prueba con control y actuación diferenciada |
+| Objeto, mecanismo, misión o sistema | [Calidad por tipo](CALIDAD_DE_ELEMENTOS.md) y [estados](ESTADOS_DEL_MUNDO.md) | Caso válido, rechazo, limpieza y reentrada |
 | Historia, combate, rescate o guardado | [Juego](../.agents/skills/guardianes-gameplay/SKILL.md) | Acción, consecuencia y recarga |
 | Sprites, mapas y efectos | [Arte](../.agents/skills/guardianes-pixel-art/SKILL.md) | Fuente, exportación y escena a tamaño real |
 | Marcha y poses | [Animación](../.agents/skills/pixel-night-walk/SKILL.md) | Identidad, contactos, cruce y cierre |

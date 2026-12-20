@@ -7,6 +7,8 @@ description: "Trigger: crear, incorporar o adaptar cualquier criatura, compañer
 
 Aplica desde AGENTS.md junto a pixel-night-estilo, guardianes-pixel-art y guardianes-gameplay. La instrucción expresa del usuario prevalece. Si solo solicita boceto, explicación o un ajuste puntual, respeta ese alcance. Para una creación completa ejecuta todos los pasos. No exijas al solicitante un formulario.
 
+Para poderes, patrones y capacidades de entorno aplica [pixel-night-abilities](../pixel-night-abilities/SKILL.md). Usa la matriz de combate para los compañeros registrados y pruebas del controlador correspondiente para NPC o enemigos. Comprueba también el gesto corporal, que la matriz no evalúa.
+
 ## 1. Interpretar y situar
 
 - Extrae concepto, emoción, papel, condición del evento y resultado esperado. Completa de manera autónoma los detalles compatibles con la historia. Registra decisiones inferidas. No conviertas una propuesta en referencia aprobada.

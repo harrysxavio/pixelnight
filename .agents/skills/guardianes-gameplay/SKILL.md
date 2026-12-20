@@ -7,6 +7,8 @@ description: Design, implement, or tune the exploration loop, missions, companio
 
 Para nuevas criaturas o personajes aplica además [creación completa](../pixel-night-criatura/SKILL.md). El piloto visual es solo una etapa cuando la solicitud requiere una creación completa.
 
+Para poderes, patrones y capacidades de entorno aplica [pixel-night-abilities](../pixel-night-abilities/SKILL.md). Usa la matriz de combate para los compañeros registrados y pruebas del controlador correspondiente para NPC o enemigos. Comprueba también el gesto corporal, que la matriz no evalúa.
+
 ## Read first
 
 Read `AGENTS.md`, `docs/START_HERE.md`, and the relevant acceptance evidence in `docs/NIXON.md`. Use `web/adventure.mjs` and `web/crossings.mjs` as gameplay authority. `web/watch.mjs` presents state; it must not duplicate engine rules. `web/tactics.mjs` owns battle timing, damage, intent, affinity, counterplay, and recommendations. `web/quests.mjs` defines milestone progression; `web/skills.mjs` pairs displayed skill copy with move effects.
