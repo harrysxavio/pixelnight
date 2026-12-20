@@ -1,3 +1,4 @@
+import {duelRenderer,trial,powers} from './nimbo-duel.mjs';
 import { createWorld } from './world.mjs';
 
 const canvas = document.querySelector('#scene');
@@ -13,6 +14,16 @@ const state = {
   rescued: false, secret: false, progress: 0, cast: '', challenge: false, defeated: false,
 };
 
+const showRound=await duelRenderer(canvas);
+let duel=null;
+for(const button of document.querySelectorAll("[data-power]")){
+  button.addEventListener("click",()=>{
+    const slot=Number(button.dataset.power);
+    duel={slot,game:trial(slot),hold:0};
+    state.fx="";
+    status.textContent=powers[slot].detail+" · turno de prueba";
+  });
+}
 const held = new Set();
 let actionUntil = 0;
 let reduced = false;
@@ -26,6 +37,7 @@ function axis() {
 }
 
 function trigger(fx) {
+  duel=null;
   state.fx = fx;
   actionUntil = state.time + 1.05;
   status.textContent = `${labels[fx]} · prueba visual aislada`;
@@ -72,6 +84,16 @@ window.addEventListener('blur', () => held.clear());
 function frame(now) {
   const dt = Math.min(.08, Math.max(0, (now - previous) / 1000));
   previous = now;
+  if(duel){
+    const {slot,game}=duel;
+    game.tick(dt);
+    showRound(slot,game.state,reduced);
+    if(game.state.mode==="choose" && (duel.hold+=dt)>.85){
+      duel=null;
+      status.textContent=labels[""];
+    }
+    return;
+  }
   const movement = state.fx ? 0 : axis();
   state.time += dt;
   state.x = Math.max(20, Math.min(75, state.x + movement * 20 * dt));

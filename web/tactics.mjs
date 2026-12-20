@@ -107,7 +107,7 @@ export function createBattle({room,party,equipped,hp,encounter}){
 
 // Watch combat advances only after a legal command. Reuse the move catalogue,
 // affinities and animation events without running the real-time encounter clock.
-export function createRounds({room,party,equipped,hp,encounter}){
+export function createRounds({room,party,equipped,hp,encounter,techniques=MOVES,names=SKILLS}){
   const moves=patterns[room],maxEnemy=Math.ceil(vitality[room]/3);
   const s={hp,enemy:maxEnemy,maxEnemy,round:1,mode:'choose',fx:'',cast:'',progress:0,
     outcome:'',message:'Elegí una acción',tactical:false,cooldown:0,attackWait:0};
@@ -121,7 +121,7 @@ export function createRounds({room,party,equipped,hp,encounter}){
     if(s.mode!=='choose'||s.outcome)return;
     const ally=id.startsWith('skill:')?id.slice(6):'';
     const index=equipped[ally];
-    const move=party.includes(ally)?MOVES[ally]?.[index]:null;
+    const move=party.includes(ally)?techniques[ally]?.[index]:null;
     if(!move && !['attack','guard','dodge'].includes(id))return;
     if(move && ready[ally]>s.round)return;
     const guard=id==='guard'||id==='dodge';
@@ -136,7 +136,7 @@ export function createRounds({room,party,equipped,hp,encounter}){
     s.enemy=Math.max(0,s.enemy-damage);
     s.hp+=healing;
     if(move)ready[ally]=s.round+(move.cooldown>=5?3:2);
-    const title=move?SKILLS[ally][index].name:guard?'Guardia':'Golpe de Brasa';
+    const title=move?names[ally][index].name:guard?'Guardia':'Golpe de Brasa';
     phase('player',move?.fx||id,title+(damage?' · −'+damage:'')+(healing?' · +'+healing+' vida':''),move?ally+':'+index:'');
   }
   function tick(dt){
