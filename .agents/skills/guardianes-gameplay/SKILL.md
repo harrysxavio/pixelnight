@@ -9,6 +9,8 @@ Para nuevas criaturas o personajes aplica además [creación completa](../pixel-
 
 Para poderes, patrones y capacidades de entorno aplica [pixel-night-abilities](../pixel-night-abilities/SKILL.md). Usa la matriz de combate para los compañeros registrados y pruebas del controlador correspondiente para NPC o enemigos. Comprueba también el gesto corporal, que la matriz no evalúa.
 
+Para destinos nuevos aplica [eventos](../pixel-night-eventos/SKILL.md). Conserva la ruta base y permite desvíos. Para cambios de interacción usa [UX/UI](../pixel-night-ux-ui/SKILL.md).
+
 ## Read first
 
 Read `AGENTS.md`, `docs/START_HERE.md`, and the relevant acceptance evidence in `docs/NIXON.md`. Use `web/adventure.mjs` and `web/crossings.mjs` as gameplay authority. `web/watch.mjs` presents state; it must not duplicate engine rules. `web/tactics.mjs` owns battle timing, damage, intent, affinity, counterplay, and recommendations. `web/quests.mjs` defines milestone progression; `web/skills.mjs` pairs displayed skill copy with move effects.

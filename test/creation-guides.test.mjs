@@ -30,3 +30,18 @@ test('general, gameplay and creature requests all lead to the specialized skill'
  assert.ok(links('AGENTS.md').some(url=>url.href===new URL('docs/CALIDAD_DE_ELEMENTOS.md',root).href));
  for(const url of links('docs/CALIDAD_DE_ELEMENTOS.md'))assert.ok(existsSync(url),url.pathname);
 });
+
+
+// A named, missing destination must not silently become an isolated preview.
+test('creation routes reach event and interaction guidance',()=>{
+ for(const [skill,sources] of [
+  ['pixel-night-eventos',['pixel-night-criatura','guardianes-gameplay','pixel-night-scene']],
+  ['pixel-night-ux-ui',['pixel-night-eventos','guardianes-gameplay','pixel-night-scene']]
+ ]){
+  const target=new URL('.agents/skills/'+skill+'/SKILL.md',root);
+  for(const src of ['AGENTS.md',registry,...sources.map(s=>'.agents/skills/'+s+'/SKILL.md')]){
+   assert.ok(links(src).some(u=>u.href===target.href),src+' -> '+skill);
+  }
+  for(const url of links('.agents/skills/'+skill+'/SKILL.md'))assert.ok(existsSync(url),url.pathname);
+ }
+});

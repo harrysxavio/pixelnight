@@ -13,7 +13,8 @@ Para poderes, patrones y capacidades de entorno aplica [pixel-night-abilities](.
 
 - Extrae concepto, emoción, papel, condición del evento y resultado esperado. Completa de manera autónoma los detalles compatibles con la historia. Registra decisiones inferidas. No conviertas una propuesta en referencia aprobada.
 - Si se indica un evento, localiza el punto de entrada real y su condición en la aventura. Integra ahí la aparición, interacción, resolución y salida. Si es un evento nuevo, implementa un disparador alcanzable, no una pantalla desconectada. No reemplaces encuentros existentes por accidente.
-- Sin ubicación definida usa un encuentro reproducible aislado con los mismos sistemas de movimiento y habilidades. Prueba las tres capacidades y la interacción sin modificar el progreso principal. Declara pendiente la ubicación definitiva. Una vista con botones que solo cambia poses no basta.
+- Si hay evento o lugar definido, aplica [eventos](../pixel-night-eventos/SKILL.md). Una ubicación mencionada que aún no existe se construye con su acceso y salida, salvo límite explícito del encargo.
+- Sin ubicación ni evento definidos usa un encuentro reproducible aislado con los mismos sistemas de movimiento y habilidades. Prueba las tres capacidades y la interacción sin modificar el progreso principal. Declara pendiente la ubicación definitiva. Una vista con botones que solo cambia poses no basta.
 - Asigna ID estable, función, ancla, tamaño, material, superficie, orientación, reacción al jugador, condición de retirada, persistencia y reaparición. Consulta docs/ESTADOS_DEL_MUNDO.md. Evita duplicar un actor rescatado en el mapa y el grupo.
 
 ## 2. Arte y repertorio
