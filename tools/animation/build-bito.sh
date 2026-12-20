@@ -9,7 +9,7 @@ trap 'rm -rf "$TMP"' EXIT
 for i in {0..7}; do
   x=$((i % 4 * 443))
   y=$((i / 4 * 443))
-  convert "$ROOT/art-source/characters/bito-poses-master.png" \
+  convert "$ROOT/art-source/characters/bito-poses-master.webp" \
     -crop "443x443+${x}+${y}" +repage -channel A -threshold 5% +channel \
     -trim +repage -filter point -resize 64x64 -background none -gravity center -extent 80x80 \
     "$TMP/pose-${i}.png"
@@ -31,5 +31,5 @@ convert "$TMP/walk-0-4.png" "$TMP/walk-0-5.png" "$TMP/walk-0-6.png" "$TMP/walk-0
   +append "$ROOT/web/assets/bito-walk.png"
 
 # The source plate matches the game's 410×502 canvas without runtime image dependencies.
-convert "$ROOT/art-source/scenes/workshop-master.png" -filter point -resize 410x502\! \
+convert "$ROOT/art-source/scenes/workshop-master.webp" -filter point -resize 410x502\! \
   "$ROOT/web/assets/workshop.png"

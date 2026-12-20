@@ -17,7 +17,7 @@ Brasa es el avatar del protagonista Nixon. El héroe y su marcha se conservan. L
 
 Se creó una identidad y un ID nuevos; la silueta original de Nimbo quedó descartada. Bito (`bito`) es un autómata compacto de taller: coraza azul índigo redondeada, placa asimétrica, remaches cobrizos, ojo menta, antena ámbar y llave articulada. La anatomía es bípeda y el ciclo de marcha alterna el contacto de cada bota. El atlas muestra apagado, despertar, atención, saludo, tres apoyos de marcha y contacto con la bobina. Ver la tira en `web/assets/bito.png` y el ciclo en `web/assets/bito-walk.png`.
 
-Los maestros ilustrados quedan en `art-source/characters/bito-master.png`, `art-source/characters/bito-poses-master.png` y `art-source/scenes/workshop-master.png`. El export determinista es `tools/animation/build-bito.sh`. La placa del taller se comprime al encuadre del lienzo (410×502); el banco y el cable interactivo se dibujan como capas del mundo, no se hornean en la placa.
+Los maestros ilustrados quedan en `art-source/characters/bito-master.webp`, `art-source/characters/bito-poses-master.webp` y `art-source/scenes/workshop-master.webp`, convertidos en WebP de alta calidad para conservar el detalle dentro del límite de archivos del repositorio. El export determinista es `tools/animation/build-bito.sh`. La placa del taller se comprime al encuadre del lienzo (410×502); el banco y el cable interactivo se dibujan como capas del mundo, no se hornean en la placa.
 
  Bito tiene tres técnicas reales: Golpe de llave (3 de daño), Placa plegable (anula el próximo golpe) y Carga de retorno (refleja 2 de daño). La cobertura y el reflejo son estados del combate; no son solo efectos dibujados. Se equipan en la preparación normal y comparten la recarga del grupo.
 
