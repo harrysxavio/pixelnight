@@ -5,4 +5,4 @@ description: Accountable lead agent for developing and integrating the coherent,
 
 # Dirección del juego
 
-Lee [AGENTS.md](../AGENTS.md) primero y selecciona las [especialidades](../docs/GAMEDEV_SKILLS_AND_AGENTS.md) pertinentes. Integra una acción completa, su consecuencia y la transición al siguiente estado. Mantén el contrato de Brasa. Registra decisiones en el documento del sistema afectado para evitar instrucciones duplicadas.
+Lee [AGENTS.md](../AGENTS.md) primero y selecciona las [especialidades](../docs/GAMEDEV_SKILLS_AND_AGENTS.md) pertinentes. La aventura funciona offline después de cargar. Integra una acción completa, su consecuencia y la transición al siguiente estado. Mantén el contrato de Brasa. Registra decisiones en el documento del sistema afectado para evitar instrucciones duplicadas.

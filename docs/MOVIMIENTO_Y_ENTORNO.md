@@ -9,6 +9,7 @@ El dibujo define silueta, articulaciones, materiales, expresión y deformaciones
 | Familia | Referencia | Reloj y apoyos | Reacción observable |
 |---|---|---|---|
 | Bípedo cargado | Brasa | 48 muestras por 48 px de suelo, talón, planta y punta | Tela retrasada y farol estable |
+| Droid bípedo compacto | Nimbo (nombre de trabajo) | 16 poses completas por 48 px de suelo; contactos alternos F08/F16; solo el espejo cambia al girar | Granos breves en suelo firme y onda tenue al pisar el vado |
 | Cuadrúpedo pesado | Rúmbar | Fase por distancia y centro bajo | Polvo bajo el cuerpo y onda rasante al usar Latido |
 | Cuadrúpedo ligero | Tizara | Contactos breves y cola libre | Ascua detrás de la cola y fuego en el objetivo |
 | Insecto volador | Velaria | Aleteo temporal en espera y por distancia en viaje | Estela en vuelo y escudo alrededor del héroe |
@@ -17,6 +18,8 @@ El dibujo define silueta, articulaciones, materiales, expresión y deformaciones
 | Crustáceo | Guardián | Base fija, apertura, cierre y recuperación | Sal despedida durante el cierre, reposo al vencerlo |
 
 Para criaturas nuevas anota especie, tamaño, eje, puntos de apoyo, superficie, impulso, duración, gesto en reposo, anticipación, impacto, recuperación y estado final. Si nada, usa ondulación de columna y cola antes de la estela. Para un serpentino, conserva longitud y desplaza una onda entre puntos de contacto. Son pautas para familias futuras.
+
+Nimbo es bípedo y toma de Brasa la relación entre distancia recorrida y fase, con 48 px de suelo por ciclo. Sus 16 celdas representan muestras a intervalos de 3 px; F08 apoya el pie izquierdo y F16 cierra con apoyo derecho. El pie de apoyo se mantiene registrado contra el suelo con el paneo de la escena. Al cambiar de dirección se refleja la figura, no se invierte el orden de poses. Sus señales de contacto son cosméticas y se congelan cuando el juego entra en movimiento reducido.
 
 ## Flujo reproducible
 

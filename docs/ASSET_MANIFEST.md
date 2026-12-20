@@ -8,6 +8,8 @@ Los 12 PNG de producción están en `web/assets/`. Las claves numéricas remiten
 
 | Archivo | Tamaño PNG | Fuente / tratamiento | Uso y estado |
 | --- | --- | --- | --- |
+| `nimbo.png` | 640×80 RGBA | Diseño original trazado en píxeles con Pillow; ocho celdas de 80×80 | Nimbo, nombre de trabajo. Reposo, parpadeo, curiosidad, defensa, saludo, sorpresa, exploración y alegría. Aún sin zona, misión, estadísticas ni alta en partida. |
+| `nimbo-walk.png` | 1280×80 RGBA | Dieciséis poses bípedas originales; muestreadas cada 3 px de suelo | Marcha de Nimbo por distancia, celdas de 80×80 y ancla (40,80). Contactos en F08 y F16, ciclo de suelo de 48 px. |
 | `trail.png` | 410×502 RGB | 04, placa conceptual reencuadrada | Fondo del Sendero de las Raíces; suelo anclado a `y=355`, puerta cerrada pintada en la placa. Exportado y revisado en composición. |
 | `ruins.png` | 410×502 RGB | 05, placa conceptual reencuadrada | Fondo de las Ruinas de la Cascada; suelo anclado a `y=355`. Exportado y revisado en composición. |
 | `hero.png` | 640×80 RGBA | 01 (identidad 00); poses recortadas, 76 px de alto | Avatar con capa terracota y farol; reposo, paso, inspección agachada y reacción. Revisado por cuadro. |
@@ -27,6 +29,12 @@ Los 12 PNG de producción están en `web/assets/`. Las claves numéricas remiten
 - Diccionario de cuadros: **0–1** = reposo, 2 FPS en bucle; **2–5** = paso, 9 FPS en bucle; **6** = inspección/escucha/guardia; **7** = reacción/apoyo. Los cuadros 6 y 7 no se repiten como animación: cada estado los sostiene durante su intervalo. El vuelo de Velaria usa el mismo contrato de cuadros que el paso. `flower`, `fire`, `shield` y `pulse` usan solo el cuadro 0; el desplazamiento del efecto y las partículas se resuelven aparte.
 - Orden de recorte conceptual (índices de origen 0–7 por filas): avatar `0,1,2,3,4,5,6,7`; Rúmbar `0,2,4,1,5,3,6,7`; Velaria `0,1,2,0,3,1,4,5`. Se elimina ruido de alfa y se aíslan las siluetas antes de redimensionar; no se usa interpolación suave.
 - 07, 09 y 10 son solo guías visuales de composición, menús y secuencia de estados; no se exportan como pantallas. 11 también se usa como guía de composición, además del recorte puntual de la flor. 04 y 05 son fondos ambientales sin personajes ni HUD; actores, efectos y HUD no forman parte de estas placas.
+
+### Nimbo
+
+`tools/animation/build-nimbo.py` regenera ambos PNG y las hojas de revisión bajo `docs/art/`. Usa dibujo entero en Pillow, sin suavizado ni recursos externos. `python3 tools/animation/build-nimbo.py --check` reconstruye en memoria y comprueba dimensiones, celdas únicas y coincidencia exacta de píxeles.
+
+La vista real consume los dos PNG desde `web/world.mjs`; `web/nimbo-preview.html` expone controles temporales de caminar, explorar, proteger y saludar. La escena sirve solo para inspeccionar la criatura: no introduce una zona narrativa, una misión ni una persistencia nueva. La defensa del banco visual tampoco aplica daño ni concede progreso.
 
 ## Regeneración y verificación
 

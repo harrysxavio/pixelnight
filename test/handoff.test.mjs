@@ -35,4 +35,7 @@ test('all locations and actors ship locally with correctly sized animation strip
     size(id,640,80);
     size(id+'-walk',1280,80);
   }
+  // Nimbo is available to the view layer without adding a story or roster assignment.
+  size('nimbo',640,80);
+  size('nimbo-walk',1280,80);
 });

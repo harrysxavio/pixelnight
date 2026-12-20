@@ -45,7 +45,20 @@ export function habitat(rect,id,x,y,phase,calm,reduced){
 
 export function trailEffect(rect,id,x,y,cycle,dir,water){
   const t=(cycle*2)%1;
-  if(id==='velaria'||id==='tizara'){
+  if(id==='nimbo'){
+    // Nimbo's feet echo a grounded biped cycle: a small cue lands on contact.
+    // Stone/soil sheds two dim grains; shallow water spreads a quiet teal ring.
+    if(t<.16){
+      const spread=Math.round(3*t/.16);
+      if(water){
+        rect('#3d8b91',x-dir*(7+spread),y-1,5+spread*2,1);
+        rect('#a4ead9',x-dir*(8+spread),y-3,2,1);
+      }else{
+        rect('#56495d',x-dir*(6+spread),y-2,4,2);
+        rect('#d5a265',x-dir*(9+spread),y-5,2,1);
+      }
+    }
+  }else if(id==='velaria'||id==='tizara'){
     const wing=id==='velaria';
     for(let i=0;i<4;i++){
       const k=(t+i)/4;

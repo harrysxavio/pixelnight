@@ -13,7 +13,7 @@ const REGIONS = {
   grove: { marker: 'mushroom', enemy: 'moth', color: ['#56569b', '#9b8ae7', '#e9c4fb'] },
   shrine: { marker: 'altar', enemy: 'bell', color: ['#245f81', '#64d2dd', '#c6f5df'] },
 };
-const ASSETS = ['rivals','trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
+const ASSETS = ['rivals','trio-actions','rumbar-stride','tizara-stride','ember-actions','hero-ember', ...Object.keys(crossings), 'luma','mora','warden', ...['hero','tizara','rumbar','velaria','luma'].map(id=>id+'-walk'), 'nimbo','nimbo-walk', 'trail', 'ruins', 'grove', 'shrine', ...ACTORS, 'friend', 'flower', 'fire', 'shield', 'pulse',
   ...Object.values(REGIONS).flatMap(({ marker, enemy }) => [marker, enemy])];
 const LATIDO = ['listen', 'charge', 'wave', 'open'];
 const AMBER = ['#a75431', '#fbb958', '#ffe09c'];
@@ -32,12 +32,12 @@ function loadAsset(name) {
   });
 }
 
-export async function createWorld(canvas) {
+export async function createWorld(canvas, assetNames = ASSETS) {
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  const assets = Object.fromEntries(await Promise.all(ASSETS.map(async name => [name, await loadAsset(name)])));
+  const assets = Object.fromEntries(await Promise.all([...new Set(assetNames)].map(async name => [name, await loadAsset(name)])));
   const sampleMotion = createMotion();
   // Track each animal against the foreground independently of the hero.
   const strides = new Map();
@@ -82,6 +82,8 @@ export async function createWorld(canvas) {
     if(id==='hero' && (pose===6 || pose===7) && assets['ember-actions']?.naturalWidth===2*CELL){
       return sprite('ember-actions',pose-6,x,y,CELL,flip);
     }
+    // Nimbo uses its distance-tracked walk sheet and this sheet for rest/actions.
+    if(id==='nimbo' && pose===null)return sprite(id,0,x,y,CELL,flip);
     // Full painted cels. Preserve the legacy sheet as a loading fallback.
     if (id==='hero' && assets['hero-ember']?.naturalWidth===50*CELL && (pose===null || pose===0 || pose===1)) {
       const frame=pose===null ? footPhase : 48+pose;
@@ -101,7 +103,7 @@ export async function createWorld(canvas) {
     if (pose === null && motion.walking) {
       const sheet=id+'-walk';
       if(assets[sheet]?.naturalWidth===16*CELL){
-        const offset={hero:0,rumbar:4,tizara:9,velaria:13,luma:6}[id];
+        const offset={hero:0,rumbar:4,tizara:9,velaria:13,luma:6,nimbo:0}[id];
         return sprite(sheet,(Math.floor(motion.cycle*16)+offset)%16,x,y,CELL,flip);
       }
       if(id==='luma')return sprite(id,2+Math.floor(motion.cycle*4),x,y,CELL,flip);
@@ -361,29 +363,32 @@ export async function createWorld(canvas) {
       const floats = id === 'velaria';
       const strip=id+'-stride';
       const grounded=(id==='rumbar'||id==='tizara')&&assets[strip]?.naturalWidth===640;
+      const nimboGrounded=id==='nimbo'&&assets['nimbo-walk']?.naturalWidth===16*CELL;
       let foot=0;
-      if(grounded){
+      if(grounded||nimboGrounded){
         const last=strides.get(id),here=cx+pan;
         if(last && last.room===room && time>=last.time && Math.abs(here-last.here)<16){
           foot=last.foot;
-          if(walking)foot=(foot+Math.abs(here-last.here)/(id==='rumbar'?48:64))%1;
+          if(walking)foot=(foot+Math.abs(here-last.here)/(id==='tizara'?64:48))%1;
         }
         strides.set(id,{room,time,here,foot});
       }
       const listens = caster ? id === caster && !reducedMotion && progress < .2
         : id === 'rumbar' && (fx === 'listen' || fx === 'charge')
-          || floats && phase === 'complete' && fx === 'inspect';
+          || floats && phase === 'complete' && fx === 'inspect'
+          || id === 'nimbo' && fx === 'nimbo-look';
       const reacts = caster ? id === caster
         : id === 'rumbar' && ['wave', 'open'].includes(fx)
           || id === 'tizara' && fx === 'fire' && phase !== 'complete'
-          || floats && (fx === 'shield' || phase === 'complete' && fx === 'fire') || fx === 'win';
+          || floats && (fx === 'shield' || phase === 'complete' && fx === 'fire') || fx === 'win'
+          || id === 'nimbo' && ['guard', 'nimbo-greet'].includes(fx);
       const lift = floats && phase === 'complete' && fx === 'win' && !reducedMotion ? Math.round(beat * 10) : 0;
       const visiting=floats && trail && fx==='shield' && secret && !caster && !reducedMotion && assets['trio-actions']?.naturalWidth===960;
       const flight=visiting?pollination(cx,bloom,progress):null;
       shadow(flight?.x??cx, GROUND, floats ? 24 : 43);
       if(walking&&!reacts&&!listens){
-        const offset={rumbar:4,tizara:9,velaria:13,luma:6}[id];
-        trailEffect(rect,id,cx,GROUND-(floats?57+bob:0),grounded?foot:motion.cycle+offset/16,facing,room==='ford');
+        const offset={rumbar:4,tizara:9,velaria:13,luma:6,nimbo:0}[id];
+        trailEffect(rect,id,cx,GROUND-(floats?57+bob:0),(grounded||nimboGrounded)?foot:motion.cycle+offset/16,facing,room==='ford');
       }
       // Preserve original sheets if the optional action atlas is unavailable.
       if(!reducedMotion && assets['trio-actions']?.naturalWidth===960 && ['rumbar','tizara','velaria'].includes(id)){
@@ -402,12 +407,17 @@ export async function createWorld(canvas) {
         sprite(strip,Math.floor(foot*8),cx,GROUND,CELL,facing<0);
         continue;
       }
+      if(nimboGrounded && walking && !reacts && !listens){
+        sprite('nimbo-walk',Math.floor(foot*16),cx,GROUND,CELL,facing<0);
+        continue;
+      }
       // A hovering insect must keep beating its wings even at rest.
       if(floats&&!walking&&!reacts&&!listens&&!reducedMotion&&assets['velaria-walk']?.naturalWidth===16*CELL){
         sprite('velaria-walk',Math.floor(clock*32)%16,cx,GROUND-57-bob,CELL,phase==='complete'||facing<0);
         continue;
       }
-      actor(id, listens ? 6 : reacts ? 7 : walking ? null : idle,
+      const nimboPose = id === 'nimbo' && fx === 'guard' ? 3 : id === 'nimbo' && fx === 'nimbo-look' ? 6 : id === 'nimbo' && fx === 'nimbo-greet' ? 7 : null;
+      actor(id, nimboPose ?? (listens ? 6 : reacts ? 7 : walking ? null : idle),
         cx, GROUND - (floats ? 57 + bob + lift : 0), floats && phase === 'complete' ? true : facing < 0, motion);
     }
     const examining = ['inspect', 'guard', 'shield'].includes(fx) || phase === 'choice';
@@ -455,9 +465,9 @@ export async function createWorld(canvas) {
       sparks(flame, offering ? 303 : 320, clock, AMBER);
     } else if (fx === 'shield' || fx === 'guard') {
       if(trail && secret && fx==='shield' && party.includes('velaria') && !reducedMotion && assets['trio-actions']?.naturalWidth===960)return;
-      const x = trail ? bloom : region && phase === 'explore' ? basin : hero + 28;
+      const x = party.includes('nimbo') && fx === 'guard' ? companion('nimbo') : trail ? bloom : region && phase === 'explore' ? basin : hero + 28;
       sprite('shield', 0, x, GROUND + 2, fx === 'shield' ? 65 : 49);
-      sparks(x, 326, clock, CYAN);
+      sparks(x, party.includes('nimbo') && fx === 'guard' ? GROUND - 36 : 326, clock, CYAN);
     } else if (fx === 'attack' || fx === 'hurt' || fx === 'dodge' || fx === 'win') {
       sparks(fx === 'attack' ? threat - 14 : hero, GROUND - 23, clock, fx === 'hurt' ? DANGER : fx === 'dodge' ? CYAN : AMBER, 1.6);
     }

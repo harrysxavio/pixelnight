@@ -34,3 +34,11 @@ test('particles trail the facing direction and respect the surface',()=>{
     if(id==='luma')assert.equal(calls[0][0],'#85d5da');
   }
 });
+test('Nimbo sheds a dim ground grain or a small cyan ripple at foot contact',()=>{
+  for(const [water,color] of [[false,'#56495d'],[true,'#3d8b91']])for(const dir of [-1,1]){
+    const calls=[];
+    trailEffect((...args)=>calls.push(args),'nimbo',120,355,0.02,dir,water);
+    assert.equal(calls[0][0],color);
+    assert.ok(calls.every(c=>(c[1]-120)*dir<0));
+  }
+});

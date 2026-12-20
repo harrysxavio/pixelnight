@@ -30,7 +30,7 @@ async function mount(t, missing = []) {
     set src(url) {
       this.id = String(url).split('/').at(-1).replace('.png', '');
       const backdrop = ['trail', 'ruins', 'grove', 'shrine'].includes(this.id);
-      this.naturalWidth = backdrop ? 410 : ['hero', 'rumbar', 'tizara', 'velaria', 'wolf'].includes(this.id) ? 640 : 80;
+      this.naturalWidth = backdrop ? 410 : this.id === 'nimbo-walk' ? 1280 : ['hero', 'rumbar', 'tizara', 'velaria', 'wolf', 'nimbo'].includes(this.id) ? 640 : 80;
       this.naturalHeight = backdrop ? 502 : 80;
       queueMicrotask(() => (missing.includes(this.id) ? this.onerror() : this.onload()));
     }
@@ -247,6 +247,32 @@ test('walk sampling never stretches the boots wider than 115 percent of their so
     const boots = calls.filter(call => call[0] === 'hero').at(-1);
     assert.ok(boots[7] <= 92, `phase ${i} stretches the foot layer to ${boots[7]} px`);
   }
+});
+
+test('Nimbo walks through a 48-pixel ground cycle, mirrors facing, and keeps the foot anchor', async t => {
+  const { render } = await mount(t);
+  const member = { party: ['nimbo'] };
+  render(scene({ ...member, x: 20, time: 0 }), false, 1);
+  const forward = render(scene({ ...member, x: 25, time: 0.2 }), false, 1);
+  const firstStep = image(forward, 'nimbo-walk');
+  assert.ok(firstStep, 'the dedicated Nimbo walk sheet is used');
+  assert.ok(firstStep[1] > 0 && firstStep[1] < 1280, 'ground distance advances the source cel');
+  assert.equal(firstStep[6] + firstStep[8], 355, 'boots remain on the painted ground');
+
+  const turning = render(scene({ ...member, x: 23, time: 0.3 }), false, -1);
+  const nextStep = image(turning, 'nimbo-walk');
+  assert.ok(nextStep[1] > firstStep[1], 'turning mirrors Nimbo without reversing the gait');
+  assert.equal(nextStep[6] + nextStep[8], 355);
+  assert.equal(nextStep[7], 80, 'the sprite is not stretched during the stride');
+});
+
+test('Nimbo guard, scan and greeting select explicit action poses', async t => {
+  const { render } = await mount(t);
+  const member = { party: ['nimbo'] };
+  for (const [fx, frame] of [['guard', 3], ['nimbo-look', 6], ['nimbo-greet', 7]]) {
+    assert.equal(image(render(scene({ ...member, fx })), 'nimbo')[1], frame * 80);
+  }
+  assert.ok(image(render(scene({ ...member, fx: 'guard' })), 'shield'));
 });
 
 // Check the actual render commands, including particles and room changes.

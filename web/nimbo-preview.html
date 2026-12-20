@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b19">
+  <title>Nimbo · prototipo visual</title>
+  <link rel="stylesheet" href="./nimbo-preview.css">
+  <script type="module" src="./nimbo-preview.mjs"></script>
+</head>
+<body>
+  <main class="review" aria-labelledby="title">
+    <header>
+      <p class="eyebrow">PRUEBA DE CRIATURA · UBICACIÓN SIN ASIGNAR</p>
+      <h1 id="title">Nimbo</h1>
+      <p class="intro">Droide guardián pequeño: armadura redondeada, ojos expresivos y placas defensivas suaves. El sendero solo sirve de banco visual; no lo fija a una zona de la historia.</p>
+    </header>
+    <canvas id="scene" width="410" height="502" aria-label="Nimbo junto a Brasa, en el escenario de prueba del sendero"></canvas>
+    <p id="status" class="status" aria-live="polite">Reposo · 410 × 502 · escala del juego</p>
+    <nav class="controls" aria-label="Pruebas de Nimbo">
+      <button id="left" class="move" type="button">Mantener ←</button>
+      <button id="right" class="move" type="button">Mantener →</button>
+      <button id="look" type="button">Explorar</button>
+      <button id="guard" type="button">Proteger</button>
+      <button id="greet" type="button">Saludar</button>
+      <button id="reduced" type="button" aria-pressed="false">Reducir movimiento: no</button>
+    </nav>
+    <p class="hint">Teclado: ← / → para caminar, E para explorar, Q para proteger, Espacio para saludar y M para reducir el movimiento. El contacto deja una señal corta sobre suelo firme; al cruzar agua el generador cambia esa respuesta por una onda tenue.</p>
+  </main>
+</body>
+</html>
