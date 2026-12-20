@@ -214,8 +214,9 @@ document.addEventListener('visibilitychange',()=>{ if (document.hidden) pause();
 fetch('./deploy-meta.json', {cache:'no-store'})
   .then(response => response.ok ? response.json() : null)
   .then(meta => {
-    if (!meta || !/^[0-9a-f]{40}$/.test(meta.sha || '') || typeof meta.deployedAtChile !== 'string') return;
-    deploymentLabel = `${meta.sha.slice(0,7)} · ${meta.deployedAtChile} Chile`;
+    if (!meta || !/^[0-9a-f]{40}$/.test(meta.sha || '') || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(meta.deployedAtChile || '')) return;
+    const deployedAtChile = meta.deployedAtChile.slice(0,16).replace('T',' ');
+    deploymentLabel = `${meta.sha.slice(0,7)} · ${deployedAtChile} Chile`;
     const buildInfo = el('build-info');
     if (buildInfo) buildInfo.textContent = deploymentLabel;
   })
