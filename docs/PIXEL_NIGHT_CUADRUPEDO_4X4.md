@@ -9,6 +9,8 @@ Debe escogerse y anotarse primero el animal/arquetipo visual (canino/felino, ung
 ## 2. Referencia visual
 ![Diagrama de fases y apoyos de caminata cuadrúpeda](assets/Pixel_Night_Cuadrupedo_Marcha_4x4.png)
 
+[Ver el GIF del esqueleto caminando (16 cuadros en bucle)](assets/Pixel_Night_Cuadrupedo_Marcha_4x4.gif). El GIF declara en cada cuadro qué patas están en apoyo y cuáles oscilan; sirve para revisar el ritmo y la continuidad antes de dibujar el arte final.
+
 Azul = lado cercano a cámara; naranja = lado lejano; verde = pata que hace contacto en ese cuadro; gris = pie en fase de apoyo. El cuerpo permanece de perfil orientado a la derecha. PD/PI son patas posteriores derecha/izquierda; AD/AI, patas anteriores derecha/izquierda. La lectura es por filas de izquierda a derecha y de arriba abajo; F16 regresa a F01.
 
 **Cómo interpretarlo:** cada pata tiene su propia fase. Se muestran cuatro contactos escalonados, aproximadamente un cuarto de ciclo aparte, y alrededor de 10/16 cuadros de apoyo por pata como punto de partida visual. La pata en apoyo se ancla al mundo mientras el cuerpo pasa sobre ella; el resto del cuerpo y la extremidad avanzan con respecto a la cámara. La lámina reduce la geometría para enseñar fases: ajusta los ángulos de articulación al diseño aprobado. El porcentaje exacto de apoyo no es una constante universal y debe ajustarse al animal y a la velocidad.
@@ -30,7 +32,32 @@ Cuatro eventos de contacto se espacian a intervalos de cuatro cuadros como **blo
 
 Las cuatro patas no se mueven en espejo perfecto dentro de cada cuadro: cada una tiene su arco y su retardo. Al bloquear, comprobar primero los cuatro contactos y sus cuadros; después completar posiciones intermedias. La caminata común de cuatro tiempos conserva al menos un apoyo y suele tener varios pies en el suelo. No insertar cuadros con las cuatro patas suspendidas; sería carrera, salto o una pose estilizada deliberada, no esta caminata.
 
-## 5. Fases de cada pata
+## 5. Contrato cuadro por cuadro (F01–F16)
+
+En la tabla: PD/AD/PI/AI son posteriores derecha, anterior derecha, posterior izquierda y anterior izquierda. **A** = apoyo (pie fijo al mundo), **O** = oscilación (pie avanza y despeja suelo), **C** = contacto nuevo en ese cuadro. El reparto A/O usa 10/6 cuadros por pata; esta es una plantilla inicial determinista que evita vuelo. La fase exacta de carga/descarga se adapta al volumen de cada criatura.
+
+| F | PD | AD | PI | AI | Regla visual del cuadro |
+|---|---|---|---|---|---|
+| 01 | C/A | A | A | O | Contacta PD; recibe peso sin mover el pie tras el contacto. |
+| 02 | A | A | A | O | Carga PD, cuerpo comienza a pasar sobre la base de apoyo. |
+| 03 | A | A | O | O | PI libera apoyo y recoge; hombro/pelvis estabilizan el tronco. |
+| 04 | A | A | O | O | AD prepara el contacto siguiente; no elevar el cuerpo como salto. |
+| 05 | A | C/A | O | O | Contacta AD; apoyar sin golpe rígido y transferir peso gradualmente. |
+| 06 | A | A | O | O | El cuerpo avanza; patas oscilantes despejan el suelo. |
+| 07 | A | A | O | O | PI sigue avanzando; PD aún anclada. Evitar arrastre de PD. |
+| 08 | A | A | O | O | Oscilación de PI/AI diferenciada; no sincronizar patas del mismo lado por error. |
+| 09 | O | A | C/A | A | Contacta PI; iniciar transferencia posterior sin colapsar la cadera. |
+| 10 | O | A | A | A | PI recibe carga; AD sigue sosteniendo durante el traspaso. |
+| 11 | O | O | A | A | AD despega en secuencia; respetar despeje de dedos/pezuña. |
+| 12 | O | O | A | A | PD/AD oscilan; conservar apoyos PI/AI. |
+| 13 | O | O | A | C/A | Contacta AI; cierra el cuarto contacto del ciclo. |
+| 14 | O | O | A | A | El tronco avanza sobre apoyos PI/AI; sin deriva de pies plantados. |
+| 15 | O | O | A | A | PI/AI aún sostienen; hind legs no deben parecer espejo de forelegs. |
+| 16 | O | O | A | A | Preparar retorno a F01: no duplicar contacto ni introducir pausa. |
+
+**Reglas que deben cumplirse en cada cuadro:** (1) mostrar estado A/O de cada pata conforme a la tabla; (2) ningún pie marcado A se desplaza en coordenadas de mundo; (3) ninguna pata O atraviesa el suelo ni se vuelve rígida; (4) al menos una pata sostiene peso, aquí varias, por lo que no hay suspensión accidental; (5) articulaciones y longitudes se mantienen reconocibles; (6) cuerpo responde a la distribución de apoyos; (7) lado cercano/lejos y oclusión permanecen constantes; (8) accesorios y silueta no parpadean; (9) F16→F01 cierra con cadencia continua; (10) revisar el GIF a velocidad real y además dentro del juego. La marca C describe el inicio de apoyo: el siguiente cuadro es ya apoyo con transferencia de carga.
+
+## 6. Fases de cada pata
 1. **Contacto:** dedos/pezuña tocan el suelo en la posición adelantada propia del lado; rodar según anatomía (talón humano no aplica a la mayoría de cuadrúpedos).
 2. **Carga:** flexión de articulaciones y asentamiento. La pata recibe peso; el hombro/cadera correspondiente responde.
 3. **Apoyo medio:** el pie queda relativamente fijo en mundo mientras el tronco avanza. No animar el pie con traslación idéntica al cuerpo o patinará.
@@ -38,7 +65,7 @@ Las cuatro patas no se mueven en espejo perfecto dentro de cada cuadro: cada una
 5. **Oscilación inicial:** recoger la pata; elevar dedos lo suficiente para despejar el piso. El arco no debe parecer una pata rígida que se arrastra.
 6. **Oscilación media/final:** avanzar hacia contacto siguiente, frenar antes de plantar. Mantener longitud y volumen del segmento.
 
-## 6. Cuerpo, equilibrio y acciones secundarias
+## 7. Cuerpo, equilibrio y acciones secundarias
 - **Pecho y pelvis:** trasladan el peso entre patas de apoyo, con balanceo lateral pequeño; contrarrotación sutil de cintura escapular y pelvis puede dar vida.
 - **Altura:** hundimiento leve en carga y elevación durante el paso, sin “bote” de carrera. Regular amplitud por peso/tamaño; la criatura pequeña puede ser más elástica.
 - **Cabeza/cuello:** mantienen la línea de visión y absorben el movimiento con retardo discreto. No hacerla rebotar independientemente en cada cuadro.
@@ -48,7 +75,7 @@ Las cuatro patas no se mueven en espejo perfecto dentro de cada cuadro: cada una
 
 La importancia del cambio de peso, el trabajo coordinado de los pares delantero/trasero y la acción secundaria se destaca también en el material didáctico de Toon Boom. [Toon Boom Learn Portal](https://learn.toonboom.com/modules/four-legged-walk-cycle-animation/topic/four-legged-walk-basics).
 
-## 7. Variantes de marcha: registrar antes de dibujar
+## 8. Variantes de marcha: registrar antes de dibujar
 | Patrón | Relación simplificada de contactos | Uso como referencia |
 |---|---|---|
 | Caminata lateral de cuatro tiempos | PD → AD → PI → AI (o secuencia equivalente rotada) | Base de esta guía; contactos separados y ritmo caminante. |
@@ -58,7 +85,7 @@ La importancia del cambio de peso, el trabajo coordinado de los pares delantero/
 
 La terminología y las relaciones de fase se describen en análisis de gaits cuadrúpedos; la secuencia debe adaptarse a criatura y velocidad, no presentarse como regla única de toda bestia. [Wilson et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805771/).
 
-## 8. Convención de atlas y del motor
+## 9. Convención de atlas y del motor
 - Cuadrícula de 4×4, 16 celdas idénticas, orden row-major. Mismo pivote de suelo, escala y encuadre en los 16 cuadros; no autocentrar cada silueta por bounding box.
 - Una dirección maestra hacia la derecha. Hacia la izquierda, mantener el orden de tiempo y reflejar horizontalmente si el diseño lo permite; no reproducir cuadros al revés para cambiar dirección.
 - Incluir margen para orejas, cola, melena y patas en extensión. Aumentar celda si la silueta se corta; no comprimir al animal.
@@ -66,7 +93,7 @@ La terminología y las relaciones de fase se describen en análisis de gaits cua
 - Especificar tiempo por cuadro en el manifest y comprobarlo en el dispositivo. 70 ms es solo punto de partida del ciclo bípede previo; no copiarlo automáticamente: una bestia más pesada puede necesitar más duración.
 - Pixel art nativo, escalado nearest-neighbor; controlar grosor de contorno y tamaño de pixel. Separar cuerpo, equipo y efectos cuando el juego los anime independientemente.
 
-## 9. Proceso de creación repetible
+## 10. Proceso de creación repetible
 1. Identificar especie/arquetipo, tamaño, postura (plantígrado/digitígrado/ungulígrado), número de articulaciones y patrón de gait de la criatura.
 2. Dibujar una ficha lateral quieta con puntos de hombro, codo, carpo, cadera, stifle, hock, tobillo/menudillo y pies. Acordar plano de cámara y pivote.
 3. Marcar la pista temporal de 16 cuadros para cada pata con estados apoyo/oscilación y cuadros de contacto. Confirmar apoyo múltiple y ausencia de vuelo antes de refinar.
@@ -76,7 +103,7 @@ La terminología y las relaciones de fase se describen en análisis de gaits cua
 7. Probar tres vueltas a velocidad real, lenta y al cambio de dirección sobre fondo con movimiento. Evaluar primero tamaño real de juego.
 8. Guardar atlas, manifest y ficha de gait junto al recurso; documentar cualquier desviación para que artistas y runtime usen una misma interpretación.
 
-## 10. Criterios de aceptación
+## 11. Criterios de aceptación
 - [ ] Se identifica qué patrón se está animando y qué pata inicia el ciclo.
 - [ ] Los contactos siguen el orden documentado; F16→F01 cierra sin salto, pausa o cambio accidental de gait.
 - [ ] Hay al menos una pata de apoyo en cada cuadro de caminata; no aparece suspensión de carrera involuntaria.
@@ -89,7 +116,7 @@ La terminología y las relaciones de fase se describen en análisis de gaits cua
 - [ ] Ambos sentidos de desplazamiento se revisan dentro del juego; simetrías/elementos laterales tienen variante adecuada.
 - [ ] El GIF/preview no reemplaza la validación del ciclo en runtime y a tamaño real.
 
-## 11. Fuentes consultadas
+## 12. Fuentes consultadas
 - Animation Mentor, Don Kim, [Tutorial: How to Animate a Quadruped Walk Cycle](https://www.animationmentor.com/blog/tutorial-how-to-animate-a-quadruped-walk-cycle/), 2025. Anatomía, peso, bloqueo y acción secundaria.
 - Toon Boom Learn Portal, [Four-legged Walk Basics](https://learn.toonboom.com/modules/four-legged-walk-cycle-animation/topic/four-legged-walk-basics). Coordinación por pares, fases de contacto y paso, acción de cabeza/cola.
 - Wilson et al., [Linking Gait Dynamics to Mechanical Cost of Legged Locomotion](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805771/). Revisión de secuencias de apoyo y distintos gaits de cuadrúpedos.
